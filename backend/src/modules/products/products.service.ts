@@ -98,6 +98,8 @@ export type ProductDetail = ProductListItem & {
   alertThreshold: number | null;
   createdById: string;
   createdAt: string;
+  stockOnHandTotal: number;
+  stockReservedTotal: number;
 };
 
 export type ProductStoreAuthorization = {
@@ -185,7 +187,15 @@ export class ProductsService {
     if (!product) {
       throw notFound();
     }
-    return this.toDetail(product);
+    const detail = this.toDetail(product);
+    await this.attachCatalogStock([detail], [id]);
+    const stockTotals = await this.prisma.stockLevel.aggregate({
+      where: { productId: id },
+      _sum: { quantityOnHand: true, quantityReserved: true },
+    });
+    detail.stockOnHandTotal = stockTotals._sum.quantityOnHand ?? 0;
+    detail.stockReservedTotal = stockTotals._sum.quantityReserved ?? 0;
+    return detail;
   }
 
   async listStoreAuthorizations(actor: AuthUser, id: string): Promise<ProductStoreAuthorizationList> {
@@ -487,17 +497,8 @@ export class ProductsService {
     if (!current) {
       throw notFound();
     }
-    assertProductIdle(current._count);
-
-    const liveStock = await this.prisma.stockLevel.count({
-      where: {
-        productId: id,
-        OR: [{ quantityOnHand: { gt: 0 } }, { quantityReserved: { gt: 0 } }],
-      },
-    });
-    if (liveStock > 0) {
-      throw productInUse();
-    }
+    await assertProductStockCleared(this.prisma, id);
+    assertProductDeletable(current._count);
 
     const summary = { id: current.id, reference: current.reference, name: current.name };
     await this.prisma.$transaction(async (tx) => {
@@ -518,6 +519,7 @@ export class ProductsService {
       await tx.productStore.deleteMany({ where: { productId: id } });
       await tx.productPrice.deleteMany({ where: { productId: id } });
       await tx.productDiscount.deleteMany({ where: { productId: id } });
+      await tx.stockMovement.deleteMany({ where: { productId: id } });
       await tx.stockLevel.deleteMany({ where: { productId: id } });
       await tx.product.delete({ where: { id } });
     });
@@ -734,6 +736,8 @@ export class ProductsService {
       alertThreshold: product.alertThreshold,
       createdById: product.createdById,
       createdAt: product.createdAt.toISOString(),
+      stockOnHandTotal: 0,
+      stockReservedTotal: 0,
     };
   }
 }
@@ -795,30 +799,58 @@ function productSnapshot(product: Product) {
   };
 }
 
-function assertProductIdle(counts: {
+async function assertProductStockCleared(prisma: PrismaService, productId: string): Promise<void> {
+  const liveStock = await prisma.stockLevel.count({
+    where: {
+      productId,
+      OR: [{ quantityOnHand: { gt: 0 } }, { quantityReserved: { gt: 0 } }],
+    },
+  });
+  if (liveStock > 0) {
+    throw productHasStock();
+  }
+}
+
+function assertProductDeletable(counts: {
   saleItems: number;
-  stockMovements: number;
   goodsReceiptItems: number;
   transferItems: number;
   inventoryItems: number;
   internalStockIssues: number;
 }): void {
+  if (counts.saleItems > 0) {
+    throw productHasSales();
+  }
   if (
-    counts.saleItems > 0 ||
-    counts.stockMovements > 0 ||
     counts.goodsReceiptItems > 0 ||
     counts.transferItems > 0 ||
     counts.inventoryItems > 0 ||
     counts.internalStockIssues > 0
   ) {
-    throw productInUse();
+    throw productHasDocuments();
   }
 }
 
-function productInUse(): ApiException {
+function productHasStock(): ApiException {
   return new ApiException(
-    PRODUCTS_ERROR.IN_USE,
-    "Cet article a déjà du stock, des ventes ou des documents : archivez-le plutôt que de le supprimer.",
+    PRODUCTS_ERROR.HAS_STOCK,
+    "Suppression refusée : il reste du stock physique ou des quantités réservées sur cet article.",
+    HttpStatus.CONFLICT,
+  );
+}
+
+function productHasSales(): ApiException {
+  return new ApiException(
+    PRODUCTS_ERROR.HAS_SALES,
+    "Suppression refusée : cet article figure dans des ventes. Archivez-le plutôt que de le supprimer.",
+    HttpStatus.CONFLICT,
+  );
+}
+
+function productHasDocuments(): ApiException {
+  return new ApiException(
+    PRODUCTS_ERROR.HAS_DOCUMENTS,
+    "Suppression refusée : réceptions, transferts, inventaires ou sorties internes référencent encore cet article.",
     HttpStatus.CONFLICT,
   );
 }

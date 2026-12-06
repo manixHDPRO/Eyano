@@ -366,6 +366,8 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg
 
 html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-slate-50,
 html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-slate-100,
+html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-slate-100\/80,
+html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-slate-100\/60,
 html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .from-slate-50,
 html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .from-slate-100,
 html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .to-slate-50,
@@ -423,6 +425,104 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .pl
 }
 
 /* Fonds slate translucides : restent clairs alors que le texte est passé en clair. */
+/* Ticket caisse : papier blanc à l’écran et à l’impression, quel que soit le thème admin. */
+.pos-receipt-ticket-paper {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .pos-receipt-ticket-paper {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .pos-receipt-ticket-paper .text-slate-900,
+html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .pos-receipt-ticket-paper .text-slate-800,
+html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .pos-receipt-ticket-paper .text-slate-700,
+html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .pos-receipt-ticket-paper .text-slate-600,
+html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .pos-receipt-ticket-paper .text-slate-500 {
+  color: #334155 !important;
+}
+
+html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .pos-receipt-ticket-paper .border-slate-300 {
+  border-color: #cbd5e1 !important;
+}
+
+/* Onglets segmentés (ex. Stocks) : contrastes via tokens, indépendamment des remaps Tailwind. */
+.eyano-segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  padding: 0.375rem;
+  border-radius: 0.5rem;
+  background-color: var(--eyano-soft);
+  border: 1px solid var(--eyano-line);
+}
+
+.eyano-segmented__tab {
+  border: none;
+  border-radius: 0.5rem;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.eyano-segmented__tab[aria-selected="true"] {
+  font-weight: 600;
+  background-color: var(--eyano-card);
+  color: var(--eyano-text);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.eyano-segmented__tab[aria-selected="false"] {
+  background-color: transparent;
+  color: var(--eyano-muted);
+}
+
+.eyano-segmented__tab[aria-selected="false"]:hover {
+  background-color: var(--eyano-hover);
+  color: var(--eyano-text);
+}
+
+.eyano-pricing-row:not(.eyano-pricing-row--active):hover {
+  background-color: rgb(248 250 252);
+}
+
+.eyano-pricing-row--active {
+  background-color: rgb(241 245 249);
+  box-shadow: inset 0 0 0 1px rgb(203 213 225);
+}
+
+html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .eyano-pricing-row:not(.eyano-pricing-row--active):hover {
+  background-color: var(--eyano-hover);
+}
+
+html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .eyano-pricing-row--active {
+  background-color: var(--eyano-hover);
+  box-shadow: inset 0 0 0 1px var(--eyano-line);
+}
+
+html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-sky-50,
+html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-sky-50\/80,
+html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-sky-50\/90 {
+  background-color: var(--eyano-soft);
+}
+
+html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .ring-sky-200 {
+  --tw-ring-color: var(--eyano-line);
+}
+
+html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .text-sky-800,
+html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .text-sky-900 {
+  color: var(--eyano-text);
+}
+
 html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-slate-50\/40,
 html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-slate-50\/50,
 html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-slate-50\/60,
@@ -614,7 +714,8 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   body:has(#eyano-pos-daily-report-print),
   body:has(#eyano-products-catalog-print),
   body:has(#eyano-transfer-ship-print),
-  body:has(#eyano-top-selling-print) {
+  body:has(#eyano-top-selling-print),
+  body:has(#eyano-purchase-order-print) {
     background: #ffffff !important;
   }
 
@@ -623,7 +724,8 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   body:has(#eyano-pos-daily-report-print) *,
   body:has(#eyano-products-catalog-print) *,
   body:has(#eyano-transfer-ship-print) *,
-  body:has(#eyano-top-selling-print) * {
+  body:has(#eyano-top-selling-print) *,
+  body:has(#eyano-purchase-order-print) * {
     visibility: hidden !important;
   }
 
@@ -691,7 +793,9 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   body:has(#eyano-transfer-ship-print) #eyano-transfer-ship-print,
   body:has(#eyano-transfer-ship-print) #eyano-transfer-ship-print *,
   body:has(#eyano-top-selling-print) #eyano-top-selling-print,
-  body:has(#eyano-top-selling-print) #eyano-top-selling-print * {
+  body:has(#eyano-top-selling-print) #eyano-top-selling-print *,
+  body:has(#eyano-purchase-order-print) #eyano-purchase-order-print,
+  body:has(#eyano-purchase-order-print) #eyano-purchase-order-print * {
     visibility: visible !important;
   }
 
@@ -705,7 +809,7 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
     margin: 0 !important;
     padding: 0 !important;
     page: pos-ticket;
-    background: #f6ecd4 !important;
+    background: #ffffff !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -745,7 +849,8 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print,
-  #eyano-top-selling-print {
+  #eyano-top-selling-print,
+  #eyano-purchase-order-print {
     display: block !important;
     position: absolute !important;
     top: 0 !important;
@@ -762,7 +867,7 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print,
-  #eyano-top-selling-print .catalog-print {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print {
     box-sizing: border-box;
     width: 100%;
     max-width: 275mm;
@@ -775,7 +880,7 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__mast,
-  #eyano-top-selling-print .catalog-print__mast {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__mast {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
@@ -785,7 +890,7 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__logo,
-  #eyano-top-selling-print .catalog-print__logo {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__logo {
     display: block;
     width: 40mm;
     height: auto;
@@ -794,13 +899,13 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__report-title,
-  #eyano-top-selling-print .catalog-print__report-title {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__report-title {
     margin: 4mm 0 3.5mm;
     text-align: center;
   }
 
   #eyano-products-catalog-print .catalog-print__report-title h1,
-  #eyano-top-selling-print .catalog-print__report-title h1 {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__report-title h1 {
     margin: 0;
     font-size: 14pt;
     font-weight: 800;
@@ -811,7 +916,7 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__scope,
-  #eyano-top-selling-print .catalog-print__scope {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__scope {
     margin: 1.2mm 0 0;
     font-size: 7.5pt;
     font-weight: 500;
@@ -819,12 +924,12 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__edition,
-  #eyano-top-selling-print .catalog-print__edition {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__edition {
     text-align: right;
   }
 
   #eyano-products-catalog-print .catalog-print__edition-count,
-  #eyano-top-selling-print .catalog-print__edition-count {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__edition-count {
     margin: 0;
     font-size: 20pt;
     font-weight: 800;
@@ -835,54 +940,54 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__edition-label,
-  #eyano-top-selling-print .catalog-print__edition-label,
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__edition-label,
   #eyano-products-catalog-print .catalog-print__edition-date,
-  #eyano-top-selling-print .catalog-print__edition-date {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__edition-date {
     margin: 0.6mm 0 0;
     font-size: 7.5pt;
     color: #64748b;
   }
 
   #eyano-products-catalog-print .catalog-print__table-wrap,
-  #eyano-top-selling-print .catalog-print__table-wrap {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__table-wrap {
     width: 100%;
   }
 
   #eyano-products-catalog-print .catalog-print__table,
-  #eyano-top-selling-print .catalog-print__table {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__table {
     width: 100%;
     border-collapse: collapse;
     table-layout: fixed;
   }
 
   #eyano-products-catalog-print .catalog-print__col-ref,
-  #eyano-top-selling-print .catalog-print__col-ref { width: 8%; }
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__col-ref { width: 8%; }
   #eyano-products-catalog-print .catalog-print__col-name,
-  #eyano-top-selling-print .catalog-print__col-name { width: 29%; }
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__col-name { width: 29%; }
   #eyano-products-catalog-print .catalog-print__col-cat,
-  #eyano-top-selling-print .catalog-print__col-cat { width: 18%; }
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__col-cat { width: 18%; }
   #eyano-products-catalog-print .catalog-print__col-money,
-  #eyano-top-selling-print .catalog-print__col-money { width: 9.5%; }
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__col-money { width: 9.5%; }
   #eyano-products-catalog-print .catalog-print__col-qty,
-  #eyano-top-selling-print .catalog-print__col-qty { width: 6%; }
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__col-qty { width: 6%; }
   #eyano-products-catalog-print .catalog-print__col-status,
-  #eyano-top-selling-print .catalog-print__col-status { width: 9%; }
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__col-status { width: 9%; }
   #eyano-products-catalog-print .catalog-print__col-code,
-  #eyano-top-selling-print .catalog-print__col-code { width: 11%; }
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__col-code { width: 11%; }
 
-  #eyano-top-selling-print .catalog-print__col-rank { width: 8%; }
-  #eyano-top-selling-print .catalog-print__col-ref { width: 20%; }
-  #eyano-top-selling-print .catalog-print__col-name { width: 42%; }
-  #eyano-top-selling-print .catalog-print__col-qty { width: 14%; }
-  #eyano-top-selling-print .catalog-print__col-ca { width: 16%; }
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__col-rank { width: 8%; }
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__col-ref { width: 20%; }
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__col-name { width: 42%; }
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__col-qty { width: 14%; }
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__col-ca { width: 16%; }
 
   #eyano-products-catalog-print .catalog-print__table thead,
-  #eyano-top-selling-print .catalog-print__table thead {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__table thead {
     display: table-header-group;
   }
 
   #eyano-products-catalog-print .catalog-print__table th,
-  #eyano-top-selling-print .catalog-print__table th {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__table th {
     padding: 1.6mm 2mm;
     border-bottom: none;
     background: #0f172a;
@@ -896,7 +1001,7 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__table td,
-  #eyano-top-selling-print .catalog-print__table td {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__table td {
     padding: 1.35mm 2mm;
     border-bottom: 1px solid #e2e8f0;
     vertical-align: top;
@@ -905,37 +1010,37 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__cell-name,
-  #eyano-top-selling-print .catalog-print__cell-name,
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__cell-name,
   #eyano-products-catalog-print .catalog-print__cell-category,
-  #eyano-top-selling-print .catalog-print__cell-category {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__cell-category {
     overflow-wrap: break-word;
     word-break: normal;
     hyphens: auto;
   }
 
   #eyano-products-catalog-print .catalog-print__cell-status,
-  #eyano-top-selling-print .catalog-print__cell-status {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__cell-status {
     vertical-align: middle;
   }
 
   #eyano-products-catalog-print .catalog-print__table tbody tr:nth-child(even) td,
-  #eyano-top-selling-print .catalog-print__table tbody tr:nth-child(even) td {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__table tbody tr:nth-child(even) td {
     background: #f8fafc;
   }
 
   #eyano-products-catalog-print .catalog-print__table tbody tr:hover td,
-  #eyano-top-selling-print .catalog-print__table tbody tr:hover td {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__table tbody tr:hover td {
     background: #f1f5f9;
   }
 
   #eyano-products-catalog-print .catalog-print__table tr,
-  #eyano-top-selling-print .catalog-print__table tr {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__table tr {
     break-inside: auto;
     page-break-inside: auto;
   }
 
   #eyano-products-catalog-print .catalog-print__table tfoot td,
-  #eyano-top-selling-print .catalog-print__table tfoot td {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__table tfoot td {
     border-bottom: none;
     border-top: 1.5pt solid #0f172a;
     background: #f8fafc;
@@ -944,9 +1049,9 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__ref,
-  #eyano-top-selling-print .catalog-print__ref,
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__ref,
   #eyano-products-catalog-print .catalog-print__code,
-  #eyano-top-selling-print .catalog-print__code {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__code {
     font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
     font-size: 7.5pt;
     font-weight: 600;
@@ -957,14 +1062,14 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__name,
-  #eyano-top-selling-print .catalog-print__name {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__name {
     display: block;
     font-weight: 600;
     line-height: 1.25;
   }
 
   #eyano-products-catalog-print .catalog-print__sub,
-  #eyano-top-selling-print .catalog-print__sub {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__sub {
     display: block;
     margin-top: 0.35mm;
     font-size: 6.5pt;
@@ -974,33 +1079,33 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__sub--inline,
-  #eyano-top-selling-print .catalog-print__sub--inline {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__sub--inline {
     display: block;
     margin-top: 0.25mm;
     font-weight: 600;
   }
 
   #eyano-products-catalog-print .catalog-print__num,
-  #eyano-top-selling-print .catalog-print__num {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__num {
     text-align: right;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
   #eyano-products-catalog-print .catalog-print__num--center,
-  #eyano-top-selling-print .catalog-print__num--center {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__num--center {
     text-align: center;
     padding-left: 1mm;
     padding-right: 1mm;
   }
 
   #eyano-products-catalog-print .catalog-print__num--strong,
-  #eyano-top-selling-print .catalog-print__num--strong {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__num--strong {
     font-weight: 700;
   }
 
   #eyano-products-catalog-print .catalog-print__pill,
-  #eyano-top-selling-print .catalog-print__pill {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__pill {
     display: inline-block;
     padding: 0.25mm 1.4mm;
     border-radius: 999px;
@@ -1014,31 +1119,31 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__pill--active,
-  #eyano-top-selling-print .catalog-print__pill--active {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__pill--active {
     background: #d1fae5;
     color: #065f46;
   }
 
   #eyano-products-catalog-print .catalog-print__pill--draft,
-  #eyano-top-selling-print .catalog-print__pill--draft {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__pill--draft {
     background: #fef3c7;
     color: #92400e;
   }
 
   #eyano-products-catalog-print .catalog-print__pill--inactive,
-  #eyano-top-selling-print .catalog-print__pill--inactive {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__pill--inactive {
     background: #e2e8f0;
     color: #475569;
   }
 
   #eyano-products-catalog-print .catalog-print__pill--archived,
-  #eyano-top-selling-print .catalog-print__pill--archived {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__pill--archived {
     background: #f1f5f9;
     color: #64748b;
   }
 
   #eyano-products-catalog-print .catalog-print__running-foot,
-  #eyano-top-selling-print .catalog-print__running-foot {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__running-foot {
     position: fixed;
     right: 11mm;
     bottom: 0;
@@ -1058,7 +1163,7 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__running-foot-brand,
-  #eyano-top-selling-print .catalog-print__running-foot-brand {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__running-foot-brand {
     display: inline-flex;
     gap: 1.5mm;
     align-items: center;
@@ -1070,7 +1175,7 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__running-foot-logo,
-  #eyano-top-selling-print .catalog-print__running-foot-logo {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__running-foot-logo {
     display: block;
     width: 16mm;
     height: auto;
@@ -1078,14 +1183,14 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__running-foot-meta,
-  #eyano-top-selling-print .catalog-print__running-foot-meta {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__running-foot-meta {
     flex: 1;
     text-align: center;
     min-width: 0;
   }
 
   #eyano-products-catalog-print .catalog-print__running-foot-scope,
-  #eyano-top-selling-print .catalog-print__running-foot-scope {
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__running-foot-scope {
     flex-shrink: 0;
     max-width: 42%;
     text-align: right;
@@ -1378,8 +1483,8 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
     max-width: 72mm;
     margin-inline: auto;
     padding: 3mm 2.5mm;
-    background: #f6ecd4;
-    color: #1a1408;
+    background: #ffffff;
+    color: #0f172a;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     font-size: 9.5px;
     line-height: 1.35;
@@ -1406,7 +1511,7 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   #eyano-pos-ticket-print .pos-print-sheet__rule{
     margin: 2.5mm 0;
     border: 0;
-    border-top: 1px dashed rgba(26, 20, 8, 0.35);
+    border-top: 1px dashed rgba(15, 23, 42, 0.28);
   }
 
   #eyano-pos-ticket-print .pos-print-sheet__block{
@@ -1910,21 +2015,21 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
     display: none !important;
   }
 
-  body:not(:has(#eyano-barcode-print)):not(:has(#eyano-pos-ticket-print)):not(:has(#eyano-pos-daily-report-print)):not(:has(#eyano-products-catalog-print)):not(:has(#eyano-top-selling-print)):not(:has(#eyano-transfer-ship-print)) {
+  body:not(:has(#eyano-barcode-print)):not(:has(#eyano-pos-ticket-print)):not(:has(#eyano-pos-daily-report-print)):not(:has(#eyano-products-catalog-print)):not(:has(#eyano-top-selling-print)):not(:has(#eyano-purchase-order-print)):not(:has(#eyano-transfer-ship-print)) {
     background: #ffffff !important;
     color: #0f172a !important;
   }
 
-  body:not(:has(#eyano-barcode-print)):not(:has(#eyano-pos-ticket-print)):not(:has(#eyano-pos-daily-report-print)):not(:has(#eyano-products-catalog-print)):not(:has(#eyano-top-selling-print)):not(:has(#eyano-transfer-ship-print)) .admin-shell {
+  body:not(:has(#eyano-barcode-print)):not(:has(#eyano-pos-ticket-print)):not(:has(#eyano-pos-daily-report-print)):not(:has(#eyano-products-catalog-print)):not(:has(#eyano-top-selling-print)):not(:has(#eyano-purchase-order-print)):not(:has(#eyano-transfer-ship-print)) .admin-shell {
     display: block !important;
     min-height: 0 !important;
     background: #ffffff !important;
     color: #0f172a !important;
   }
 
-  body:not(:has(#eyano-barcode-print)):not(:has(#eyano-pos-ticket-print)):not(:has(#eyano-pos-daily-report-print)):not(:has(#eyano-products-catalog-print)):not(:has(#eyano-top-selling-print)):not(:has(#eyano-transfer-ship-print)) .admin-shell > aside,
-  body:not(:has(#eyano-barcode-print)):not(:has(#eyano-pos-ticket-print)):not(:has(#eyano-pos-daily-report-print)):not(:has(#eyano-products-catalog-print)):not(:has(#eyano-top-selling-print)):not(:has(#eyano-transfer-ship-print)) .admin-shell header,
-  body:not(:has(#eyano-barcode-print)):not(:has(#eyano-pos-ticket-print)):not(:has(#eyano-pos-daily-report-print)):not(:has(#eyano-products-catalog-print)):not(:has(#eyano-top-selling-print)):not(:has(#eyano-transfer-ship-print)) .admin-shell nav {
+  body:not(:has(#eyano-barcode-print)):not(:has(#eyano-pos-ticket-print)):not(:has(#eyano-pos-daily-report-print)):not(:has(#eyano-products-catalog-print)):not(:has(#eyano-top-selling-print)):not(:has(#eyano-purchase-order-print)):not(:has(#eyano-transfer-ship-print)) .admin-shell > aside,
+  body:not(:has(#eyano-barcode-print)):not(:has(#eyano-pos-ticket-print)):not(:has(#eyano-pos-daily-report-print)):not(:has(#eyano-products-catalog-print)):not(:has(#eyano-top-selling-print)):not(:has(#eyano-purchase-order-print)):not(:has(#eyano-transfer-ship-print)) .admin-shell header,
+  body:not(:has(#eyano-barcode-print)):not(:has(#eyano-pos-ticket-print)):not(:has(#eyano-pos-daily-report-print)):not(:has(#eyano-products-catalog-print)):not(:has(#eyano-top-selling-print)):not(:has(#eyano-purchase-order-print)):not(:has(#eyano-transfer-ship-print)) .admin-shell nav {
     display: none !important;
   }
 
@@ -2026,3 +2131,4 @@ html .admin-shell[data-menu="glace"] header.bg-white {
     background: var(--eyano-card, var(--dash-card));
   }
 }
+

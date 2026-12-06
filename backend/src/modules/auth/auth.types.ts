@@ -6,6 +6,11 @@ export type AccessTokenPayload = {
   role: string;
 };
 
+/** Payload access vérifié (claim `iat` requis pour invalidation après changement de mot de passe). */
+export type VerifiedAccessToken = AccessTokenPayload & {
+  iat: number;
+};
+
 export type RequestMeta = {
   ip: string | null;
   userAgent: string | null;

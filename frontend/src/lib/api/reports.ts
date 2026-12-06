@@ -144,6 +144,60 @@ export function fetchReportsTopProducts(params: ReportsTopProductsParams): Promi
   return apiRequest(`/reports/top-products?${search.toString()}`);
 }
 
+export type PurchaseOrderBasis = "sold" | "replenish";
+
+export type ReportsPurchaseOrderParams = {
+  storeId?: string;
+  from?: string;
+  to?: string;
+  limit?: number;
+  basis?: PurchaseOrderBasis;
+};
+
+export type ReportsPurchaseOrderResult = {
+  generatedAt: string;
+  period: { from: string | null; to: string | null };
+  store: { id: string; code: string; name: string } | null;
+  scopeLabel: string;
+  basis: PurchaseOrderBasis;
+  warehouse: { id: string; code: string; name: string };
+  items: Array<{
+    productId: string;
+    reference: string;
+    name: string;
+    qtySold: number;
+    warehouseQty: number;
+    orderQty: number;
+    purchasePriceUsd: number;
+    lineTotalUsd: number;
+  }>;
+  totalOrderQty: number;
+  totalOrderUsd: number;
+};
+
+export function fetchReportsPurchaseOrderFromSales(
+  params: ReportsPurchaseOrderParams = {},
+): Promise<ReportsPurchaseOrderResult> {
+  const search = new URLSearchParams();
+  if (params.storeId) {
+    search.set("storeId", params.storeId);
+  }
+  if (params.from) {
+    search.set("from", params.from);
+  }
+  if (params.to) {
+    search.set("to", params.to);
+  }
+  if (params.limit !== undefined) {
+    search.set("limit", String(params.limit));
+  }
+  if (params.basis) {
+    search.set("basis", params.basis);
+  }
+  const suffix = search.toString();
+  return apiRequest(`/reports/purchase-order-from-sales${suffix ? `?${suffix}` : ""}`);
+}
+
 export async function downloadReportsSalesExcel(params: ReportsOverviewParams = {}): Promise<void> {
   const query = buildReportsQuery(params);
   const { blob, filename } = await apiDownload(`/reports/export/sales.xlsx${query ? `?${query}` : ""}`);

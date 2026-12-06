@@ -120,6 +120,7 @@ describe("Ventes et caisse (palier 16)", () => {
 
   afterAll(async () => {
     if (cleanup.sales.length) {
+      await prisma.payment.deleteMany({ where: { saleId: { in: cleanup.sales } } });
       await prisma.saleIdempotencyKey.deleteMany({ where: { saleId: { in: cleanup.sales } } });
       await prisma.saleItem.deleteMany({ where: { saleId: { in: cleanup.sales } } });
       await prisma.sale.deleteMany({ where: { id: { in: cleanup.sales } } });

@@ -39,3 +39,14 @@ export function updateSettings(updates: SettingUpdate[]): Promise<SettingsRespon
     body: JSON.stringify({ updates }),
   });
 }
+
+export type BackupRunResult = {
+  fileName: string;
+  filePath: string;
+  lastSuccessAt: string;
+  backup: BackupStatusSnapshot;
+};
+
+export function runDatabaseBackup(): Promise<BackupRunResult> {
+  return apiRequest("/settings/backup/run", { method: "POST" });
+}

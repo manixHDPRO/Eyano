@@ -5,7 +5,7 @@ import { Alert } from "../../components/ui/Alert";
 import { modalFieldClassName } from "../../components/ui/form-styles";
 import { useToast } from "../../components/ui/Toast";
 import { formatApiErrorMessage } from "../../lib/api/errors";
-import type { AppSettingItem, BackupStatusSnapshot } from "../../lib/api/settings";
+import type { AppSettingItem } from "../../lib/api/settings";
 import { fetchSettings, updateSettings } from "../../lib/api/settings";
 import { hasPermission } from "../../lib/auth/permissions";
 import { useAuth } from "../auth/AuthProvider";
@@ -30,8 +30,6 @@ export function AppSettingsPage() {
 
   const items = settingsQuery.data?.items ?? [];
   const salePrefix = settingsQuery.data?.saleNumberPrefix ?? "VE";
-  const backup = settingsQuery.data?.backup ?? null;
-
   useEffect(() => {
     if (items.length === 0) {
       return;
@@ -88,7 +86,6 @@ export function AppSettingsPage() {
         </p>
       ) : (
         <form onSubmit={onSubmit} className="space-y-6 rounded-xl border border-slate-200 bg-white p-6">
-          <BackupStatusPanel backup={backup} />
           {SETTINGS_GROUP_ORDER.map((groupId) => {
             const groupItems = grouped.get(groupId)?.filter(isSettingVisibleInForm) ?? [];
             if (groupItems.length === 0 && groupId !== "commercial") {
@@ -223,34 +220,6 @@ function Field({
         />
       )}
     </label>
-  );
-}
-
-function BackupStatusPanel({ backup }: { backup: BackupStatusSnapshot | null }) {
-  if (!backup) {
-    return (
-      <section className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
-        Sauvegarde PostgreSQL : état non disponible (définir <code className="font-mono">BACKUP_STATUS_FILE</code> sur le
-        serveur après configuration du cron).
-      </section>
-    );
-  }
-
-  const tone = backup.stale ? "border-amber-200 bg-amber-50 text-amber-900" : "border-emerald-200 bg-emerald-50 text-emerald-900";
-
-  return (
-    <section className={`rounded-lg border px-4 py-3 text-xs ${tone}`}>
-      <p className="font-semibold">Dernière sauvegarde PostgreSQL</p>
-      <p className="mt-1">
-        {backup.lastSuccessAt
-          ? new Date(backup.lastSuccessAt).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" })
-          : "—"}
-        {backup.lastFile ? ` · ${backup.lastFile}` : ""}
-      </p>
-      {backup.stale ? (
-        <p className="mt-1 text-amber-800">Alerte : aucune sauvegarde récente (plus de 36 h).</p>
-      ) : null}
-    </section>
   );
 }
 

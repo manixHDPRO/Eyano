@@ -13,6 +13,7 @@ import type { SetUserStoresDto } from "./dto/set-user-stores.dto";
 import type { UpdateUserDto } from "./dto/update-user.dto";
 import { USERS_ERROR } from "./users.constants";
 import { UsersPolicyService } from "./users-policy.service";
+import { LiveSyncService } from "../live-sync/live-sync.service";
 
 export type UserListItem = {
   id: string;
@@ -38,6 +39,7 @@ export class UsersService {
     private readonly passwords: PasswordService,
     private readonly policy: UsersPolicyService,
     private readonly audit: AuditLogsService,
+    private readonly liveSync: LiveSyncService,
   ) {}
 
   async list(query: ListUsersQueryDto) {
@@ -247,6 +249,7 @@ export class UsersService {
       ip: meta.ip,
       userAgent: meta.userAgent,
     });
+    this.liveSync.disconnectUserSessions(id);
     return toDetail(updated);
   }
 

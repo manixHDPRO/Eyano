@@ -96,7 +96,7 @@ export function SalesListPage() {
       <section className="grid gap-3 sm:grid-cols-3">
         <Kpi label="Aujourd’hui" value={`${summary?.todayCount ?? "—"} vente(s)`} hint={`${(summary?.todayTotalUsd ?? 0).toFixed(2)} USD`} />
         <Kpi label="CA jour (USD)" value={(summary?.todayTotalUsd ?? 0).toFixed(2)} hint="Ventes complétées" />
-        <Kpi label="Annulées (toutes)" value={String(summary?.voidedCount ?? "—")} hint="Statut VOIDED" accent />
+        <Kpi label="Annulées (toutes)" value={String(summary?.voidedCount ?? "—")} hint="Ventes annulées (hors CA)" accent />
       </section>
 
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}

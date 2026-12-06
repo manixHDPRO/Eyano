@@ -166,6 +166,13 @@ const icons: Record<string, (props: IconProps) => ReactElement> = {
       <circle cx="12" cy="12" r="2.65" stroke="currentColor" strokeWidth="1.6" />
     </Svg>
   ),
+  "system-ops": () => (
+    <Svg>
+      <ellipse cx="12" cy="6.5" rx="6.5" ry="2.5" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M5.5 6.5v11c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-11" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M5.5 12c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5" stroke="currentColor" strokeWidth="1.6" />
+    </Svg>
+  ),
   audit: () => (
     <Svg>
       <path d="M7 4h10v16H7V4z" stroke="currentColor" strokeWidth="1.6" />

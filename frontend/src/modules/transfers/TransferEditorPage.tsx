@@ -35,6 +35,7 @@ import {
   canPrintTransferShipFiche,
   type TransferShipPrintPayload,
 } from "./transfer-ship-print-data";
+import { canReceiveTransfer } from "./transfer-receive-access";
 import { personName, transferStatusLabel, transferStatusTone } from "./transfer-status";
 
 type DraftLine = {
@@ -367,12 +368,17 @@ export function TransferEditorPage() {
   }, [detailQuery.data]);
 
   const pageDescription = cashierReceiveOnly
-    ? "Vérifiez le bordereau expédié vers votre boutique puis accusez réception des quantités physiquement reçues."
+    ? "Vérifiez le bordereau expédié vers votre boutique puis confirmez la réception des quantités physiquement reçues."
     : "Cycle officiel d’approvisionnement boutique. Seuls les produits déjà autorisés dans la boutique destinataire peuvent voyager.";
 
-  const canAccuseReception = canReceive && status === "SHIPPED" && Boolean(detailQuery.data);
+  const canReceiveThisTransfer =
+    detailQuery.data !== undefined && canReceiveTransfer(user, detailQuery.data);
   const canPrintShipFiche =
-    !isNew && Boolean(detailQuery.data) && canPrintTransferShipFiche(status) && (canShip || canValidate);
+    !isNew &&
+    Boolean(detailQuery.data) &&
+    canPrintTransferShipFiche(status) &&
+    (canShip || canValidate) &&
+    !canReceiveThisTransfer;
 
   return (
     <div className="space-y-6">
@@ -384,9 +390,20 @@ export function TransferEditorPage() {
         title={title}
         description={pageDescription}
         actions={
-          <Link to="/admin/transfers" className={ghostLinkClassName}>
-            Retour à la liste
-          </Link>
+          <>
+            {canReceiveThisTransfer ? (
+              <Button
+                disabled={receiveMutation.isPending}
+                className="bg-emerald-800 hover:bg-emerald-900"
+                onClick={() => setShowReceiveModal(true)}
+              >
+                Confirmer la réception
+              </Button>
+            ) : null}
+            <Link to={cashierReceiveOnly ? "/pos/receive-transfers" : "/admin/transfers"} className={ghostLinkClassName}>
+              Retour à la liste
+            </Link>
+          </>
         }
       />
 
@@ -401,6 +418,26 @@ export function TransferEditorPage() {
             {detailQuery.data.validatedBy ? ` · validé par ${personName(detailQuery.data.validatedBy)}` : ""}
           </p>
         </div>
+      ) : null}
+
+      {canReceiveThisTransfer ? (
+        <section className="flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/90 p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-semibold text-emerald-950">Expédition reçue en boutique ?</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-emerald-900/90">
+              En tant que réceptionnaire, contrôlez les quantités expédiées vers{" "}
+              <span className="font-medium">{detailQuery.data?.store.name}</span> puis confirmez pour mettre à jour le
+              stock.
+            </p>
+          </div>
+          <Button
+            disabled={receiveMutation.isPending}
+            className="shrink-0 bg-emerald-800 px-5 py-2.5 hover:bg-emerald-900"
+            onClick={() => setShowReceiveModal(true)}
+          >
+            Confirmer la réception
+          </Button>
+        </section>
       ) : null}
 
       <section className="grid gap-4 lg:grid-cols-12">
@@ -570,8 +607,7 @@ export function TransferEditorPage() {
                 </thead>
                 <tbody>
                   {pagedTransferItems.map((line) => {
-                    const isReceiving =
-                      !cashierReceiveOnly && (status === "SHIPPED" || status === "PARTIALLY_RECEIVED");
+                    const isReceiving = canReceiveThisTransfer && !cashierReceiveOnly;
                     const received = isReceiving ? Number(receivedQty[line.productId] ?? 0) : line.quantityReceived;
                     const variance = isReceiving || status === "RECEIVED" ? received - line.quantityShipped : null;
                     return (
@@ -655,16 +691,26 @@ export function TransferEditorPage() {
             </Alert>
           ) : null}
 
-          {cashierReceiveOnly && canAccuseReception ? (
+          {canReceiveThisTransfer ? (
             <Alert tone="info">
-              Contrôlez chaque article reçu du camion ou du colis, puis cliquez sur « Accuser réception » pour mettre à jour le stock
-              boutique.
+              Contrôlez chaque article reçu du camion ou du colis, puis cliquez sur « Confirmer la réception » pour créditer le
+              stock boutique.
             </Alert>
           ) : null}
         </div>
       </section>
 
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+        {canReceiveThisTransfer ? (
+          <Button
+            disabled={receiveMutation.isPending}
+            className="bg-emerald-800 hover:bg-emerald-900"
+            onClick={() => setShowReceiveModal(true)}
+          >
+            Confirmer la réception
+          </Button>
+        ) : null}
+
         {isNew && canCreate ? (
           <Button disabled={!canSubmitDraft || createMutation.isPending} onClick={() => void createMutation.mutateAsync()}>
             Créer le brouillon
@@ -702,12 +748,6 @@ export function TransferEditorPage() {
         {status === "PREPARING" && canShip ? (
           <Button disabled={shipMutation.isPending} onClick={() => void handleShip()}>
             Expédier (déduire entrepôt)
-          </Button>
-        ) : null}
-
-        {canAccuseReception ? (
-          <Button disabled={receiveMutation.isPending} onClick={() => setShowReceiveModal(true)}>
-            Accuser réception
           </Button>
         ) : null}
 

@@ -14,8 +14,10 @@ import {
 import { useToast } from "../../components/ui/Toast";
 import { ApiError, formatApiErrorMessage } from "../../lib/api/errors";
 import { createCashRegister, updateCashRegister } from "../../lib/api/cash-registers";
-import { fetchStore, updateStore } from "../../lib/api/stores";
+import { deleteStore, fetchStore, updateStore } from "../../lib/api/stores";
 import type { CashRegisterSummary, ReferentialStatus } from "../../lib/api/types";
+import { hasPermission } from "../../lib/auth/permissions";
+import { useAuth } from "../auth/AuthProvider";
 import { ReceiptPreview } from "./ReceiptPreview";
 import { referentialStatusLabel, referentialStatusTone } from "./referential-status";
 
@@ -30,7 +32,9 @@ export function StoreEditorPage() {
     }
   }, [isNew, navigate]);
   const queryClient = useQueryClient();
-  const { pushToast } = useToast();
+  const { pushToast, confirm } = useToast();
+  const { user } = useAuth();
+  const canDeleteStore = hasPermission(user, "stores.delete");
 
   const storeQuery = useQuery({
     queryKey: ["store", id],
@@ -117,6 +121,24 @@ export function StoreEditorPage() {
       pushToast({
         tone: "error",
         message: formatApiErrorMessage(caught, "Impossible d’ajouter la caisse."),
+      });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: () => deleteStore(id!),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["stores"] });
+      pushToast({ tone: "success", message: "Boutique supprimée définitivement." });
+      navigate("/admin/stores", { replace: true });
+    },
+    onError: (caught) => {
+      pushToast({
+        tone: "error",
+        message: formatApiErrorMessage(
+          caught,
+          "Suppression impossible : des ventes, sessions de caisse ou autres opérations y sont encore rattachées.",
+        ),
       });
     },
   });
@@ -307,6 +329,38 @@ export function StoreEditorPage() {
           </Button>
         </div>
       </form>
+
+      {storeQuery.data && canDeleteStore ? (
+        <section className="rounded-2xl border border-rose-200 bg-rose-50/40 p-5 shadow-sm">
+          <h2 className="text-sm font-semibold text-rose-900">Suppression définitive</h2>
+          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-rose-800/90">
+            La boutique ne doit avoir aucune vente, session de caisse, transfert, dépense, inventaire, mouvement de
+            stock ni recouvrement — sinon désactivez-la plutôt que de la supprimer.
+          </p>
+          <Button
+            type="button"
+            variant="danger"
+            className="mt-4"
+            disabled={deleteMutation.isPending}
+            onClick={() => {
+              void (async () => {
+                const label = storeQuery.data?.code ?? code;
+                const accepted = await confirm({
+                  title: "Supprimer la boutique",
+                  message: `Supprimer définitivement la boutique « ${label} — ${name || storeQuery.data?.name} » ? Les caisses et affectations agents seront effacées. Action irréversible.`,
+                  confirmLabel: "Supprimer",
+                  tone: "danger",
+                });
+                if (accepted) {
+                  void deleteMutation.mutateAsync();
+                }
+              })();
+            }}
+          >
+            Supprimer la boutique
+          </Button>
+        </section>
+      ) : null}
 
       {storeQuery.data ? (
         <CashRegistersPanel

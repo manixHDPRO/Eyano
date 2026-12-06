@@ -182,8 +182,38 @@ enum DocumentSequenceCode {
   EXPENSE
   INVENTORY
   INTERNAL_ISSUE
+  REMITTANCE
 
   @@map("document_sequence_code")
+}
+
+enum CashRemittanceStatus {
+  DRAFT
+  IN_TRANSIT
+  DEPOSITED
+  CANCELLED
+
+  @@map("cash_remittance_status")
+}
+
+enum RemittanceExpenseTiming {
+  BEFORE_DEPOSIT
+  AFTER_DEPOSIT
+
+  @@map("remittance_expense_timing")
+}
+
+enum VaultMovementType {
+  REMITTANCE_DEPOSIT
+  AGENT_EXPENSE
+  FLOAT_OUT
+  PURCHASE_PAYMENT
+  BANK_DEPOSIT
+  PAYMENT
+  ADJUSTMENT_IN
+  ADJUSTMENT_OUT
+
+  @@map("vault_movement_type")
 }
 
 enum NotificationType {
@@ -321,6 +351,10 @@ model User {
   appSettingsUpdated            AppSetting[]
   notificationsRead             Notification[]        @relation("NotificationReadBy")
   auditLogs                     AuditLog[]
+  cashRemittancesAsAgent        CashRemittance[]      @relation("CashRemittanceAgent")
+  cashRemittancesDeposited      CashRemittance[]      @relation("CashRemittanceDepositedBy")
+  remittanceExpensesCreated     RemittanceExpense[]   @relation("RemittanceExpenseCreatedBy")
+  vaultMovementsCreated         VaultMovement[]       @relation("VaultMovementCreatedBy")
 
   @@index([roleId])
   @@index([status])
@@ -409,6 +443,8 @@ model Store {
   expenses             Expense[]
   notifications        Notification[]
   auditLogs            AuditLog[]
+  cashRemittanceLines  CashRemittanceLine[]
+  vaultMovements       VaultMovement[]
 
   @@map("stores")
 }
@@ -443,9 +479,10 @@ model CashRegister {
   createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz
   updatedAt DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
-  store        Store         @relation(fields: [storeId], references: [id])
-  cashSessions CashSession[]
-  expenses     Expense[]
+  store               Store                @relation(fields: [storeId], references: [id])
+  cashSessions        CashSession[]
+  expenses            Expense[]
+  cashRemittanceLines CashRemittanceLine[]
 
   @@unique([storeId, code])
   @@index([storeId])
@@ -654,7 +691,8 @@ model Supplier {
   createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz
   updatedAt DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
-  goodsReceipts GoodsReceipt[]
+  goodsReceipts  GoodsReceipt[]
+  vaultMovements VaultMovement[]
 
   @@map("suppliers")
 }
@@ -862,15 +900,18 @@ model CashSession {
   expectedCdf     Decimal?          @map("expected_cdf") @db.Decimal(18, 0)
   countedUsd      Decimal?          @map("counted_usd") @db.Decimal(18, 2)
   countedCdf      Decimal?          @map("counted_cdf") @db.Decimal(18, 0)
-  varianceUsd     Decimal?          @map("variance_usd") @db.Decimal(18, 2)
-  varianceCdf     Decimal?          @map("variance_cdf") @db.Decimal(18, 0)
-  note            String?
+  varianceUsd      Decimal?          @map("variance_usd") @db.Decimal(18, 2)
+  varianceCdf      Decimal?          @map("variance_cdf") @db.Decimal(18, 0)
+  note             String?
+  floatMovementId  String?           @unique @map("float_movement_id") @db.Uuid
 
-  cashRegister CashRegister @relation(fields: [cashRegisterId], references: [id])
-  openedBy     User         @relation("CashSessionOpenedBy", fields: [openedById], references: [id])
-  closedBy     User?        @relation("CashSessionClosedBy", fields: [closedById], references: [id])
-  sales        Sale[]
-  expenses     Expense[]
+  cashRegister        CashRegister         @relation(fields: [cashRegisterId], references: [id])
+  openedBy            User                 @relation("CashSessionOpenedBy", fields: [openedById], references: [id])
+  closedBy            User?                @relation("CashSessionClosedBy", fields: [closedById], references: [id])
+  floatMovement       VaultMovement?       @relation("CashSessionFloatMovement", fields: [floatMovementId], references: [id])
+  sales               Sale[]
+  expenses            Expense[]
+  cashRemittanceLines CashRemittanceLine[]
 
   @@index([cashRegisterId, status])
   @@map("cash_sessions")
@@ -1012,6 +1053,130 @@ model ExchangeRate {
 
   @@index([rateType, validFrom])
   @@map("exchange_rates")
+}
+
+// ---------------------------------------------------------------------------
+// 3.8bis Coffre-fort central et recouvrements
+// ---------------------------------------------------------------------------
+
+model CashVault {
+  id         String            @id @default(dbgenerated("eyano_uuid_v7()")) @db.Uuid
+  code       String            @unique
+  name       String
+  status     ReferentialStatus @default(ACTIVE)
+  balanceUsd Decimal           @default(0) @map("balance_usd") @db.Decimal(18, 2)
+  balanceCdf Decimal           @default(0) @map("balance_cdf") @db.Decimal(18, 0)
+  createdAt  DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  movements VaultMovement[]
+
+  @@map("cash_vaults")
+}
+
+model CashRemittance {
+  id                 String              @id @default(dbgenerated("eyano_uuid_v7()")) @db.Uuid
+  number             String              @unique
+  agentId            String              @map("agent_id") @db.Uuid
+  status             CashRemittanceStatus @default(DRAFT)
+  collectedAt        DateTime?           @map("collected_at") @db.Timestamptz
+  depositedAt        DateTime?           @map("deposited_at") @db.Timestamptz
+  depositedById      String?             @map("deposited_by") @db.Uuid
+  collectedUsd       Decimal             @default(0) @map("collected_usd") @db.Decimal(18, 2)
+  collectedCdf       Decimal             @default(0) @map("collected_cdf") @db.Decimal(18, 0)
+  expensesBeforeUsd  Decimal             @default(0) @map("expenses_before_usd") @db.Decimal(18, 2)
+  expensesBeforeCdf  Decimal             @default(0) @map("expenses_before_cdf") @db.Decimal(18, 0)
+  depositedUsd       Decimal             @default(0) @map("deposited_usd") @db.Decimal(18, 2)
+  depositedCdf       Decimal             @default(0) @map("deposited_cdf") @db.Decimal(18, 0)
+  note               String?
+  createdAt          DateTime            @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime            @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  agent      User                @relation("CashRemittanceAgent", fields: [agentId], references: [id])
+  depositedBy User?              @relation("CashRemittanceDepositedBy", fields: [depositedById], references: [id])
+  lines      CashRemittanceLine[]
+  expenses   RemittanceExpense[]
+  movements  VaultMovement[]
+
+  @@index([status, createdAt])
+  @@index([agentId, createdAt])
+  @@map("cash_remittances")
+}
+
+model CashRemittanceLine {
+  id              String   @id @default(dbgenerated("eyano_uuid_v7()")) @db.Uuid
+  remittanceId    String   @map("remittance_id") @db.Uuid
+  storeId         String   @map("store_id") @db.Uuid
+  cashRegisterId  String   @map("cash_register_id") @db.Uuid
+  cashSessionId   String   @unique @map("cash_session_id") @db.Uuid
+  countedUsd      Decimal  @map("counted_usd") @db.Decimal(18, 2)
+  countedCdf      Decimal  @map("counted_cdf") @db.Decimal(18, 0)
+  amountUsd       Decimal  @map("amount_usd") @db.Decimal(18, 2)
+  amountCdf       Decimal  @map("amount_cdf") @db.Decimal(18, 0)
+  varianceNote    String?  @map("variance_note")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  remittance   CashRemittance @relation(fields: [remittanceId], references: [id], onDelete: Cascade)
+  store        Store          @relation(fields: [storeId], references: [id])
+  cashRegister CashRegister   @relation(fields: [cashRegisterId], references: [id])
+  cashSession  CashSession    @relation(fields: [cashSessionId], references: [id])
+
+  @@index([remittanceId])
+  @@index([storeId])
+  @@map("cash_remittance_lines")
+}
+
+model RemittanceExpense {
+  id          String                   @id @default(dbgenerated("eyano_uuid_v7()")) @db.Uuid
+  remittanceId String                  @map("remittance_id") @db.Uuid
+  timing      RemittanceExpenseTiming
+  category    String
+  amount      Decimal                  @db.Decimal(18, 2)
+  currency    CurrencyCode
+  spentAt     DateTime                 @map("spent_at") @db.Timestamptz
+  description String?
+  receiptPath String?                  @map("receipt_path")
+  createdById String                   @map("created_by") @db.Uuid
+  createdAt   DateTime                 @default(now()) @map("created_at") @db.Timestamptz
+
+  remittance CashRemittance @relation(fields: [remittanceId], references: [id], onDelete: Cascade)
+  createdBy  User           @relation("RemittanceExpenseCreatedBy", fields: [createdById], references: [id])
+  movement   VaultMovement?
+
+  @@index([remittanceId, timing])
+  @@map("remittance_expenses")
+}
+
+model VaultMovement {
+  id                   String            @id @default(dbgenerated("eyano_uuid_v7()")) @db.Uuid
+  vaultId              String            @map("vault_id") @db.Uuid
+  type                 VaultMovementType
+  direction            MovementDirection
+  amountUsd            Decimal           @default(0) @map("amount_usd") @db.Decimal(18, 2)
+  amountCdf            Decimal           @default(0) @map("amount_cdf") @db.Decimal(18, 0)
+  occurredAt           DateTime          @default(now()) @map("occurred_at") @db.Timestamptz
+  createdById          String            @map("created_by") @db.Uuid
+  note                 String?
+  reference            String?
+  remittanceId         String?           @map("remittance_id") @db.Uuid
+  remittanceExpenseId  String?           @unique @map("remittance_expense_id") @db.Uuid
+  storeId              String?           @map("store_id") @db.Uuid
+  supplierId           String?           @map("supplier_id") @db.Uuid
+  createdAt            DateTime          @default(now()) @map("created_at") @db.Timestamptz
+
+  vault             CashVault          @relation(fields: [vaultId], references: [id])
+  createdBy         User               @relation("VaultMovementCreatedBy", fields: [createdById], references: [id])
+  remittance        CashRemittance?    @relation(fields: [remittanceId], references: [id])
+  remittanceExpense RemittanceExpense? @relation(fields: [remittanceExpenseId], references: [id])
+  store             Store?             @relation(fields: [storeId], references: [id])
+  supplier          Supplier?          @relation(fields: [supplierId], references: [id])
+  consumedBySession CashSession?       @relation("CashSessionFloatMovement")
+
+  @@index([vaultId, occurredAt])
+  @@index([type, occurredAt])
+  @@index([remittanceId])
+  @@index([storeId])
+  @@map("vault_movements")
 }
 
 // ---------------------------------------------------------------------------

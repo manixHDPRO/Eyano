@@ -12,6 +12,7 @@ export class PaymentsController {
 
   @Get("summary")
   @RequirePermission(["reports.read", "sales.void", "sales.create"])
+  @StoreScoped("query", "storeId", "optional")
   summary(@CurrentUser() actor: AuthUser, @Query("storeId") storeId?: string) {
     return this.paymentsList.summary(actor, storeId);
   }

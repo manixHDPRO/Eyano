@@ -326,20 +326,40 @@ async function assertStoreDeletable(tx: PrismaTx, storeId: string): Promise<void
   const registers = await tx.cashRegister.findMany({ where: { storeId }, select: { id: true } });
   const registerIds = registers.map((row) => row.id);
 
-  const [sales, transfers, expenses, inventorySessions, internalIssues, stockMovements, cashSessions] =
-    await Promise.all([
-      tx.sale.count({ where: { storeId } }),
-      tx.transfer.count({ where: { storeId } }),
-      tx.expense.count({ where: { storeId } }),
-      tx.inventorySession.count({ where: { storeId } }),
-      tx.internalStockIssue.count({ where: { storeId } }),
-      tx.stockMovement.count({ where: { storeId } }),
-      registerIds.length > 0
-        ? tx.cashSession.count({ where: { cashRegisterId: { in: registerIds } } })
-        : Promise.resolve(0),
-    ]);
+  const [
+    sales,
+    transfers,
+    expenses,
+    inventorySessions,
+    internalIssues,
+    stockMovements,
+    cashSessions,
+    remittanceLines,
+    vaultMovements,
+  ] = await Promise.all([
+    tx.sale.count({ where: { storeId } }),
+    tx.transfer.count({ where: { storeId } }),
+    tx.expense.count({ where: { storeId } }),
+    tx.inventorySession.count({ where: { storeId } }),
+    tx.internalStockIssue.count({ where: { storeId } }),
+    tx.stockMovement.count({ where: { storeId } }),
+    registerIds.length > 0
+      ? tx.cashSession.count({ where: { cashRegisterId: { in: registerIds } } })
+      : Promise.resolve(0),
+    tx.cashRemittanceLine.count({ where: { storeId } }),
+    tx.vaultMovement.count({ where: { storeId } }),
+  ]);
 
-  const blocked = sales + transfers + expenses + inventorySessions + internalIssues + stockMovements + cashSessions;
+  const blocked =
+    sales +
+    transfers +
+    expenses +
+    inventorySessions +
+    internalIssues +
+    stockMovements +
+    cashSessions +
+    remittanceLines +
+    vaultMovements;
   if (blocked > 0) {
     throw hasDependencies();
   }

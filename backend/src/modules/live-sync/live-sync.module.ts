@@ -1,4 +1,4 @@
-import { Module } from "@nestjs/common";
+import { Module, forwardRef } from "@nestjs/common";
 import { APP_INTERCEPTOR } from "@nestjs/core";
 import { AuthModule } from "../auth/auth.module";
 import { LiveSyncGateway } from "./live-sync.gateway";
@@ -6,7 +6,7 @@ import { LiveSyncInterceptor } from "./live-sync.interceptor";
 import { LiveSyncService } from "./live-sync.service";
 
 @Module({
-  imports: [AuthModule],
+  imports: [forwardRef(() => AuthModule)],
   providers: [
     LiveSyncService,
     LiveSyncGateway,

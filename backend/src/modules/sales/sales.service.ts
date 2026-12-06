@@ -9,7 +9,11 @@ import {
   ReferentialStatus,
   SaleStatus,
 } from "@prisma/client";
-import { AccessService } from "../../common/access/access.service";
+import {
+  accessContextFromActor,
+  resolveStoreIdsForList,
+  toStoreIdWhere,
+} from "../../common/access/store-scope.util";
 import { computeDiscountAmount, computeFinalPrice, moneyString } from "../../common/money";
 import { ApiException } from "../../common/exceptions/api.exception";
 import type { RequestMeta } from "../../common/http/request-meta";
@@ -99,7 +103,6 @@ const saleInclude = {
 export class SalesService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly access: AccessService,
     private readonly audit: AuditLogsService,
     private readonly sequences: DocumentSequenceService,
     private readonly stockMovements: StockMovementsService,
@@ -125,6 +128,7 @@ export class SalesService {
       include: { sale: { include: saleInclude } },
     });
     if (existing?.sale) {
+      this.assertStoreAccess(actor, existing.sale.storeId);
       return { ...toDetail(existing.sale), idempotentReplay: true };
     }
 
@@ -137,6 +141,7 @@ export class SalesService {
           include: { sale: { include: saleInclude } },
         });
         if (replay?.sale) {
+          this.assertStoreAccess(actor, replay.sale.storeId);
           return { row: replay.sale, replay: true };
         }
 
@@ -267,6 +272,7 @@ export class SalesService {
           include: { sale: { include: saleInclude } },
         });
         if (replay?.sale) {
+          this.assertStoreAccess(actor, replay.sale.storeId);
           return { ...toDetail(replay.sale), idempotentReplay: true };
         }
       }
@@ -509,38 +515,19 @@ export class SalesService {
     return lines;
   }
 
+  /** Périmètre boutique pour listes / agrégats (LOT 4.2 phase 3.2). */
   private buildListScope(actor: AuthUser, storeId?: string): Prisma.SaleWhereInput {
-    const context = {
-      roleCode: actor.role.code,
-      permissions: actor.permissions,
-      storeIds: actor.stores.map((s) => s.id),
-      stores: actor.stores,
-      isGlobalScope: this.access.isGlobalRole(actor.role.code),
-    };
-    if (storeId) {
-      if (!this.access.canAccessStore(context, storeId)) {
-        return { id: { in: [] } };
-      }
-      return { storeId };
-    }
-    if (context.isGlobalScope) {
-      return {};
-    }
-    if (context.storeIds.length === 0) {
-      return { id: { in: [] } };
-    }
-    return { storeId: { in: context.storeIds } };
+    const context = accessContextFromActor(actor);
+    const resolution = resolveStoreIdsForList(context, storeId);
+    return toStoreIdWhere(resolution);
   }
 
   private assertStoreAccess(actor: AuthUser, storeId: string): void {
-    const context = {
-      roleCode: actor.role.code,
-      permissions: actor.permissions,
-      storeIds: actor.stores.map((s) => s.id),
-      stores: actor.stores,
-      isGlobalScope: this.access.isGlobalRole(actor.role.code),
-    };
-    if (!this.access.canAccessStore(context, storeId)) {
+    const context = accessContextFromActor(actor);
+    if (context.isGlobalScope) {
+      return;
+    }
+    if (!context.storeIds.includes(storeId)) {
       throw forbiddenStore();
     }
   }

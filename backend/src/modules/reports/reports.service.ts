@@ -11,17 +11,24 @@ import {
   SaleStatus,
   TransferStatus,
 } from "@prisma/client";
-import { AccessService } from "../../common/access/access.service";
+import {
+  accessContextFromActor,
+  resolveStoreIdsForList,
+  type StoreListScopeResolution,
+  toStoreIdWhere,
+} from "../../common/access/store-scope.util";
 import { ApiException } from "../../common/exceptions/api.exception";
 import type { AuthUser } from "../../common/types/auth-user";
 import { PrismaService } from "../../prisma/prisma.service";
 import { SETTING_STOCK_ALERT_DEFAULT } from "../stock-movements/stock-movements.constants";
 import type { ReportsOverviewQueryDto } from "./dto/reports-overview.query.dto";
+import type { ReportsPurchaseOrderQueryDto } from "./dto/reports-purchase-order.query.dto";
 import type { ReportsTopProductsQueryDto } from "./dto/reports-top-products.query.dto";
 import type {
   ReportsActiveTransfer,
   ReportsCashVariance,
   ReportsOverviewResponse,
+  ReportsPurchaseOrderResponse,
   ReportsRecentSale,
   ReportsStockRow,
   ReportsStockSection,
@@ -47,16 +54,16 @@ const RECENT_SALES_LIMIT = 12;
 
 @Injectable()
 export class ReportsService {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly access: AccessService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   async overview(actor: AuthUser, query: ReportsOverviewQueryDto): Promise<ReportsOverviewResponse> {
-    const context = await this.access.loadContext(actor.id);
+    const context = accessContextFromActor(actor);
+    const resolution = resolveStoreIdsForList(context, query.storeId);
+    const storeFilterClause = toStoreIdWhere(resolution);
+    const storeScope = activeStoreWhereFromResolution(resolution);
     const isGlobalScope = context.isGlobalScope;
-    const showWarehouse = isGlobalScope || actor.role.code === "WAREHOUSE_MANAGER";
-    const canStock = context.permissions.includes("stock.read") || context.permissions.includes("reports.read");
+    const showWarehouse = isGlobalScope;
+    const canStock = actor.permissions.includes("stock.read") || actor.permissions.includes("reports.read");
 
     const decaissementRate = await readDecaissementRate(this.prisma);
     const rates = await this.prisma.exchangeRate.findMany({
@@ -66,32 +73,26 @@ export class ReportsService {
     const enc = rates.find((r) => r.rateType === ExchangeRateType.ENCAISSEMENT);
     const dec = rates.find((r) => r.rateType === ExchangeRateType.DECAISSEMENT);
 
-    const saleScopeBase = this.buildSaleScope(actor, isGlobalScope);
-    const expenseScopeBase = this.buildExpenseScope(actor, isGlobalScope);
-    const storeScope = this.buildStoreScope(actor, isGlobalScope);
-
-    const storeFilter = query.storeId?.trim();
+    const storeFilter = normalizeOptionalStoreId(query.storeId);
     const completedAt = buildCompletedAtFilter(query.from, query.to);
 
     const saleWhere: Prisma.SaleWhereInput = {
-      ...saleScopeBase,
+      ...storeFilterClause,
       status: SaleStatus.COMPLETED,
-      ...(storeFilter ? { storeId: storeFilter } : {}),
       ...(completedAt ? { completedAt } : {}),
     };
 
     const expenseWhere: Prisma.ExpenseWhereInput = {
-      ...expenseScopeBase,
+      ...storeFilterClause,
       status: { not: ExpenseStatus.CANCELLED },
-      ...(storeFilter ? { storeId: storeFilter } : {}),
       ...(buildSpentAtFilter(query.from, query.to) ? { spentAt: buildSpentAtFilter(query.from, query.to) } : {}),
     };
 
     const canTransfers =
-      context.permissions.includes("transfers.read") ||
-      context.permissions.includes("transfers.create") ||
-      context.permissions.includes("reports.read");
-    const transferScope = canTransfers ? await this.buildTransferScope(actor, isGlobalScope, storeFilter) : null;
+      actor.permissions.includes("transfers.read") ||
+      actor.permissions.includes("transfers.create") ||
+      actor.permissions.includes("reports.read");
+    const transferScope = canTransfers ? toStoreIdWhere(resolution) : null;
 
     const [
       saleAgg,
@@ -118,7 +119,7 @@ export class ReportsService {
         select: { amount: true, currency: true, storeId: true },
       }),
       this.prisma.store.findMany({
-        where: { ...storeScope, ...(storeFilter ? { id: storeFilter } : {}) },
+        where: storeScope,
         orderBy: [{ code: "asc" }],
         select: { id: true, code: true, name: true },
       }),
@@ -154,7 +155,7 @@ export class ReportsService {
         where: { sale: saleWhere },
         _sum: { amount: true },
       }),
-      this.loadCashVariances(actor, isGlobalScope, storeFilter, query.from, query.to),
+      this.loadCashVariances(resolution, query.from, query.to),
       this.prisma.sale.findMany({
         where: saleWhere,
         orderBy: [{ completedAt: "desc" }],
@@ -248,9 +249,7 @@ export class ReportsService {
 
     const topProducts = buildTopProducts(saleItems, { sortBy: "revenue", limit: TOP_PRODUCTS_LIMIT });
 
-    const stock = canStock
-      ? await this.buildStockSection(actor, isGlobalScope, showWarehouse, storeFilter)
-      : null;
+    const stock = canStock ? await this.buildStockSection(actor, context, resolution, showWarehouse) : null;
 
     const recentSales: ReportsRecentSale[] = recentSalesRows.map((row) => ({
       id: row.id,
@@ -297,10 +296,10 @@ export class ReportsService {
     actor: AuthUser,
     query: ReportsTopProductsQueryDto,
   ): Promise<ReportsTopProductsResponse> {
-    const context = await this.access.loadContext(actor.id);
-    const isGlobalScope = context.isGlobalScope;
-    const storeScope = this.buildStoreScope(actor, isGlobalScope);
+    const context = accessContextFromActor(actor);
     const storeFilter = query.storeId.trim();
+    const resolution = resolveStoreIdsForList(context, storeFilter);
+    const storeScope = activeStoreWhereFromResolution(resolution);
 
     const store = await this.prisma.store.findFirst({
       where: { id: storeFilter, ...storeScope },
@@ -311,11 +310,9 @@ export class ReportsService {
     }
 
     const completedAt = buildCompletedAtFilter(query.from, query.to);
-    const saleScopeBase = this.buildSaleScope(actor, isGlobalScope);
     const saleWhere: Prisma.SaleWhereInput = {
-      ...saleScopeBase,
+      ...toStoreIdWhere(resolution),
       status: SaleStatus.COMPLETED,
-      storeId: storeFilter,
       ...(completedAt ? { completedAt } : {}),
     };
 
@@ -350,31 +347,135 @@ export class ReportsService {
     };
   }
 
-  private async buildTransferScope(
+  async purchaseOrderFromSales(
     actor: AuthUser,
-    isGlobalScope: boolean,
-    storeFilter?: string,
-  ): Promise<Prisma.TransferWhereInput> {
+    query: ReportsPurchaseOrderQueryDto,
+  ): Promise<ReportsPurchaseOrderResponse> {
+    const context = accessContextFromActor(actor);
+    const storeFilter = normalizeOptionalStoreId(query.storeId);
+    const resolution = resolveStoreIdsForList(context, query.storeId);
+    const storeScope = activeStoreWhereFromResolution(resolution);
+
+    let store: ReportsPurchaseOrderResponse["store"] = null;
+    let scopeLabel = "Toutes les boutiques de votre périmètre";
+
     if (storeFilter) {
-      return { storeId: storeFilter };
+      const found = await this.prisma.store.findFirst({
+        where: { id: storeFilter, ...storeScope },
+        select: { id: true, code: true, name: true },
+      });
+      if (!found) {
+        throw new ApiException("STORE_NOT_FOUND", "Boutique introuvable ou hors périmètre.", HttpStatus.NOT_FOUND);
+      }
+      store = found;
+      scopeLabel = `${found.code} — ${found.name}`;
     }
-    if (isGlobalScope || actor.role.code === "WAREHOUSE_MANAGER") {
-      return {};
+
+    const completedAt = buildCompletedAtFilter(query.from, query.to);
+    const saleWhere: Prisma.SaleWhereInput = {
+      ...toStoreIdWhere(resolution),
+      status: SaleStatus.COMPLETED,
+      ...(completedAt ? { completedAt } : {}),
+    };
+
+    const saleItems = await this.prisma.saleItem.findMany({
+      where: { sale: saleWhere },
+      select: {
+        productId: true,
+        referenceSnapshot: true,
+        nameSnapshot: true,
+        quantity: true,
+        lineTotal: true,
+        purchasePriceSnapshot: true,
+      },
+    });
+
+    const limit = query.limit ?? 200;
+    const ranked = buildTopProducts(saleItems, { sortBy: "qty", limit });
+    const basis = query.basis ?? "sold";
+
+    const warehouse = await this.prisma.warehouse.findFirst({
+      where: { status: ReferentialStatus.ACTIVE },
+      orderBy: [{ code: "asc" }],
+      select: { id: true, code: true, name: true },
+    });
+    if (!warehouse) {
+      throw new ApiException(
+        "WAREHOUSE_NOT_FOUND",
+        "Entrepôt central introuvable. Relancez le seed structurel.",
+        HttpStatus.NOT_FOUND,
+      );
     }
-    const storeIds = actor.stores.map((s) => s.id);
-    if (storeIds.length === 0) {
-      return { id: { in: [] } };
-    }
-    return { storeId: { in: storeIds } };
+
+    const productIds = ranked.map((row) => row.productId);
+    const [stockLevels, products] = await Promise.all([
+      productIds.length === 0
+        ? Promise.resolve([])
+        : this.prisma.stockLevel.findMany({
+            where: {
+              warehouseId: warehouse.id,
+              storeId: null,
+              productId: { in: productIds },
+            },
+            select: { productId: true, quantityOnHand: true },
+          }),
+      productIds.length === 0
+        ? Promise.resolve([])
+        : this.prisma.product.findMany({
+            where: { id: { in: productIds } },
+            select: { id: true, purchasePrice: true },
+          }),
+    ]);
+
+    const warehouseQtyByProduct = new Map(stockLevels.map((level) => [level.productId, level.quantityOnHand]));
+    const purchasePriceByProduct = new Map(products.map((p) => [p.id, Number(p.purchasePrice)]));
+
+    const items = ranked
+      .map((row) => {
+        const warehouseQty = warehouseQtyByProduct.get(row.productId) ?? 0;
+        const purchasePriceUsd = purchasePriceByProduct.get(row.productId) ?? 0;
+        const orderQty =
+          basis === "replenish" ? Math.max(0, row.qtySold - warehouseQty) : row.qtySold;
+        const lineTotalUsd = roundMoney(orderQty * purchasePriceUsd);
+        return {
+          productId: row.productId,
+          reference: row.reference,
+          name: row.name,
+          qtySold: row.qtySold,
+          warehouseQty,
+          orderQty,
+          purchasePriceUsd: roundMoney(purchasePriceUsd),
+          lineTotalUsd,
+        };
+      })
+      .filter((row) => row.orderQty > 0);
+
+    const totalOrderQty = items.reduce((acc, row) => acc + row.orderQty, 0);
+    const totalOrderUsd = roundMoney(items.reduce((acc, row) => acc + row.lineTotalUsd, 0));
+
+    return {
+      generatedAt: new Date().toISOString(),
+      period: {
+        from: query.from ?? null,
+        to: query.to ?? null,
+      },
+      store,
+      scopeLabel,
+      basis,
+      warehouse,
+      items,
+      totalOrderQty,
+      totalOrderUsd,
+    };
   }
 
   private async buildStockSection(
     actor: AuthUser,
-    isGlobalScope: boolean,
+    context: ReturnType<typeof accessContextFromActor>,
+    resolution: StoreListScopeResolution,
     showWarehouse: boolean,
-    storeFilter?: string,
   ): Promise<ReportsStockSection> {
-    const stockLevelWhere = await this.buildStockLevelScope(actor, isGlobalScope, storeFilter);
+    const stockLevelWhere = this.buildStockLevelScope(actor, context, resolution);
     const defaultThreshold = await readDefaultThreshold(this.prisma);
 
     const levels = await this.prisma.stockLevel.findMany({
@@ -467,21 +568,16 @@ export class ReportsService {
   }
 
   private async loadCashVariances(
-    actor: AuthUser,
-    isGlobalScope: boolean,
-    storeFilter: string | undefined,
+    resolution: StoreListScopeResolution,
     from?: string,
     to?: string,
   ): Promise<ReportsCashVariance[]> {
     const registerWhere: Prisma.CashRegisterWhereInput = { status: ReferentialStatus.ACTIVE };
-    if (!isGlobalScope && actor.role.code !== "WAREHOUSE_MANAGER") {
-      const storeIds = actor.stores.map((s) => s.id);
-      if (storeIds.length === 0) {
-        return [];
-      }
-      registerWhere.storeId = storeFilter ? storeFilter : { in: storeIds };
-    } else if (storeFilter) {
-      registerWhere.storeId = storeFilter;
+    const storeClause = toStoreIdWhere(resolution);
+    if (storeClause.storeId) {
+      registerWhere.storeId = storeClause.storeId;
+    } else if (resolution.kind !== "global") {
+      return [];
     }
 
     const registers = await this.prisma.cashRegister.findMany({
@@ -528,60 +624,49 @@ export class ReportsService {
       }));
   }
 
-  private buildSaleScope(actor: AuthUser, isGlobalScope: boolean): Prisma.SaleWhereInput {
-    if (isGlobalScope || actor.role.code === "WAREHOUSE_MANAGER") {
-      return {};
-    }
-    const storeIds = actor.stores.map((s) => s.id);
-    if (storeIds.length === 0) {
-      return { id: { in: [] } };
-    }
-    return { storeId: { in: storeIds } };
-  }
-
-  private buildStoreScope(actor: AuthUser, isGlobalScope: boolean): Prisma.StoreWhereInput {
-    const base: Prisma.StoreWhereInput = { status: ReferentialStatus.ACTIVE };
-    if (isGlobalScope || actor.role.code === "WAREHOUSE_MANAGER") {
-      return base;
-    }
-    const storeIds = actor.stores.map((s) => s.id);
-    if (storeIds.length === 0) {
-      return { id: { in: [] } };
-    }
-    return { ...base, id: { in: storeIds } };
-  }
-
-  private buildExpenseScope(actor: AuthUser, isGlobalScope: boolean): Prisma.ExpenseWhereInput {
-    if (isGlobalScope || actor.role.code === "WAREHOUSE_MANAGER") {
-      return {};
-    }
-    const storeIds = actor.stores.map((s) => s.id);
-    if (storeIds.length === 0) {
-      return { id: { in: [] } };
-    }
-    return { storeId: { in: storeIds } };
-  }
-
-  private async buildStockLevelScope(
+  private buildStockLevelScope(
     actor: AuthUser,
-    isGlobalScope: boolean,
-    storeFilter?: string,
-  ): Promise<Prisma.StockLevelWhereInput> {
-    if (storeFilter) {
-      return { storeId: storeFilter, warehouseId: null };
+    context: ReturnType<typeof accessContextFromActor>,
+    resolution: StoreListScopeResolution,
+  ): Prisma.StockLevelWhereInput {
+    const storeClause = toStoreIdWhere(resolution);
+    if (storeClause.storeId) {
+      if (typeof storeClause.storeId === "string") {
+        return { storeId: storeClause.storeId, warehouseId: null };
+      }
+      if (storeClause.storeId.in.length === 0) {
+        if (actor.role.code === "WAREHOUSE_MANAGER") {
+          return { warehouseId: { not: null }, storeId: null };
+        }
+        return { id: { in: [] } };
+      }
+      return { storeId: storeClause.storeId, warehouseId: null };
     }
-    if (isGlobalScope) {
+    if (context.isGlobalScope) {
       return {};
     }
     if (actor.role.code === "WAREHOUSE_MANAGER") {
       return { warehouseId: { not: null }, storeId: null };
     }
-    const storeIds = actor.stores.map((s) => s.id);
-    if (storeIds.length === 0) {
-      return { id: { in: [] } };
-    }
-    return { storeId: { in: storeIds }, warehouseId: null };
+    return { id: { in: [] } };
   }
+}
+
+function activeStoreWhereFromResolution(resolution: StoreListScopeResolution): Prisma.StoreWhereInput {
+  const base: Prisma.StoreWhereInput = { status: ReferentialStatus.ACTIVE };
+  const clause = toStoreIdWhere(resolution);
+  if (!clause.storeId) {
+    return base;
+  }
+  if (typeof clause.storeId === "string") {
+    return { ...base, id: clause.storeId };
+  }
+  return { ...base, id: clause.storeId };
+}
+
+function normalizeOptionalStoreId(storeId?: string): string | null {
+  const trimmed = storeId?.trim();
+  return trimmed && trimmed.length > 0 ? trimmed : null;
 }
 
 type TopProductsSortBy = "revenue" | "qty";

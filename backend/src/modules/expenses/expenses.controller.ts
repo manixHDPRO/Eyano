@@ -7,6 +7,7 @@ import {
   ParseUUIDPipe,
   Post,
   Query,
+  StreamableFile,
   UploadedFile,
   UseInterceptors,
 } from "@nestjs/common";
@@ -62,6 +63,20 @@ export class ExpensesController {
     @Query() query: PendingCashierExpensesQueryDto,
   ) {
     return this.expenses.listPendingCashierConfirmation(actor, query.storeId, query.cashRegisterId);
+  }
+
+  @Get(":id/receipt")
+  @RequirePermission(EXPENSE_READ_PERMISSIONS)
+  async downloadReceipt(
+    @CurrentUser() actor: AuthUser,
+    @Param("id", ParseUUIDPipe) id: string,
+  ): Promise<StreamableFile> {
+    const file = await this.expenses.loadReceiptFile(actor, id);
+    return new StreamableFile(file.buffer, {
+      type: file.mime,
+      length: file.buffer.length,
+      disposition: `inline; filename="${file.filename}"`,
+    });
   }
 
   @Get(":id")

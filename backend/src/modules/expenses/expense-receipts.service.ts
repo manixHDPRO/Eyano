@@ -1,8 +1,12 @@
 import { HttpStatus, Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { unlink, writeFile } from "node:fs/promises";
+import { readFile, unlink, writeFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 import { ApiException } from "../../common/exceptions/api.exception";
+import {
+  assertBufferMatchesDeclaredMime,
+  mimeFromReceiptRelativePath,
+} from "../../common/uploads/file-signature";
 import { ensureUploadDirectories, resolveUploadRoot } from "../../common/uploads/upload-root";
 import { EXPENSE_ERROR, EXPENSE_RECEIPT_MAX_BYTES, EXPENSE_RECEIPT_MIME } from "./expenses.constants";
 
@@ -45,6 +49,15 @@ export class ExpenseReceiptsService {
         HttpStatus.BAD_REQUEST,
       );
     }
+    try {
+      assertBufferMatchesDeclaredMime(file.buffer, mime);
+    } catch {
+      throw new ApiException(
+        EXPENSE_ERROR.RECEIPT_INVALID,
+        "Le contenu du fichier ne correspond pas au format déclaré.",
+        HttpStatus.BAD_REQUEST,
+      );
+    }
     const extension = EXTENSION_BY_MIME[mime] ?? extname(file.originalname).toLowerCase();
     const relative = `expenses/${expenseId}${extension}`;
     const absolute = join(this.uploadRoot, relative);
@@ -67,10 +80,30 @@ export class ExpenseReceiptsService {
     }
   }
 
-  toPublicUrl(receiptPath: string | null): string | null {
-    if (!receiptPath) {
-      return null;
+  async read(receiptPath: string): Promise<{ buffer: Buffer; mime: (typeof EXPENSE_RECEIPT_MIME)[number] }> {
+    const mime = mimeFromReceiptRelativePath(receiptPath);
+    if (!mime) {
+      throw new ApiException(
+        EXPENSE_ERROR.RECEIPT_INVALID,
+        "Justificatif de format non reconnu.",
+        HttpStatus.BAD_REQUEST,
+      );
     }
-    return `/uploads/${receiptPath.replace(/^\/+/, "")}`;
+    const absolute = join(this.uploadRoot, receiptPath);
+    const buffer = await readFile(absolute);
+    try {
+      assertBufferMatchesDeclaredMime(buffer, mime);
+    } catch {
+      throw new ApiException(
+        EXPENSE_ERROR.RECEIPT_INVALID,
+        "Justificatif corrompu ou format non autorisé.",
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+    return { buffer, mime };
   }
+}
+
+export function expenseReceiptDownloadPath(expenseId: string): string {
+  return `/expenses/${expenseId}/receipt`;
 }

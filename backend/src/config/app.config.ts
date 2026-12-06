@@ -7,5 +7,6 @@ export default registerAs("app", () => ({
   corsOrigin: process.env.CORS_ORIGIN ?? "http://localhost:5173",
   version: process.env.npm_package_version ?? "0.1.0",
   uploadDir: resolveUploadRoot(process.env.UPLOAD_DIR),
+  backupDir: process.env.EYANO_BACKUP_DIR ?? "",
   backupStatusFile: process.env.BACKUP_STATUS_FILE ?? "",
 }));

@@ -19,6 +19,7 @@ function cookieValue(setCookie: string[] | string | undefined, name: string): st
 }
 
 describe("Auth (e2e)", () => {
+  jest.setTimeout(60_000);
   let app: INestApplication;
   let prisma: PrismaService;
   const ids: string[] = [];
@@ -182,6 +183,19 @@ describe("Auth (e2e)", () => {
       .send({ currentPassword: PASSWORD, newPassword: nextPassword })
       .expect(204);
 
+    const staleRefresh = cookieValue(login.headers["set-cookie"], "eyano_refresh");
+    const staleMe = await request(app.getHttpServer())
+      .get("/api/v1/auth/me")
+      .set("Authorization", `Bearer ${token}`)
+      .expect(401);
+    expect(staleMe.body.code).toBe("TOKEN_SUPERSEDED");
+
+    const refreshAfterChange = await request(app.getHttpServer())
+      .post("/api/v1/auth/refresh")
+      .set("Cookie", `eyano_refresh=${staleRefresh}`)
+      .expect(401);
+    expect(["REFRESH_INVALID", "REFRESH_REUSE"]).toContain(refreshAfterChange.body.code);
+
     await request(app.getHttpServer()).post("/api/v1/auth/login").send({ email, password: PASSWORD }).expect(401);
 
     const relogin = await request(app.getHttpServer())
@@ -191,7 +205,7 @@ describe("Auth (e2e)", () => {
     expect(relogin.body.accessToken).toEqual(expect.any(String));
 
     const hash = await hashPassword(PASSWORD);
-    await prisma.user.update({ where: { id: ids[0] }, data: { passwordHash: hash, passwordChangedAt: new Date() } });
+    await prisma.user.update({ where: { id: ids[0] }, data: { passwordHash: hash, passwordChangedAt: null } });
   });
 
   it("change-password refuse un mot de passe actuel incorrect", async () => {
@@ -208,6 +222,169 @@ describe("Auth (e2e)", () => {
       .expect(400);
 
     expect(response.body.code).toBe("CURRENT_PASSWORD_INVALID");
+  });
+
+  describe("change-password — révocation refresh (LOT 2)", () => {
+    const lot2Password = `${PASSWORD}_lot2`;
+
+    async function restorePrimaryUser(): Promise<void> {
+      await prisma.refreshToken.deleteMany({ where: { userId: { in: ids } } });
+      await prisma.user.update({
+        where: { id: ids[0] },
+        data: { passwordHash: await hashPassword(PASSWORD), passwordChangedAt: null, status: UserStatus.ACTIVE },
+      });
+    }
+
+    afterEach(async () => {
+      await restorePrimaryUser();
+    });
+
+    it("T1/T2 — deux appareils : change-password révoque tous les refresh", async () => {
+      const email = (await prisma.user.findUnique({ where: { id: ids[0] } }))?.email;
+      const deviceA = await request(app.getHttpServer())
+        .post("/api/v1/auth/login")
+        .send({ email, password: PASSWORD })
+        .expect(200);
+      const deviceB = await request(app.getHttpServer())
+        .post("/api/v1/auth/login")
+        .send({ email, password: PASSWORD })
+        .expect(200);
+      const refreshA = cookieValue(deviceA.headers["set-cookie"], "eyano_refresh");
+      const refreshB = cookieValue(deviceB.headers["set-cookie"], "eyano_refresh");
+      expect(refreshA).toBeTruthy();
+      expect(refreshB).toBeTruthy();
+      expect(refreshA).not.toBe(refreshB);
+
+      await request(app.getHttpServer())
+        .post("/api/v1/auth/change-password")
+        .set("Authorization", `Bearer ${deviceA.body.accessToken as string}`)
+        .send({ currentPassword: PASSWORD, newPassword: lot2Password })
+        .expect(204);
+
+      const failA = await request(app.getHttpServer())
+        .post("/api/v1/auth/refresh")
+        .set("Cookie", `eyano_refresh=${refreshA}`)
+        .expect(401);
+      const failB = await request(app.getHttpServer())
+        .post("/api/v1/auth/refresh")
+        .set("Cookie", `eyano_refresh=${refreshB}`)
+        .expect(401);
+      expect(["REFRESH_INVALID", "REFRESH_REUSE"]).toContain(failA.body.code);
+      expect(["REFRESH_INVALID", "REFRESH_REUSE"]).toContain(failB.body.code);
+    });
+
+    it("T3 — réutilisation d'un refresh révoqué après change-password", async () => {
+      const email = (await prisma.user.findUnique({ where: { id: ids[0] } }))?.email;
+      const login = await request(app.getHttpServer())
+        .post("/api/v1/auth/login")
+        .send({ email, password: PASSWORD })
+        .expect(200);
+      const oldRefresh = cookieValue(login.headers["set-cookie"], "eyano_refresh");
+
+      await request(app.getHttpServer())
+        .post("/api/v1/auth/change-password")
+        .set("Authorization", `Bearer ${login.body.accessToken as string}`)
+        .send({ currentPassword: PASSWORD, newPassword: lot2Password })
+        .expect(204);
+
+      const firstReuse = await request(app.getHttpServer())
+        .post("/api/v1/auth/refresh")
+        .set("Cookie", `eyano_refresh=${oldRefresh}`)
+        .expect(401);
+      expect(["REFRESH_INVALID", "REFRESH_REUSE"]).toContain(firstReuse.body.code);
+
+      const secondReuse = await request(app.getHttpServer())
+        .post("/api/v1/auth/refresh")
+        .set("Cookie", `eyano_refresh=${oldRefresh}`)
+        .expect(401);
+      expect(["REFRESH_INVALID", "REFRESH_REUSE"]).toContain(secondReuse.body.code);
+    });
+
+    it("T4/T5 — reconnexion et accès API avec le nouveau mot de passe", async () => {
+      const email = (await prisma.user.findUnique({ where: { id: ids[0] } }))?.email;
+      const login = await request(app.getHttpServer())
+        .post("/api/v1/auth/login")
+        .send({ email, password: PASSWORD })
+        .expect(200);
+
+      await request(app.getHttpServer())
+        .post("/api/v1/auth/change-password")
+        .set("Authorization", `Bearer ${login.body.accessToken as string}`)
+        .send({ currentPassword: PASSWORD, newPassword: lot2Password })
+        .expect(204);
+
+      const relogin = await request(app.getHttpServer())
+        .post("/api/v1/auth/login")
+        .send({ email, password: lot2Password })
+        .expect(200);
+
+      const me = await request(app.getHttpServer())
+        .get("/api/v1/auth/me")
+        .set("Authorization", `Bearer ${relogin.body.accessToken as string}`)
+        .expect(200);
+      expect(me.body.user.id).toBe(ids[0]);
+    });
+
+    it("T6 — les refresh des autres utilisateurs restent valides", async () => {
+      const emailPrimary = (await prisma.user.findUnique({ where: { id: ids[0] } }))?.email;
+      const emailOther = (await prisma.user.findUnique({ where: { id: ids[1] } }))?.email;
+
+      const otherLogin = await request(app.getHttpServer())
+        .post("/api/v1/auth/login")
+        .send({ email: emailOther, password: PASSWORD })
+        .expect(200);
+      const otherRefresh = cookieValue(otherLogin.headers["set-cookie"], "eyano_refresh");
+
+      const primaryLogin = await request(app.getHttpServer())
+        .post("/api/v1/auth/login")
+        .send({ email: emailPrimary, password: PASSWORD })
+        .expect(200);
+
+      await request(app.getHttpServer())
+        .post("/api/v1/auth/change-password")
+        .set("Authorization", `Bearer ${primaryLogin.body.accessToken as string}`)
+        .send({ currentPassword: PASSWORD, newPassword: lot2Password })
+        .expect(204);
+
+      const otherRotated = await request(app.getHttpServer())
+        .post("/api/v1/auth/refresh")
+        .set("Cookie", `eyano_refresh=${otherRefresh}`)
+        .expect(200);
+      expect(otherRotated.body.accessToken).toEqual(expect.any(String));
+    });
+
+    it("T7 — pas de nouvelle session via rotation après révocation globale", async () => {
+      const email = (await prisma.user.findUnique({ where: { id: ids[0] } }))?.email;
+      const login = await request(app.getHttpServer())
+        .post("/api/v1/auth/login")
+        .send({ email, password: PASSWORD })
+        .expect(200);
+      const firstRefresh = cookieValue(login.headers["set-cookie"], "eyano_refresh");
+
+      const rotated = await request(app.getHttpServer())
+        .post("/api/v1/auth/refresh")
+        .set("Cookie", `eyano_refresh=${firstRefresh}`)
+        .expect(200);
+      const secondRefresh = cookieValue(rotated.headers["set-cookie"], "eyano_refresh");
+      expect(secondRefresh).not.toBe(firstRefresh);
+
+      await request(app.getHttpServer())
+        .post("/api/v1/auth/change-password")
+        .set("Authorization", `Bearer ${login.body.accessToken as string}`)
+        .send({ currentPassword: PASSWORD, newPassword: lot2Password })
+        .expect(204);
+
+      await request(app.getHttpServer())
+        .post("/api/v1/auth/refresh")
+        .set("Cookie", `eyano_refresh=${secondRefresh}`)
+        .expect(401);
+
+      const reuseFirst = await request(app.getHttpServer())
+        .post("/api/v1/auth/refresh")
+        .set("Cookie", `eyano_refresh=${firstRefresh}`)
+        .expect(401);
+      expect(["REFRESH_INVALID", "REFRESH_REUSE"]).toContain(reuseFirst.body.code);
+    });
   });
 
   it("verrouille le compte après N échecs", async () => {

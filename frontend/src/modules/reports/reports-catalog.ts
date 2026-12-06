@@ -68,6 +68,14 @@ export const REPORT_CATALOG: ReportCatalogEntry[] = [
     category: "stock",
   },
   {
+    id: "purchase-order-sales",
+    title: "Bon de commande (ventes)",
+    description: "Quantités à commander calculées à partir des ventes et du stock entrepôt.",
+    to: "/admin/reports/purchase-order",
+    permissions: ["reports.read"],
+    category: "stock",
+  },
+  {
     id: "transfers",
     title: "Transferts",
     description: "Flux entrepôt → boutiques, statuts et écarts de réception.",

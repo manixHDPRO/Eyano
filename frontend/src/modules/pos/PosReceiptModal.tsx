@@ -46,7 +46,7 @@ export function PosReceiptModal({ sale, onClose }: PosReceiptModalProps) {
           </div>
 
           <div className="max-h-[60vh] overflow-y-auto p-5">
-            <div className="space-y-3 rounded-lg border border-dashed border-slate-300 bg-white p-4 font-mono text-xs text-slate-900">
+            <div className="pos-receipt-ticket-paper space-y-3 rounded-lg border border-dashed border-slate-300 p-4 font-mono text-xs">
               <div className="border-b border-dashed border-slate-300 pb-3 text-center">
                 <p className="text-sm font-bold uppercase tracking-tight">{header}</p>
                 {sale.store.city ? <p className="mt-0.5 text-[11px] text-slate-600">{sale.store.city}</p> : null}

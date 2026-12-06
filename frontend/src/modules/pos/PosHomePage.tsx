@@ -192,13 +192,18 @@ export function PosHomePage() {
   }, [catalogQuery.data?.items, searchQuery]);
 
   const openSessionMutation = useMutation({
-    mutationFn: (payload: { cashRegisterId: string; openingFloatUsd: number; openingFloatCdf: number }) =>
-      openCashSession(payload),
+    mutationFn: (payload: {
+      cashRegisterId: string;
+      openingFloatUsd: number;
+      openingFloatCdf: number;
+      floatMovementId?: string;
+    }) => openCashSession(payload),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["pos-workspace"] });
       await queryClient.invalidateQueries({ queryKey: ["cash-session", registerId] });
       await queryClient.invalidateQueries({ queryKey: ["pos-recent-sales", storeId] });
       await queryClient.invalidateQueries({ queryKey: ["pos-store-history", storeId] });
+      await queryClient.invalidateQueries({ queryKey: ["available-floats"] });
       pushToast({ tone: "success", message: "Session de caisse ouverte." });
     },
     onError: (error) => pushToast({ tone: "error", message: formatApiErrorMessage(error, "Ouverture impossible.") }),

@@ -1,5 +1,5 @@
 import { Type } from "class-transformer";
-import { IsNumber, IsUUID, Min } from "class-validator";
+import { IsNumber, IsOptional, IsUUID, Min } from "class-validator";
 
 export class OpenCashSessionDto {
   @IsUUID()
@@ -14,4 +14,9 @@ export class OpenCashSessionDto {
   @IsNumber({ maxDecimalPlaces: 0 })
   @Min(0)
   openingFloatCdf!: number;
+
+  /** Remise de fond coffre à consommer (optionnel). */
+  @IsOptional()
+  @IsUUID()
+  floatMovementId?: string;
 }

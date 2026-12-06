@@ -76,7 +76,15 @@ const ACTION_LABELS: Record<string, string> = {
   EXPENSE_RECEIPT_UPDATED: "Justificatif dépense",
   EXPENSE_CASHIER_CONFIRMED: "Dépense confirmée",
   EXCHANGE_RATE_UPDATED: "Taux de change",
+  REMITTANCE_CREATED: "Recouvrement créé",
+  REMITTANCE_UPDATED: "Recouvrement modifié",
+  REMITTANCE_DISPATCHED: "Recouvrement en transit",
+  REMITTANCE_DEPOSITED: "Recouvrement déposé",
+  REMITTANCE_CANCELLED: "Recouvrement annulé",
+  REMITTANCE_EXPENSE_CREATED: "Dépense agent",
+  VAULT_MOVEMENT_CREATED: "Mouvement coffre",
   SETTING_UPDATED: "Paramètre modifié",
+  DATABASE_BACKUP: "Sauvegarde PostgreSQL",
 };
 
 const ENTITY_LABELS: Record<string, string> = {
@@ -99,6 +107,10 @@ const ENTITY_LABELS: Record<string, string> = {
   Sale: "Vente",
   Expense: "Dépense",
   ExchangeRate: "Taux",
+  CashVault: "Coffre-fort",
+  CashRemittance: "Recouvrement",
+  RemittanceExpense: "Dépense agent",
+  VaultMovement: "Mouvement coffre",
   AppSetting: "Paramètre",
 };
 

@@ -297,7 +297,7 @@ describe("Transferts et écarts (palier 13)", () => {
       .set("Authorization", `Bearer ${token}`)
       .send({ items: [{ productId, quantityReceived: 7 }], complete: true })
       .expect(200);
-    expect(received.body.status).toBe(TransferStatus.RECEIVED);
+    expect(received.body.status).toBe(TransferStatus.PARTIALLY_RECEIVED);
     expect(received.body.hasVariance).toBe(true);
     expect(received.body.items[0].quantityReceived).toBe(7);
     expect(received.body.items[0].variance).toBe(-3);

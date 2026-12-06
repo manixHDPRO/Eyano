@@ -387,15 +387,19 @@ export function CategoriesPage() {
                     Réactiver
                   </Button>
                 ) : null}
-                {selected && !draft && selected.productCount === 0 && selected.childCount === 0 ? (
+                {selected && !draft && !categoryFamilyHasProducts(selected) ? (
                   <Button
                     type="button"
                     variant="danger"
                     onClick={() => {
                       void (async () => {
+                        const childHint =
+                          selected.childCount > 0
+                            ? ` Ses ${selected.childCount} sous-catégorie(s) vide(s) seront aussi supprimées.`
+                            : "";
                         const accepted = await confirm({
-                          title: "Supprimer la catégorie",
-                          message: `Supprimer définitivement « ${selected.name} » ?`,
+                          title: selected.parentId ? "Supprimer la sous-catégorie" : "Supprimer la famille",
+                          message: `Supprimer définitivement « ${selected.name} » ?${childHint}`,
                           confirmLabel: "Supprimer",
                           tone: "danger",
                         });
@@ -411,9 +415,9 @@ export function CategoriesPage() {
                 ) : null}
               </div>
 
-              {selected && !draft && selected.productCount > 0 ? (
+              {selected && !draft && categoryFamilyHasProducts(selected) ? (
                 <Alert tone="info">
-                  Des produits y sont rattachés : la suppression est refusée, l’archivage conserve le classement.
+                  Des articles y sont rattachés : la suppression est refusée, l’archivage conserve le classement.
                 </Alert>
               ) : null}
             </form>
@@ -532,6 +536,13 @@ function findNode(nodes: CategoryNode[], id: string | null): CategoryNode | null
     }
   }
   return null;
+}
+
+function categoryFamilyHasProducts(node: CategoryNode): boolean {
+  if (node.productCount > 0 || node.activeProductCount > 0) {
+    return true;
+  }
+  return node.children.some((child) => categoryFamilyHasProducts(child));
 }
 
 function StatCard({ label, value, hint }: { label: string; value: number | undefined; hint?: string }) {

@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 
 export type BackupStatusSnapshot = {
   lastSuccessAt: string | null;
@@ -12,6 +13,18 @@ type BackupStatusFile = {
   lastSuccessAt?: string;
   lastFile?: string;
 };
+
+export function resolveBackupStatusFilePath(options?: {
+  backupDir?: string;
+  statusFile?: string;
+}): string {
+  const statusFile = options?.statusFile?.trim();
+  if (statusFile) {
+    return statusFile;
+  }
+  const backupDir = options?.backupDir?.trim() || join(process.cwd(), "data", "backups");
+  return join(backupDir, "last_success.json");
+}
 
 export function readBackupStatus(filePath: string | undefined): BackupStatusSnapshot | null {
   const trimmed = filePath?.trim();

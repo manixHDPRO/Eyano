@@ -68,7 +68,7 @@ describe("AuthService", () => {
   };
 
   const jwt = { sign: jest.fn() };
-  const passwords = { verify: jest.fn(), verifyDummy: jest.fn() };
+  const passwords = { verify: jest.fn(), verifyDummy: jest.fn(), hash: jest.fn() };
   const access = {
     loadContext: jest.fn().mockResolvedValue({
       roleCode: "CENTRAL_ADMIN",
@@ -79,6 +79,7 @@ describe("AuthService", () => {
     }),
   };
   const audit = { write: jest.fn().mockResolvedValue(undefined) };
+  const liveSync = { disconnectUserSessions: jest.fn() };
   const config = {
     get: jest.fn((key: string, fallback?: unknown) => {
       if (key === "auth.defaults") {
@@ -110,6 +111,7 @@ describe("AuthService", () => {
       config as unknown as ConfigService,
       access as never,
       audit as never,
+      liveSync as never,
     );
   });
 
@@ -170,6 +172,7 @@ describe("AuthService", () => {
         }),
       }),
     );
+    expect(liveSync.disconnectUserSessions).toHaveBeenCalledWith("user-1");
   });
 
   it("refuse un compte encore verrouillé", async () => {

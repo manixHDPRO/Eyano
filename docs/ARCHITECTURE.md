@@ -35,8 +35,9 @@ Les points A1 à A14 et A16 à A18 sont des choix métier que le cahier ne tranc
 | A16 | Caisse et dépenses | Une dépense en espèces rattachée à la session ouverte entre dans le solde théorique du tiroir. Le Mobile Money est totalisé à part et ne crée pas d’écart d’espèces. |
 | A17 | Hors version 1 | Pas de clients nominatifs, pas de TVA, pas de vente en ligne, pas de mode hors ligne, pas d’appel API vers les opérateurs Mobile Money. La référence Mobile Money est saisie à la main. |
 | A18 | Société unique | Une entreprise, un entrepôt central exploité, plusieurs boutiques. La fiche entreprise est paramétrable. Le multi-société n’est pas posé table par table dans cette version. |
+| A19 | Coffre-fort central | Un coffre unique. En fin de journée un agent de recouvrement remonte l’espèce des caisses closes. Les dépenses agent peuvent être prélevées avant dépôt (net) ou après dépôt (sortie coffre). Achats, versements banque, paiements et fonds boutique partent du coffre. Le comptable consolide une quinzaine (14 jours). |
 
-Ces décisions ont été confirmées avec la validation du palier 1 (2026-11-17). Le schéma relationnel est figé par la validation du palier 2 (2026-11-18).
+Ces décisions ont été confirmées avec la validation du palier 1 (2026-11-17). Le schéma relationnel est figé par la validation du palier 2 (2026-11-18). La décision A19 (coffre) a été ajoutée en 2026-12.
 
 ---
 

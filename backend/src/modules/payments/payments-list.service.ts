@@ -5,7 +5,11 @@ import {
   Prisma,
   SaleStatus,
 } from "@prisma/client";
-import { AccessService } from "../../common/access/access.service";
+import {
+  accessContextFromActor,
+  resolveStoreIdsForList,
+  toStoreIdWhere,
+} from "../../common/access/store-scope.util";
 import type { AuthUser } from "../../common/types/auth-user";
 import { PrismaService } from "../../prisma/prisma.service";
 import type { ListPaymentsQueryDto } from "./dto/list-payments.query.dto";
@@ -55,10 +59,7 @@ const paymentInclude = {
 
 @Injectable()
 export class PaymentsListService {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly access: AccessService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   async list(actor: AuthUser, query: ListPaymentsQueryDto) {
     const where = this.buildWhere(actor, query);
@@ -169,27 +170,14 @@ export class PaymentsListService {
     return { AND: and };
   }
 
+  /**
+   * Filtre boutique via la vente liée (`Payment` → `Sale.storeId`).
+   * Périmètre : `resolveStoreIdsForList` (LOT 4.2 phase 3).
+   */
   private buildSaleScope(actor: AuthUser, storeId?: string): Prisma.SaleWhereInput {
-    const context = {
-      roleCode: actor.role.code,
-      permissions: actor.permissions,
-      storeIds: actor.stores.map((s) => s.id),
-      stores: actor.stores,
-      isGlobalScope: this.access.isGlobalRole(actor.role.code),
-    };
-    if (storeId) {
-      if (!this.access.canAccessStore(context, storeId)) {
-        return { id: { in: [] } };
-      }
-      return { storeId };
-    }
-    if (context.isGlobalScope) {
-      return {};
-    }
-    if (context.storeIds.length === 0) {
-      return { id: { in: [] } };
-    }
-    return { storeId: { in: context.storeIds } };
+    const context = accessContextFromActor(actor);
+    const resolution = resolveStoreIdsForList(context, storeId);
+    return toStoreIdWhere(resolution);
   }
 }
 

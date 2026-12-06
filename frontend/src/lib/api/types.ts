@@ -265,6 +265,8 @@ export type ProductDetail = ProductListItem & {
   alertThreshold: number | null;
   createdById: string;
   createdAt: string;
+  stockOnHandTotal: number;
+  stockReservedTotal: number;
 };
 
 export type ProductStoreAuthorization = {

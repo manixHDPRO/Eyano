@@ -1,6 +1,7 @@
 import { HttpStatus, Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { readBackupStatus, type BackupStatusSnapshot } from "../../common/ops/backup-status";
+import { readBackupStatus, resolveBackupStatusFilePath, type BackupStatusSnapshot } from "../../common/ops/backup-status";
+import { PostgresBackupService, type BackupRunResult } from "../../common/ops/postgres-backup.service";
 import { DocumentSequenceCode, Prisma, SettingValueType } from "@prisma/client";
 import { ApiException } from "../../common/exceptions/api.exception";
 import type { RequestMeta } from "../../common/http/request-meta";
@@ -33,6 +34,7 @@ export class SettingsService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditLogsService,
     private readonly config: ConfigService,
+    private readonly postgresBackup: PostgresBackupService,
   ) {}
 
   async list(): Promise<SettingsListResponse> {
@@ -51,13 +53,41 @@ export class SettingsService {
       return a.key.localeCompare(b.key);
     });
 
-    const backupStatusFile = this.config.get<string>("app.backupStatusFile", "");
+    const backupStatusFile = resolveBackupStatusFilePath({
+      backupDir: this.config.get<string>("app.backupDir", ""),
+      statusFile: this.config.get<string>("app.backupStatusFile", ""),
+    });
 
     return {
       items: sorted.map((row) => toView(row)),
       saleNumberPrefix: saleSequence?.prefix ?? "VE",
       backup: readBackupStatus(backupStatusFile),
     };
+  }
+
+  async runDatabaseBackup(actor: AuthUser, meta: RequestMeta): Promise<BackupRunResult> {
+    if (!actor.permissions.includes("settings.update_critical")) {
+      throw new ApiException(
+        SETTINGS_ERROR.FORBIDDEN_CRITICAL,
+        "Seuls les profils autorisés peuvent lancer une sauvegarde.",
+        HttpStatus.FORBIDDEN,
+      );
+    }
+
+    const result = await this.postgresBackup.runManualBackup();
+
+    await this.audit.write({
+      actorId: actor.id,
+      action: AUDIT_ACTION.DATABASE_BACKUP,
+      entityType: AUDIT_ENTITY.APP_SETTING,
+      entityId: "database.backup",
+      oldValue: null,
+      newValue: { fileName: result.fileName, lastSuccessAt: result.lastSuccessAt },
+      ip: meta.ip,
+      userAgent: meta.userAgent,
+    });
+
+    return result;
   }
 
   async update(actor: AuthUser, dto: UpdateSettingsDto, meta: RequestMeta): Promise<SettingsListResponse> {

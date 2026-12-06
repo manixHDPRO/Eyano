@@ -5,3 +5,6 @@ dist/
 *.log
 uploads/products/*
 !uploads/products/.gitkeep
+uploads/expenses/*
+!uploads/expenses/.gitkeep
+data/backups/

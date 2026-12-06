@@ -33,6 +33,7 @@ import { PosModule } from "./modules/pos/pos.module";
 import { ExchangeRatesModule } from "./modules/exchange-rates/exchange-rates.module";
 import { PaymentsModule } from "./modules/payments/payments.module";
 import { ExpensesModule } from "./modules/expenses/expenses.module";
+import { CashVaultModule } from "./modules/cash-vault/cash-vault.module";
 import { NotificationsModule } from "./modules/notifications/notifications.module";
 import { SettingsModule } from "./modules/settings/settings.module";
 import { DashboardModule } from "./modules/dashboard/dashboard.module";
@@ -79,6 +80,7 @@ const optionalModules =
     ExchangeRatesModule,
     PaymentsModule,
     ExpensesModule,
+    CashVaultModule,
     NotificationsModule,
     SettingsModule,
     SuppliersModule,

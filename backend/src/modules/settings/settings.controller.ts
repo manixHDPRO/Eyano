@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Patch } from "@nestjs/common";
+import { Body, Controller, Get, Patch, Post } from "@nestjs/common";
 import { CurrentRequestMeta } from "../../common/decorators/request-meta.decorator";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
 import { RequirePermission } from "../../common/decorators/require-permission.decorator";
@@ -23,5 +23,11 @@ export class SettingsController {
   @RequirePermission(SETTINGS_READ_PERMISSIONS)
   update(@CurrentUser() actor: AuthUser, @CurrentRequestMeta() meta: RequestMeta, @Body() dto: UpdateSettingsDto) {
     return this.settings.update(actor, dto, meta);
+  }
+
+  @Post("backup/run")
+  @RequirePermission("settings.update_critical")
+  runBackup(@CurrentUser() actor: AuthUser, @CurrentRequestMeta() meta: RequestMeta) {
+    return this.settings.runDatabaseBackup(actor, meta);
   }
 }

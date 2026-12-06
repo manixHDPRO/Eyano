@@ -29,6 +29,7 @@ export function openCashSession(payload: {
   cashRegisterId: string;
   openingFloatUsd: number;
   openingFloatCdf: number;
+  floatMovementId?: string;
 }): Promise<CashSessionDetail> {
   return apiRequest("/cash-sessions/open", {
     method: "POST",

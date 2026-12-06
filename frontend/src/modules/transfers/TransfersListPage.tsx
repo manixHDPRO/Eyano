@@ -27,6 +27,7 @@ import {
   canPrintTransferShipFiche,
   type TransferShipPrintPayload,
 } from "./transfer-ship-print-data";
+import { canReceiveTransfer } from "./transfer-receive-access";
 import { transferStatusLabel } from "./transfer-status";
 
 const STATUS_FILTERS: Array<{ value: string; label: string }> = [
@@ -254,7 +255,7 @@ export function TransfersListPage({ posReceiveMode = false }: TransfersListPageP
               canCreate={canCreate}
               canValidate={canValidate}
               canShip={canShip}
-              canReceive={canReceive}
+              canReceive={canReceiveTransfer(user, transfer)}
               canCancel={canCancel}
               canPrintShipFiche={canPrintTransferShipFiche(transfer.status)}
               printBusy={printBusyId === transfer.id}
@@ -314,7 +315,7 @@ function TransferCard(props: {
   canCreate: boolean;
   canValidate: boolean;
   canShip: boolean;
-  canReceive: boolean;
+  canReceive: boolean; // déjà filtré boutique + statut expédié
   canCancel: boolean;
   canPrintShipFiche: boolean;
   printBusy: boolean;
@@ -325,7 +326,7 @@ function TransferCard(props: {
   onPrintShipFiche: () => void;
 }) {
   const { transfer } = props;
-  const showReceive = props.canReceive && transfer.status === "SHIPPED";
+  const showReceive = props.canReceive;
   const showCancel =
     props.canCancel && !["RECEIVED", "PARTIALLY_RECEIVED", "CANCELLED", "SHIPPED"].includes(transfer.status);
   const routeLabel = `${transfer.warehouse.name} — ${transfer.store.name}`;
@@ -347,7 +348,17 @@ function TransferCard(props: {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {props.canPrintShipFiche ? (
+          {showReceive ? (
+            <button
+              type="button"
+              disabled={props.actionBusy}
+              onClick={props.onReceive}
+              className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-800 disabled:opacity-50"
+            >
+              Confirmer la réception
+            </button>
+          ) : null}
+          {props.canPrintShipFiche && !showReceive ? (
             <button
               type="button"
               disabled={props.printBusy || props.actionBusy}
@@ -383,16 +394,6 @@ function TransferCard(props: {
             <ActionButton disabled={props.actionBusy} onClick={() => props.onAction("ship")}>
               Expédier (déduire entrepôt)
             </ActionButton>
-          ) : null}
-          {showReceive ? (
-            <button
-              type="button"
-              disabled={props.actionBusy}
-              onClick={props.onReceive}
-              className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
-            >
-              Réceptionner en boutique
-            </button>
           ) : null}
           {showCancel ? (
             <button

@@ -30,6 +30,7 @@ function categoryRow(overrides: Record<string, unknown> = {}) {
     sortOrder: 0,
     createdAt: now,
     updatedAt: now,
+    children: [],
     _count: { products: 0, children: 0 },
     ...overrides,
   };
@@ -50,6 +51,7 @@ describe("CategoriesService", () => {
       create: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
+      deleteMany: jest.fn(),
     },
     product: {
       groupBy: jest.fn(),
@@ -141,5 +143,32 @@ describe("CategoriesService", () => {
       status: HttpStatus.CONFLICT,
     });
     expect(prisma.category.delete).not.toHaveBeenCalled();
+  });
+
+  it("supprime une famille et ses sous-catégories vides", async () => {
+    prisma.category.findUnique.mockResolvedValue(
+      categoryRow({
+        _count: { products: 0, children: 1 },
+        children: [
+          categoryRow({
+            id: "cat-child",
+            parentId: "cat-root",
+            name: "Eaux",
+            slug: "eaux",
+            _count: { products: 0 },
+          }),
+        ],
+      }),
+    );
+    prisma.category.delete.mockResolvedValue({});
+    prisma.category.deleteMany.mockResolvedValue({ count: 1 });
+
+    const result = await service.remove(actor, "cat-root", meta);
+
+    expect(prisma.category.deleteMany).toHaveBeenCalledWith({
+      where: { id: { in: ["cat-child"] } },
+    });
+    expect(prisma.category.delete).toHaveBeenCalledWith({ where: { id: "cat-root" } });
+    expect(result).toEqual({ id: "cat-root", name: "Boissons", slug: "boissons" });
   });
 });

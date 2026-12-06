@@ -19,7 +19,6 @@ describe("Dépenses (palier 17)", () => {
   let prisma: PrismaService;
   const suffix = `${Date.now()}`;
   let token = "";
-  let sessionId = "";
   let registerId = "";
   let storeId = "";
   const cleanup = {
@@ -56,7 +55,6 @@ describe("Dépenses (palier 17)", () => {
       .set("Authorization", `Bearer ${token}`)
       .send({ cashRegisterId: registerId, openingFloatUsd: 100, openingFloatCdf: 50_000 })
       .expect(201);
-    sessionId = session.body.id as string;
     expect(Number(session.body.theoreticalBalanceUsd)).toBe(100);
   });
 
@@ -82,13 +80,28 @@ describe("Dépenses (palier 17)", () => {
         amount: 15,
         currency: "USD",
         fromCashDrawer: true,
-        cashSessionId: sessionId,
+        cashRegisterId: registerId,
       })
       .expect(201);
 
-    cleanup.expenses.push(created.body.id as string);
+    const expenseId = created.body.id as string;
+    cleanup.expenses.push(expenseId);
     expect(created.body.reference).toMatch(/^DP/);
     expect(created.body.fromCashDrawer).toBe(true);
+    expect(created.body.status).toBe("PENDING_CASHIER_CONFIRMATION");
+
+    const beforeConfirm = await request(app.getHttpServer())
+      .get(`/api/v1/cash-sessions/current?cashRegisterId=${registerId}`)
+      .set("Authorization", `Bearer ${token}`)
+      .expect(200);
+
+    expect(Number(beforeConfirm.body.expensesUsd)).toBe(0);
+    expect(Number(beforeConfirm.body.theoreticalBalanceUsd)).toBe(100);
+
+    await request(app.getHttpServer())
+      .post(`/api/v1/expenses/${expenseId}/confirm-cashier`)
+      .set("Authorization", `Bearer ${token}`)
+      .expect(200);
 
     const current = await request(app.getHttpServer())
       .get(`/api/v1/cash-sessions/current?cashRegisterId=${registerId}`)
@@ -131,5 +144,133 @@ describe("Dépenses (palier 17)", () => {
 
     expect(Number(after.body.theoreticalBalanceUsd)).toBe(theoBefore);
     expect(Number(after.body.expensesUsd)).toBe(15);
+  });
+
+  describe("justificatifs (accès authentifié)", () => {
+    const miniPng = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAD0lEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+      "base64",
+    );
+
+    it("expose receiptUrl API, télécharge avec auth et bloque /uploads/expenses", async () => {
+      const created = await request(app.getHttpServer())
+        .post("/api/v1/expenses")
+        .set("Authorization", `Bearer ${token}`)
+        .send({
+          scopeType: "STORE",
+          storeId,
+          category: "OTHER",
+          amount: 5,
+          currency: "USD",
+          fromCashDrawer: false,
+        })
+        .expect(201);
+
+      const expenseId = created.body.id as string;
+      cleanup.expenses.push(expenseId);
+
+      await request(app.getHttpServer())
+        .post(`/api/v1/expenses/${expenseId}/receipt`)
+        .set("Authorization", `Bearer ${token}`)
+        .attach("file", miniPng, { filename: "receipt.png", contentType: "image/png" })
+        .expect(201);
+
+      const detail = await request(app.getHttpServer())
+        .get(`/api/v1/expenses/${expenseId}`)
+        .set("Authorization", `Bearer ${token}`)
+        .expect(200);
+
+      expect(detail.body.receiptUrl).toBe(`/expenses/${expenseId}/receipt`);
+
+      const download = await request(app.getHttpServer())
+        .get(`/api/v1/expenses/${expenseId}/receipt`)
+        .set("Authorization", `Bearer ${token}`)
+        .expect(200);
+
+      expect(download.headers["content-type"]).toMatch(/image\/png/);
+      expect(Buffer.isBuffer(download.body) ? download.body.length : download.body?.length).toBeGreaterThan(8);
+
+      await request(app.getHttpServer()).get(`/api/v1/expenses/${expenseId}/receipt`).expect(401);
+
+      await request(app.getHttpServer()).get(`/uploads/expenses/${expenseId}.png`).expect(404);
+    });
+
+    it("refuse l’accès hors périmètre boutique", async () => {
+      const otherStore = await prisma.store.create({
+        data: { code: `E17B${suffix.slice(-4)}`, name: "Autre boutique", status: "ACTIVE" },
+      });
+      cleanup.stores.push(otherStore.id);
+
+      const created = await request(app.getHttpServer())
+        .post("/api/v1/expenses")
+        .set("Authorization", `Bearer ${token}`)
+        .send({
+          scopeType: "STORE",
+          storeId: otherStore.id,
+          category: "OTHER",
+          amount: 3,
+          currency: "USD",
+          fromCashDrawer: false,
+        })
+        .expect(201);
+
+      const expenseId = created.body.id as string;
+      cleanup.expenses.push(expenseId);
+
+      await request(app.getHttpServer())
+        .post(`/api/v1/expenses/${expenseId}/receipt`)
+        .set("Authorization", `Bearer ${token}`)
+        .attach("file", miniPng, { filename: "receipt.png", contentType: "image/png" })
+        .expect(201);
+
+      const cashierRole = await prisma.role.findUniqueOrThrow({ where: { code: "CASHIER" } });
+      const cashierEmail = `p17-cashier-${suffix}@eyano.test`;
+      const cashier = await prisma.user.create({
+        data: {
+          email: cashierEmail,
+          passwordHash: await hashPassword(PASSWORD),
+          firstName: "Caisse",
+          lastName: "Boutique",
+          roleId: cashierRole.id,
+          status: "ACTIVE",
+        },
+      });
+      cleanup.users.push(cashier.id);
+      await prisma.storeUser.create({
+        data: { storeId, userId: cashier.id, isPrimary: true },
+      });
+
+      const cashierToken = await login(app, cashierEmail);
+
+      await request(app.getHttpServer())
+        .get(`/api/v1/expenses/${expenseId}/receipt`)
+        .set("Authorization", `Bearer ${cashierToken}`)
+        .expect(403);
+    });
+
+    it("refuse un fichier dont le contenu ne correspond pas au MIME déclaré", async () => {
+      const created = await request(app.getHttpServer())
+        .post("/api/v1/expenses")
+        .set("Authorization", `Bearer ${token}`)
+        .send({
+          scopeType: "STORE",
+          storeId,
+          category: "OTHER",
+          amount: 2,
+          currency: "USD",
+          fromCashDrawer: false,
+        })
+        .expect(201);
+
+      const expenseId = created.body.id as string;
+      cleanup.expenses.push(expenseId);
+
+      const fakePdf = Buffer.from("not-a-real-pdf", "utf8");
+      await request(app.getHttpServer())
+        .post(`/api/v1/expenses/${expenseId}/receipt`)
+        .set("Authorization", `Bearer ${token}`)
+        .attach("file", fakePdf, { filename: "fake.pdf", contentType: "application/pdf" })
+        .expect(400);
+    });
   });
 });

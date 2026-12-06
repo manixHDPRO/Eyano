@@ -10,10 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { StatusBadge } from "../../components/StatusBadge";
-import { ApiError } from "../../lib/api/errors";
 import { fetchAdminDashboard } from "../../lib/api/dashboard";
-import { fetchHealth } from "../../lib/api/health";
 import { formatApiErrorMessage } from "../../lib/api/errors";
 import { hasPermission } from "../../lib/auth/permissions";
 import { formatCdfPerUsd } from "../../lib/money/exchange-rate-defaults";
@@ -60,24 +57,6 @@ export function AdminHomePage() {
     queryFn: fetchAdminDashboard,
   });
 
-  const healthQuery = useQuery({
-    queryKey: ["health"],
-    queryFn: fetchHealth,
-  });
-
-  const apiTone =
-    healthQuery.data?.status === "ok" ? "success" : healthQuery.isError ? "warning" : "neutral";
-
-  const apiLabel = healthQuery.isLoading
-    ? "Vérification…"
-    : healthQuery.isError
-      ? healthQuery.error instanceof ApiError
-        ? healthQuery.error.message
-        : "API injoignable"
-      : healthQuery.data?.status === "ok"
-        ? `API v${healthQuery.data.version}`
-        : "API dégradée";
-
   if (dashboardQuery.isLoading) {
     return (
       <DashboardFrame themeId={themeId} styleId={dashboard}>
@@ -117,14 +96,6 @@ export function AdminHomePage() {
             <span className="font-mono font-medium dash-text">{formatCdfPerUsd(decaissementRate)} CDF</span>{" "}
             (décaissement)
           </p>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <StatusBadge label={apiLabel} tone={apiTone} />
-            {healthQuery.data?.database.status === "up" ? (
-              <span className="text-xs dash-muted">
-                PostgreSQL — {healthQuery.data.database.latencyMs ?? "—"} ms
-              </span>
-            ) : null}
-          </div>
         </div>
         <div className="flex shrink-0 items-center gap-3">
             {canTransfers ? (

@@ -10,6 +10,11 @@ import {
   ScopeType,
 } from "@prisma/client";
 import { AccessService } from "../../common/access/access.service";
+import {
+  accessContextFromActor,
+  resolveStoreIdsForList,
+  toStoreIdWhere,
+} from "../../common/access/store-scope.util";
 import { convertCdfToUsd, moneyString } from "../../common/money";
 import { DocumentSequenceService } from "../../common/sequences/document-sequence.service";
 import { ApiException } from "../../common/exceptions/api.exception";
@@ -20,7 +25,7 @@ import { AuditLogsService } from "../audit-logs/audit-logs.service";
 import type { CreateExpenseDto } from "./dto/create-expense.dto";
 import type { ListExpensesQueryDto } from "./dto/list-expenses.query.dto";
 import { ExpenseNotificationsService } from "./expense-notifications.service";
-import { ExpenseReceiptsService } from "./expense-receipts.service";
+import { ExpenseReceiptsService, expenseReceiptDownloadPath } from "./expense-receipts.service";
 import {
   EXPENSE_AUDIT,
   EXPENSE_AUDIT_ENTITY,
@@ -267,7 +272,7 @@ export class ExpensesService {
     storeId: string,
     cashRegisterId?: string,
   ): Promise<{ items: ExpenseListItem[] }> {
-    this.assertStoreMembership(actor, storeId);
+    this.assertStoreScope(actor, storeId);
     const where: Prisma.ExpenseWhereInput = {
       storeId,
       status: ExpenseStatus.PENDING_CASHIER_CONFIRMATION,
@@ -305,7 +310,7 @@ export class ExpensesService {
     if (!expense.storeId || !expense.cashRegisterId) {
       throw invalidStatus("Dépense invalide pour confirmation caisse.");
     }
-    this.assertStoreMembership(actor, expense.storeId);
+    this.assertStoreScope(actor, expense.storeId);
 
     const openSession = await this.prisma.cashSession.findFirst({
       where: {
@@ -509,6 +514,37 @@ export class ExpensesService {
     return this.findOne(actor, createdId);
   }
 
+  async loadReceiptFile(
+    actor: AuthUser,
+    id: string,
+  ): Promise<{ buffer: Buffer; mime: string; filename: string }> {
+    const row = await this.prisma.expense.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        reference: true,
+        receiptPath: true,
+        storeId: true,
+        warehouseId: true,
+      },
+    });
+    if (!row) {
+      throw notFound();
+    }
+    await this.assertCanAccess(actor, row.storeId, row.warehouseId);
+    if (!row.receiptPath) {
+      throw notFound();
+    }
+    const { buffer, mime } = await this.receipts.read(row.receiptPath);
+    const dot = row.receiptPath.lastIndexOf(".");
+    const extension = dot >= 0 ? row.receiptPath.slice(dot) : "";
+    return {
+      buffer,
+      mime,
+      filename: `${row.reference}${extension}`,
+    };
+  }
+
   async attachReceipt(actor: AuthUser, id: string, file: Express.Multer.File, meta: RequestMeta): Promise<ExpenseDetail> {
     const row = await this.prisma.expense.findUnique({ where: { id } });
     if (!row) {
@@ -536,17 +572,9 @@ export class ExpensesService {
     return this.findOne(actor, id);
   }
 
-  private assertStoreMembership(actor: AuthUser, storeId: string): void {
-    const context = {
-      roleCode: actor.role.code,
-      permissions: actor.permissions,
-      storeIds: actor.stores.map((store) => store.id),
-      stores: actor.stores,
-      isGlobalScope: this.access.isGlobalRole(actor.role.code),
-    };
-    if (!this.access.canAccessStore(context, storeId)) {
-      throw forbiddenLocation();
-    }
+  private assertStoreScope(actor: AuthUser, storeId: string): void {
+    const context = accessContextFromActor(actor);
+    resolveStoreIdsForList(context, storeId);
   }
 
   private async buildWhere(actor: AuthUser, query: ListExpensesQueryDto): Promise<Prisma.ExpenseWhereInput> {
@@ -606,13 +634,11 @@ export class ExpensesService {
     actor: AuthUser,
     filter: { storeId?: string; warehouseId?: string; scopeType?: ScopeType },
   ): Promise<Prisma.ExpenseWhereInput> {
-    const context = await this.access.loadContext(actor.id);
+    const context = accessContextFromActor(actor);
 
     if (filter.storeId) {
-      if (!this.access.canAccessStore(context, filter.storeId)) {
-        return { id: { in: [] } };
-      }
-      return { storeId: filter.storeId };
+      const resolution = resolveStoreIdsForList(context, filter.storeId);
+      return toStoreIdWhere(resolution);
     }
 
     if (filter.warehouseId) {
@@ -626,11 +652,7 @@ export class ExpensesService {
       if (context.isGlobalScope) {
         return { storeId: { not: null } };
       }
-      const ids = actor.stores.map((store) => store.id);
-      if (!ids.length) {
-        return { id: { in: [] } };
-      }
-      return { storeId: { in: ids } };
+      return this.storeScopeWhereForActor(actor, context);
     }
 
     if (filter.scopeType === ScopeType.WAREHOUSE) {
@@ -644,10 +666,10 @@ export class ExpensesService {
       return {};
     }
 
-    const storeIds = actor.stores.map((store) => store.id);
     const clauses: Prisma.ExpenseWhereInput[] = [];
-    if (storeIds.length) {
-      clauses.push({ storeId: { in: storeIds } });
+    const storeWhere = this.tryStoreScopeWhere(context);
+    if (storeWhere) {
+      clauses.push(storeWhere);
     }
     if (actor.role.code === "WAREHOUSE_MANAGER") {
       clauses.push({ warehouseId: { not: null } });
@@ -655,7 +677,33 @@ export class ExpensesService {
     if (!clauses.length) {
       return { id: { in: [] } };
     }
-    return { OR: clauses };
+    return clauses.length === 1 ? clauses[0]! : { OR: clauses };
+  }
+
+  private storeScopeWhereForActor(
+    actor: AuthUser,
+    context = accessContextFromActor(actor),
+  ): Prisma.ExpenseWhereInput {
+    const scoped = this.tryStoreScopeWhere(context);
+    if (scoped) {
+      return scoped;
+    }
+    return { id: { in: [] } };
+  }
+
+  private tryStoreScopeWhere(context: ReturnType<typeof accessContextFromActor>): Prisma.ExpenseWhereInput | null {
+    const resolution = resolveStoreIdsForList(context);
+    const clause = toStoreIdWhere(resolution);
+    if (!clause.storeId) {
+      return null;
+    }
+    if (typeof clause.storeId === "string") {
+      return { storeId: clause.storeId };
+    }
+    if (clause.storeId.in.length === 0) {
+      return null;
+    }
+    return { storeId: { in: clause.storeId.in } };
   }
 
   private async assertCanAccess(actor: AuthUser, storeId: string | null, warehouseId: string | null): Promise<void> {
@@ -719,7 +767,7 @@ function toListItem(
     amountUsdEquivalent,
     spentAt: row.spentAt.toISOString(),
     description: row.description,
-    receiptUrl: row.receiptPath ? `/uploads/${row.receiptPath.replace(/^\/+/, "")}` : null,
+    receiptUrl: row.receiptPath ? expenseReceiptDownloadPath(row.id) : null,
     fromCashDrawer: drawerIntent,
     scopeType: row.storeId ? ScopeType.STORE : ScopeType.WAREHOUSE,
     store: row.store,

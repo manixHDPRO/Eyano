@@ -7,6 +7,7 @@ import type { AuthenticatedRequest } from "../types/authenticated-request";
 import { mapAuthUser } from "../mappers/auth-user.mapper";
 import { AccessService } from "../access/access.service";
 import { PrismaService } from "../../prisma/prisma.service";
+import { isAccessTokenStaleForPasswordChange } from "../../modules/auth/access-token-lifecycle";
 import { AUTH_ERROR } from "../../modules/auth/auth.constants";
 import { JwtTokenService } from "../../modules/auth/jwt-token.service";
 
@@ -84,6 +85,14 @@ export class JwtAuthGuard implements CanActivate {
           status: unexpected,
         });
       }
+    }
+
+    if (isAccessTokenStaleForPasswordChange(payload.iat, user.passwordChangedAt)) {
+      throw new ApiException(
+        AUTH_ERROR.TOKEN_SUPERSEDED,
+        "Ce jeton d'accès n'est plus valide suite à un changement de mot de passe.",
+        HttpStatus.UNAUTHORIZED,
+      );
     }
 
     const accessContext = await this.access.loadContext(user.id);

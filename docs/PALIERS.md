@@ -222,6 +222,20 @@ Palier suivant autorisé : oui (palier 3 — squelettes ; déjà développé, fi
 - **Frontend** : Vite 6 + React 19 + Tailwind 4, routes `/login`, `/admin`, `/pos`, client API + proxy dev, UI sombre (accent or), carte santé API sur le tableau de bord.
 - **Deploy** : `deploy/nginx/eyano.conf`, `deploy/pm2/ecosystem.config.cjs`, `deploy/scripts/deploy.sh` (squelette).
 
+#### Durcissement Nginx / frontend (post phase sécurité 2)
+
+Configuration cible dans `deploy/nginx/eyano.conf` :
+
+| En-tête | Où | Rôle |
+|---|---|---|
+| `Strict-Transport-Security` | Bloc `443` (server) | TLS obligatoire ; complète `HELMET_HSTS=1` côté API (masqué sur `/api/` pour éviter doublons). |
+| `Content-Security-Policy` | `location /` uniquement | Build Vite : `script-src 'self'` + hash du script thème (`index.html`) ; **pas** de `unsafe-eval`. Polices Google : `style-src` / `font-src` vers `fonts.googleapis.com` / `fonts.gstatic.com`. `connect-src 'self'` (API + Socket.IO même origine). |
+| `X-Content-Type-Options` | Server + `/uploads/` | `nosniff` |
+| `Referrer-Policy` | Server (+ CSP `frame-ancestors` sur `/`) | `strict-origin-when-cross-origin` ; anti-clickjacking : `X-Frame-Options: DENY` sur le SPA. |
+| Proxy WebSocket | `location /socket.io/` | Upgrade vers l’API ; auth JWT et CORS restent dans `LiveSyncGateway`. |
+
+**Production :** définir `CORS_ORIGIN` (liste des origines HTTPS du frontend, séparées par des virgules) dans `/etc/eyano/api.env`. Recharger Nginx après déploiement du build frontend (`dist/` → `/var/www/eyano/frontend`). Recalculer le hash CSP si le bloc `<script>` de thème dans `index.html` change : `node backend/test/csp-hash-helper.mjs`.
+
 Écart documenté :
 
 - Vite **6.4** retenu (et non Vite 8) : Node local **20.18** ; Vite 8 exige ≥ 20.19 et pose des soucis de binding Rolldown sous Windows.

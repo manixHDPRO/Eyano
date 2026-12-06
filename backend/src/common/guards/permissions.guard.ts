@@ -3,6 +3,7 @@ import { Reflector } from "@nestjs/core";
 import { AccessService } from "../access/access.service";
 import { ACCESS_ERROR } from "../access/access.constants";
 import { REQUIRE_PERMISSION_KEY } from "../decorators/require-permission.decorator";
+import { assertStoreScopeAllowed, parseStoreIdFromRequest } from "../access/store-scope.util";
 import { STORE_SCOPE_KEY, type StoreScopeMeta } from "../decorators/store-scoped.decorator";
 import { ApiException } from "../exceptions/api.exception";
 import type { AuthenticatedRequest } from "../types/authenticated-request";
@@ -50,39 +51,11 @@ export class PermissionsGuard implements CanActivate {
     }
 
     if (storeScope) {
-      const storeId = readStoreId(request, storeScope);
-      if (storeId && !this.access.canAccessStore(accessContext, storeId)) {
-        throw new ApiException(
-          ACCESS_ERROR.STORE_SCOPE_DENIED,
-          "Cette boutique ne fait pas partie de votre périmètre.",
-          HttpStatus.FORBIDDEN,
-          { storeId },
-        );
-      }
+      const mode = storeScope.mode ?? "cross-store-only";
+      const parsed = parseStoreIdFromRequest(request, storeScope);
+      assertStoreScopeAllowed(mode, parsed, (storeId) => this.access.canAccessStore(accessContext, storeId));
     }
 
     return true;
-  }
-}
-
-function readStoreId(request: AuthenticatedRequest, meta: StoreScopeMeta): string | undefined {
-  switch (meta.source) {
-    case "query": {
-      const raw = request.query[meta.key];
-      return typeof raw === "string" ? raw : undefined;
-    }
-    case "param": {
-      const raw = request.params[meta.key];
-      return typeof raw === "string" ? raw : undefined;
-    }
-    case "body": {
-      const body = request.body as Record<string, unknown> | undefined;
-      const raw = body?.[meta.key];
-      return typeof raw === "string" ? raw : undefined;
-    }
-    default: {
-      const unexpected: never = meta.source;
-      return unexpected;
-    }
   }
 }

@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { HttpStatus, Injectable } from "@nestjs/common";
+import { forwardRef, HttpStatus, Inject, Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Prisma, UserStatus } from "@prisma/client";
 import { ApiException } from "../../common/exceptions/api.exception";
@@ -14,6 +14,7 @@ import { AUDIT_ACTION, AUDIT_ENTITY } from "../audit-logs/audit-logs.constants";
 import { AuditLogsService } from "../audit-logs/audit-logs.service";
 import { JwtTokenService } from "./jwt-token.service";
 import { PasswordService } from "./password.service";
+import { LiveSyncService } from "../live-sync/live-sync.service";
 
 type UserWithRole = Prisma.UserGetPayload<{ include: { role: true } }>;
 
@@ -32,6 +33,8 @@ export class AuthService {
     private readonly config: ConfigService,
     private readonly access: AccessService,
     private readonly audit: AuditLogsService,
+    @Inject(forwardRef(() => LiveSyncService))
+    private readonly liveSync: LiveSyncService,
   ) {}
 
   async login(email: string, password: string, meta: RequestMeta): Promise<AuthSession> {
@@ -350,6 +353,9 @@ export class AuthService {
           : {}),
       },
     });
+    if (lockReached) {
+      this.liveSync.disconnectUserSessions(user.id);
+    }
     await this.recordHistory(user.id, false, meta);
   }
 
@@ -397,9 +403,16 @@ export class AuthService {
     }
 
     const passwordHash = await this.passwords.hash(newPassword);
-    await this.prisma.user.update({
-      where: { id: user.id },
-      data: { passwordHash, passwordChangedAt: new Date(), failedLoginCount: 0, lockedUntil: null },
+    const now = new Date();
+    await this.prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: user.id },
+        data: { passwordHash, passwordChangedAt: now, failedLoginCount: 0, lockedUntil: null },
+      });
+      await tx.refreshToken.updateMany({
+        where: { userId: user.id, revokedAt: null },
+        data: { revokedAt: now },
+      });
     });
     await this.audit.write({
       actorId: user.id,

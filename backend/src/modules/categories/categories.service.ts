@@ -270,22 +270,23 @@ export class CategoriesService {
   async remove(actor: AuthUser, id: string, meta: RequestMeta): Promise<{ id: string; name: string; slug: string }> {
     const current = await this.prisma.category.findUnique({
       where: { id },
-      include: { _count: { select: { products: true, children: true } } },
+      include: {
+        children: {
+          include: { _count: { select: { products: true } } },
+          orderBy: { sortOrder: "asc" },
+        },
+        _count: { select: { products: true, children: true } },
+      },
     });
     if (!current) {
       throw notFound();
     }
-    if (current._count.children > 0) {
-      throw new ApiException(
-        CATEGORIES_ERROR.HAS_CHILDREN,
-        "Retirez ou archivez d’abord les sous-catégories.",
-        HttpStatus.CONFLICT,
-      );
-    }
-    if (current._count.products > 0) {
+
+    const childProductCount = current.children.reduce((sum, child) => sum + child._count.products, 0);
+    if (current._count.products > 0 || childProductCount > 0) {
       throw new ApiException(
         CATEGORIES_ERROR.HAS_PRODUCTS,
-        "Cette catégorie a des produits : archivez-la plutôt que de la supprimer.",
+        "Cette famille a encore des articles : archivez-la plutôt que de la supprimer.",
         HttpStatus.CONFLICT,
       );
     }
@@ -298,12 +299,21 @@ export class CategoriesService {
           action: AUDIT_ACTION.CATEGORY_DELETED,
           entityType: AUDIT_ENTITY.CATEGORY,
           entityId: id,
-          oldValue: categorySnapshot(current),
+          oldValue: {
+            ...categorySnapshot(current),
+            deletedChildIds: current.children.map((child) => child.id),
+          },
           ip: meta.ip,
           userAgent: meta.userAgent,
         },
         tx,
       );
+      // Sous-catégories vides d’abord, puis la famille (racine ou feuille).
+      if (current.children.length > 0) {
+        await tx.category.deleteMany({
+          where: { id: { in: current.children.map((child) => child.id) } },
+        });
+      }
       await tx.category.delete({ where: { id } });
     });
     return summary;

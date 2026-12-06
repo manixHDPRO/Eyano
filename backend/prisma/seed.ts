@@ -16,6 +16,7 @@ const PERMISSIONS: { code: string; module: string; description: string }[] = [
   { code: "stores.manage", module: "stores", description: "Gérer les boutiques" },
   { code: "stores.delete", module: "stores", description: "Supprimer définitivement les boutiques" },
   { code: "products.manage", module: "products", description: "Créer et modifier le catalogue" },
+  { code: "products.delete", module: "products", description: "Supprimer définitivement les articles sans stock" },
   { code: "products.read", module: "products", description: "Lire le catalogue" },
   { code: "prices.update", module: "pricing", description: "Modifier les prix officiels" },
   { code: "discounts.update", module: "discounts", description: "Modifier les remises" },
@@ -38,6 +39,11 @@ const PERMISSIONS: { code: string; module: string; description: string }[] = [
   { code: "cash.session", module: "cash", description: "Ouvrir et clôturer une session de caisse" },
   { code: "expenses.manage", module: "expenses", description: "Saisir et gérer les dépenses" },
   { code: "exchange_rates.update", module: "finance", description: "Modifier les taux de change" },
+  { code: "vault.read", module: "vault", description: "Lire le solde et le journal du coffre-fort" },
+  { code: "vault.remit", module: "vault", description: "Créer et gérer les bordereaux de recouvrement" },
+  { code: "vault.deposit", module: "vault", description: "Valider le dépôt d'un bordereau au coffre" },
+  { code: "vault.move", module: "vault", description: "Enregistrer les sorties du coffre (achats, banque, fonds)" },
+  { code: "vault.adjust", module: "vault", description: "Ajuster le solde du coffre-fort" },
   { code: "reports.read", module: "reports", description: "Consulter les rapports" },
   { code: "settings.update", module: "settings", description: "Modifier les paramètres non critiques" },
   { code: "settings.update_critical", module: "settings", description: "Modifier les paramètres critiques" },
@@ -58,7 +64,9 @@ const ROLES: { code: string; name: string; description: string; permissions: str
     permissions: [
       "users.manage",
       "stores.manage",
+      "stores.delete",
       "products.manage",
+      "products.delete",
       "products.read",
       "prices.update",
       "discounts.update",
@@ -81,6 +89,11 @@ const ROLES: { code: string; name: string; description: string; permissions: str
       "cash.session",
       "expenses.manage",
       "exchange_rates.update",
+      "vault.read",
+      "vault.remit",
+      "vault.deposit",
+      "vault.move",
+      "vault.adjust",
       "reports.read",
       "settings.update",
       "audit.read",
@@ -100,6 +113,8 @@ const ROLES: { code: string; name: string; description: string; permissions: str
       "inventory.conduct",
       "internal_issues.request",
       "expenses.manage",
+      "vault.read",
+      "vault.remit",
       "reports.read",
     ],
   },
@@ -135,6 +150,9 @@ const ROLES: { code: string; name: string; description: string; permissions: str
       "suppliers.read",
       "stock.read",
       "expenses.manage",
+      "vault.read",
+      "vault.deposit",
+      "vault.move",
       "reports.read",
       "audit.read",
     ],
@@ -148,6 +166,7 @@ const SEQUENCES: { code: DocumentSequenceCode; prefix: string; padding: number }
   { code: DocumentSequenceCode.EXPENSE, prefix: "DP", padding: 6 },
   { code: DocumentSequenceCode.INVENTORY, prefix: "INV", padding: 6 },
   { code: DocumentSequenceCode.INTERNAL_ISSUE, prefix: "SI", padding: 6 },
+  { code: DocumentSequenceCode.REMITTANCE, prefix: "RV", padding: 6 },
 ];
 
 type SettingSeed = {
@@ -314,6 +333,20 @@ async function seedWarehouse(): Promise<void> {
   });
 }
 
+async function seedCashVault(): Promise<void> {
+  await prisma.cashVault.upsert({
+    where: { code: "CENTRAL" },
+    update: { name: "Coffre-fort central", status: "ACTIVE" },
+    create: {
+      code: "CENTRAL",
+      name: "Coffre-fort central",
+      status: "ACTIVE",
+      balanceUsd: 0,
+      balanceCdf: 0,
+    },
+  });
+}
+
 async function seedRates(adminId: string): Promise<void> {
   const seeds = [
     { rateType: ExchangeRateType.ENCAISSEMENT, rate: "24000" },
@@ -382,6 +415,7 @@ async function main(): Promise<void> {
   const roleIds = await seedRolesAndPermissions();
   const adminId = await seedSuperAdmin(roleIds);
   await seedWarehouse();
+  await seedCashVault();
   await seedRates(adminId);
   await seedSettings();
   await seedSequences();

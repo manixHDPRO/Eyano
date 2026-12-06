@@ -6,9 +6,14 @@ import {
   NotificationType,
   Prisma,
   ReferentialStatus,
+  VaultMovementType,
 } from "@prisma/client";
 import { computeCashSessionLedger } from "../../common/cash-session/cash-session-ledger.util";
-import { AccessService } from "../../common/access/access.service";
+import {
+  accessContextFromActor,
+  resolveStoreIdsForList,
+  toStoreIdWhere,
+} from "../../common/access/store-scope.util";
 import { moneyString } from "../../common/money";
 import { ApiException } from "../../common/exceptions/api.exception";
 import type { RequestMeta } from "../../common/http/request-meta";
@@ -90,14 +95,13 @@ const sessionInclude = {
 export class CashSessionsService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly access: AccessService,
     private readonly audit: AuditLogsService,
   ) {}
 
   async list(actor: AuthUser, query: ListCashSessionsQueryDto) {
-    const scope = this.buildListScope(actor, query.storeId);
+    const registerScope = this.buildCashRegisterScope(actor, query.storeId);
     const where: Prisma.CashSessionWhereInput = {
-      cashRegister: scope,
+      cashRegister: registerScope,
     };
     if (query.status) {
       where.status = query.status;
@@ -151,7 +155,7 @@ export class CashSessionsService {
     if (!row) {
       throw sessionNotFound();
     }
-    this.assertStoreAccess(actor, row.cashRegister.storeId);
+    this.assertStoreScope(actor, row.cashRegister.storeId);
     return toDetail(
       row,
       await computeCashSessionLedger(
@@ -171,7 +175,7 @@ export class CashSessionsService {
     if (!register || register.status !== ReferentialStatus.ACTIVE) {
       throw registerNotFound();
     }
-    this.assertStoreAccess(actor, register.storeId);
+    this.assertStoreScope(actor, register.storeId);
 
     const row = await this.prisma.cashSession.findFirst({
       where: { cashRegisterId: query.cashRegisterId, status: CashSessionStatus.OPEN },
@@ -194,7 +198,7 @@ export class CashSessionsService {
     if (register.store.status !== ReferentialStatus.ACTIVE) {
       throw registerNotFound();
     }
-    this.assertStoreAccess(actor, register.storeId);
+    this.assertStoreScope(actor, register.storeId);
 
     if (!Number.isFinite(dto.openingFloatUsd) || !Number.isFinite(dto.openingFloatCdf)) {
       throw invalidFloat();
@@ -209,13 +213,49 @@ export class CashSessionsService {
           throw sessionAlreadyOpen();
         }
 
+        let floatMovementId: string | null = null;
+        let openingFloatUsd = dto.openingFloatUsd;
+        let openingFloatCdf = dto.openingFloatCdf;
+
+        if (dto.floatMovementId) {
+          const floatMovement = await tx.vaultMovement.findUnique({
+            where: { id: dto.floatMovementId },
+            include: { consumedBySession: { select: { id: true } } },
+          });
+          if (!floatMovement || floatMovement.type !== VaultMovementType.FLOAT_OUT) {
+            throw new ApiException(
+              CASH_SESSION_ERROR.FLOAT_NOT_FOUND,
+              "Remise de fond coffre introuvable.",
+              HttpStatus.BAD_REQUEST,
+            );
+          }
+          if (floatMovement.consumedBySession) {
+            throw new ApiException(
+              CASH_SESSION_ERROR.FLOAT_ALREADY_USED,
+              "Cette remise de fond a déjà été utilisée.",
+              HttpStatus.CONFLICT,
+            );
+          }
+          if (floatMovement.storeId && floatMovement.storeId !== register.storeId) {
+            throw new ApiException(
+              CASH_SESSION_ERROR.FLOAT_STORE_MISMATCH,
+              "La remise de fond ne correspond pas à cette boutique.",
+              HttpStatus.BAD_REQUEST,
+            );
+          }
+          floatMovementId = floatMovement.id;
+          openingFloatUsd = Number(floatMovement.amountUsd);
+          openingFloatCdf = Number(floatMovement.amountCdf);
+        }
+
         const session = await tx.cashSession.create({
           data: {
             cashRegisterId: dto.cashRegisterId,
             openedById: actor.id,
             status: CashSessionStatus.OPEN,
-            openingFloatUsd: moneyString(dto.openingFloatUsd),
-            openingFloatCdf: moneyString(dto.openingFloatCdf, 0),
+            openingFloatUsd: moneyString(openingFloatUsd),
+            openingFloatCdf: moneyString(openingFloatCdf, 0),
+            floatMovementId,
           },
           include: sessionInclude,
         });
@@ -231,8 +271,9 @@ export class CashSessionsService {
             newValue: {
               audit: CASH_SESSION_AUDIT.OPENED,
               cashRegisterId: dto.cashRegisterId,
-              openingFloatUsd: moneyString(dto.openingFloatUsd),
-              openingFloatCdf: moneyString(dto.openingFloatCdf, 0),
+              openingFloatUsd: moneyString(openingFloatUsd),
+              openingFloatCdf: moneyString(openingFloatCdf, 0),
+              floatMovementId,
             },
             ip: meta.ip,
             userAgent: meta.userAgent,
@@ -280,7 +321,7 @@ export class CashSessionsService {
       }
 
       const storeId = row.cashRegister.storeId;
-      this.assertStoreAccess(actor, storeId);
+      this.assertStoreScope(actor, storeId);
 
       const pendingExpenses = await tx.expense.count({
         where: {
@@ -369,40 +410,15 @@ export class CashSessionsService {
     return toDetail(closed.session, closed.ledger);
   }
 
-  private buildListScope(actor: AuthUser, storeId?: string): Prisma.CashRegisterWhereInput {
-    const context = {
-      roleCode: actor.role.code,
-      permissions: actor.permissions,
-      storeIds: actor.stores.map((s) => s.id),
-      stores: actor.stores,
-      isGlobalScope: this.access.isGlobalRole(actor.role.code),
-    };
-    if (storeId) {
-      if (!this.access.canAccessStore(context, storeId)) {
-        return { id: { in: [] } };
-      }
-      return { storeId };
-    }
-    if (context.isGlobalScope) {
-      return {};
-    }
-    if (context.storeIds.length === 0) {
-      return { id: { in: [] } };
-    }
-    return { storeId: { in: context.storeIds } };
+  private buildCashRegisterScope(actor: AuthUser, storeId?: string): Prisma.CashRegisterWhereInput {
+    const context = accessContextFromActor(actor);
+    const resolution = resolveStoreIdsForList(context, storeId);
+    return toStoreIdWhere(resolution);
   }
 
-  private assertStoreAccess(actor: AuthUser, storeId: string): void {
-    const context = {
-      roleCode: actor.role.code,
-      permissions: actor.permissions,
-      storeIds: actor.stores.map((s) => s.id),
-      stores: actor.stores,
-      isGlobalScope: this.access.isGlobalRole(actor.role.code),
-    };
-    if (!this.access.canAccessStore(context, storeId)) {
-      throw forbiddenStore();
-    }
+  private assertStoreScope(actor: AuthUser, storeId: string): void {
+    const context = accessContextFromActor(actor);
+    resolveStoreIdsForList(context, storeId);
   }
 }
 
@@ -463,10 +479,6 @@ function sessionAlreadyOpen(): ApiException {
 
 function invalidFloat(): ApiException {
   return new ApiException(CASH_SESSION_ERROR.INVALID_FLOAT, "Fond de caisse invalide.", HttpStatus.BAD_REQUEST);
-}
-
-function forbiddenStore(): ApiException {
-  return new ApiException(CASH_SESSION_ERROR.FORBIDDEN_STORE, "Boutique hors de votre périmètre.", HttpStatus.FORBIDDEN);
 }
 
 function sessionNotFound(): ApiException {

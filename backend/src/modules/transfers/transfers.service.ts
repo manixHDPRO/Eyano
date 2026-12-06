@@ -10,6 +10,11 @@ import {
   type TransferItem,
 } from "@prisma/client";
 import { AccessService } from "../../common/access/access.service";
+import {
+  accessContextFromActor,
+  resolveStoreIdsForList,
+  toStoreIdWhere,
+} from "../../common/access/store-scope.util";
 import { ApiException } from "../../common/exceptions/api.exception";
 import type { RequestMeta } from "../../common/http/request-meta";
 import { DocumentSequenceService } from "../../common/sequences/document-sequence.service";
@@ -214,19 +219,53 @@ export class TransfersService {
     if (!detail) {
       throw notFound();
     }
-    await this.assertCanView(actor, detail.store.id);
+    await this.assertCanViewTransfer(actor, {
+      storeId: detail.store.id,
+      warehouseId: detail.warehouse.id,
+    });
     return detail;
   }
 
   async destinations(actor: AuthUser) {
     const context = await this.access.loadContext(actor.id);
-    const where: Prisma.StoreWhereInput = { status: ReferentialStatus.ACTIVE };
-    if (!context.isGlobalScope && actor.role.code !== "WAREHOUSE_MANAGER") {
-      const storeIds = actor.stores.map((store) => store.id);
-      where.id = { in: storeIds.length ? storeIds : ["00000000-0000-0000-0000-000000000000"] };
+    if (context.isGlobalScope) {
+      const items = await this.prisma.store.findMany({
+        where: { status: ReferentialStatus.ACTIVE },
+        orderBy: [{ code: "asc" }],
+        select: { id: true, code: true, name: true, city: true },
+      });
+      return { items };
+    }
+
+    if (actor.role.code === "WAREHOUSE_MANAGER") {
+      const warehouseIds = await this.resolveOperationalWarehouseIds();
+      if (warehouseIds.length === 0) {
+        return { items: [] };
+      }
+      const transferRows = await this.prisma.transfer.findMany({
+        where: {
+          warehouseId: { in: warehouseIds },
+          status: { not: TransferStatus.CANCELLED },
+        },
+        distinct: ["storeId"],
+        select: {
+          store: { select: { id: true, code: true, name: true, city: true, status: true } },
+        },
+      });
+      const items = transferRows
+        .map((row) => row.store)
+        .filter((store) => store.status === ReferentialStatus.ACTIVE)
+        .sort((a, b) => a.code.localeCompare(b.code))
+        .map(({ id, code, name, city }) => ({ id, code, name, city }));
+      return { items };
+    }
+
+    const storeIds = actor.stores.map((store) => store.id);
+    if (storeIds.length === 0) {
+      return { items: [] };
     }
     const items = await this.prisma.store.findMany({
-      where,
+      where: { status: ReferentialStatus.ACTIVE, id: { in: storeIds } },
       orderBy: [{ code: "asc" }],
       select: { id: true, code: true, name: true, city: true },
     });
@@ -237,7 +276,7 @@ export class TransfersService {
     actor: AuthUser,
     query: TransferCatalogQueryDto,
   ): Promise<{ items: TransferCatalogItem[]; total: number; truncated: boolean }> {
-    await this.assertCanView(actor, query.storeId);
+    await this.assertCanAccessCatalog(actor, query.storeId, query.warehouseId);
     const search = query.search?.trim();
     const catalogWhere = this.buildTransferCatalogWhere(query.storeId, query.warehouseId, search);
 
@@ -561,7 +600,10 @@ export class TransfersService {
     if (!current) {
       throw notFound();
     }
-    await this.assertCanView(actor, current.storeId);
+    await this.assertCanViewTransfer(actor, {
+      storeId: current.storeId,
+      warehouseId: current.warehouseId,
+    });
     if (current.status !== TransferStatus.VALIDATED) {
       throw invalidStatus("Seul un transfert validé peut passer en préparation.");
     }
@@ -585,6 +627,15 @@ export class TransfersService {
   }
 
   async ship(actor: AuthUser, id: string, dto: ShipTransferDto, meta: RequestMeta): Promise<TransferDetail> {
+    const shipHeader = await this.prisma.transfer.findUnique({
+      where: { id },
+      select: { storeId: true, warehouseId: true },
+    });
+    if (!shipHeader) {
+      throw notFound();
+    }
+    await this.assertCanViewTransfer(actor, shipHeader);
+
     await this.prisma.$transaction(async (tx) => {
       const transfer = await lockTransfer(tx, id);
       if (transfer.status !== TransferStatus.PREPARING && transfer.status !== TransferStatus.VALIDATED) {
@@ -895,32 +946,119 @@ export class TransfersService {
 
   private async buildScope(
     actor: AuthUser,
-    query: Pick<ListTransfersQueryDto, "storeId">,
+    query: Pick<ListTransfersQueryDto, "storeId" | "warehouseId">,
   ): Promise<Prisma.TransferWhereInput> {
-    const context = await this.access.loadContext(actor.id);
-    if (context.isGlobalScope || actor.role.code === "WAREHOUSE_MANAGER") {
+    const context = accessContextFromActor(actor);
+
+    if (context.isGlobalScope) {
+      const scope: Prisma.TransferWhereInput = {};
       if (query.storeId) {
-        return { storeId: query.storeId };
+        scope.storeId = query.storeId;
       }
-      return {};
+      if (query.warehouseId) {
+        scope.warehouseId = query.warehouseId;
+      }
+      return scope;
     }
-    const storeIds = actor.stores.map((store) => store.id);
-    if (storeIds.length === 0) {
+
+    if (actor.role.code === "WAREHOUSE_MANAGER") {
+      const warehouseIds = await this.resolveOperationalWarehouseIds();
+      if (warehouseIds.length === 0) {
+        return { id: { in: [] } };
+      }
+      if (query.warehouseId && !warehouseIds.includes(query.warehouseId)) {
+        return { id: { in: [] } };
+      }
+
+      const scope: Prisma.TransferWhereInput = {
+        warehouseId: query.warehouseId ?? { in: warehouseIds },
+      };
+
+      if (query.storeId) {
+        const resolution = resolveStoreIdsForList(context, query.storeId);
+        const storeClause = toStoreIdWhere(resolution);
+        return { ...scope, ...storeClause };
+      }
+
+      return scope;
+    }
+
+    const resolution = resolveStoreIdsForList(context, query.storeId);
+    const storeClause = toStoreIdWhere(resolution);
+    if (
+      storeClause.storeId &&
+      typeof storeClause.storeId === "object" &&
+      "in" in storeClause.storeId &&
+      storeClause.storeId.in.length === 0
+    ) {
       return { id: { in: [] } };
     }
-    if (query.storeId) {
-      this.assertStoreAssigned(actor, query.storeId);
-      return { storeId: query.storeId };
+
+    const scope: Prisma.TransferWhereInput = { ...storeClause };
+    if (query.warehouseId) {
+      scope.warehouseId = query.warehouseId;
     }
-    return { storeId: { in: storeIds } };
+    return scope;
   }
 
-  private async assertCanView(actor: AuthUser, storeId: string): Promise<void> {
-    const context = await this.access.loadContext(actor.id);
-    if (context.isGlobalScope || actor.role.code === "WAREHOUSE_MANAGER") {
+  /**
+   * Périmètre entrepôt opérationnel pour WAREHOUSE_MANAGER (aligné inventaire / stock).
+   * Le schéma Prisma ne modélise pas d'affectation utilisateur ↔ entrepôt : les entrepôts ACTIFS
+   * constituent le périmètre logistique du rôle.
+   */
+  private async resolveOperationalWarehouseIds(): Promise<string[]> {
+    const rows = await this.prisma.warehouse.findMany({
+      where: { status: ReferentialStatus.ACTIVE },
+      select: { id: true },
+      orderBy: [{ code: "asc" }],
+    });
+    return rows.map((row) => row.id);
+  }
+
+  private async assertWarehouseOperationalScope(warehouseId: string): Promise<void> {
+    const warehouseIds = await this.resolveOperationalWarehouseIds();
+    if (!warehouseIds.includes(warehouseId)) {
+      this.forbiddenScope();
+    }
+  }
+
+  private async assertCanViewTransfer(
+    actor: AuthUser,
+    transfer: { storeId: string; warehouseId: string },
+  ): Promise<void> {
+    const context = accessContextFromActor(actor);
+    if (context.isGlobalScope) {
+      return;
+    }
+    if (actor.role.code === "WAREHOUSE_MANAGER") {
+      await this.assertWarehouseOperationalScope(transfer.warehouseId);
+      return;
+    }
+    this.assertStoreAssigned(actor, transfer.storeId);
+  }
+
+  private async assertCanAccessCatalog(actor: AuthUser, storeId: string, warehouseId: string): Promise<void> {
+    const context = accessContextFromActor(actor);
+    if (context.isGlobalScope) {
+      return;
+    }
+    if (actor.role.code === "WAREHOUSE_MANAGER") {
+      await this.assertWarehouseOperationalScope(warehouseId);
+      const operationalLink = await this.prisma.transfer.findFirst({
+        where: {
+          warehouseId,
+          storeId,
+          status: { not: TransferStatus.CANCELLED },
+        },
+        select: { id: true },
+      });
+      if (!operationalLink) {
+        this.forbiddenScope();
+      }
       return;
     }
     this.assertStoreAssigned(actor, storeId);
+    await this.assertWarehouseOperationalScope(warehouseId);
   }
 
   private async assertCanMutateStore(actor: AuthUser, storeId: string): Promise<void> {
@@ -964,6 +1102,14 @@ export class TransfersService {
         { storeId },
       );
     }
+  }
+
+  private forbiddenScope(): never {
+    throw new ApiException(
+      TRANSFER_ERROR.FORBIDDEN_SCOPE,
+      "Cette ressource est hors de votre périmètre opérationnel.",
+      HttpStatus.FORBIDDEN,
+    );
   }
 
   private async assertProductsAuthorized(

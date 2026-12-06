@@ -94,7 +94,7 @@ export class ProductsController {
   }
 
   @Delete(":id")
-  @RequirePermission("products.manage")
+  @RequirePermission("products.delete")
   remove(
     @CurrentUser() actor: AuthUser,
     @CurrentRequestMeta() meta: RequestMeta,

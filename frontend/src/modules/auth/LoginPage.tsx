@@ -15,7 +15,7 @@ export function LoginPage() {
   const heroSrc = darkTheme ? EYANO_AUTH_HERO_SRC : EYANO_AUTH_HERO_LIGHT_SRC;
   const navigate = useNavigate();
   const location = useLocation();
-  const [email, setEmail] = useState("admin@eyano.local");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -84,6 +84,7 @@ export function LoginPage() {
                 type="email"
                 autoComplete="username"
                 required
+                placeholder="Entrez votre e-mail"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#f47a12] focus:bg-white focus:ring-4 focus:ring-[#f47a12]/15"
@@ -95,6 +96,7 @@ export function LoginPage() {
                 type="password"
                 autoComplete="current-password"
                 required
+                placeholder="Entrez votre mot de passe"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#f47a12] focus:bg-white focus:ring-4 focus:ring-[#f47a12]/15"
@@ -114,9 +116,6 @@ export function LoginPage() {
             </button>
           </form>
 
-          <p className="mt-4 text-xs leading-relaxed text-slate-500">
-            Le compte de démonstration est prérempli. Plusieurs échecs consécutifs verrouillent l&apos;accès.
-          </p>
         </div>
       </section>
     </div>

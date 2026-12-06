@@ -39,6 +39,29 @@ export type ReportsTopProductsResponse = {
   totalRevenueUsd: number;
 };
 
+export type ReportsPurchaseOrderLine = {
+  productId: string;
+  reference: string;
+  name: string;
+  qtySold: number;
+  warehouseQty: number;
+  orderQty: number;
+  purchasePriceUsd: number;
+  lineTotalUsd: number;
+};
+
+export type ReportsPurchaseOrderResponse = {
+  generatedAt: string;
+  period: { from: string | null; to: string | null };
+  store: { id: string; code: string; name: string } | null;
+  scopeLabel: string;
+  basis: "sold" | "replenish";
+  warehouse: { id: string; code: string; name: string };
+  items: ReportsPurchaseOrderLine[];
+  totalOrderQty: number;
+  totalOrderUsd: number;
+};
+
 export type ReportsStockRow = {
   productId: string;
   reference: string;

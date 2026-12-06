@@ -17,7 +17,15 @@ import { modalFieldClassName } from "../../components/ui/form-styles";
 import { useToast } from "../../components/ui/Toast";
 import { formatApiErrorMessage } from "../../lib/api/errors";
 import { fetchCategoryLeaves } from "../../lib/api/categories";
-import { createProduct, deleteProductPhoto, fetchProduct, updateProduct, uploadProductPhoto } from "../../lib/api/products";
+import {
+  createProduct,
+  deleteProduct,
+  deleteProductPhoto,
+  fetchProduct,
+  updateProduct,
+  uploadProductPhoto,
+} from "../../lib/api/products";
+import type { ProductDetail } from "../../lib/api/types";
 import type { ProductStatus } from "../../lib/api/types";
 import { hasPermission } from "../../lib/auth/permissions";
 import { useAuth } from "../auth/AuthProvider";
@@ -44,9 +52,10 @@ export function ProductEditorPage() {
   const isNew = id === "new" || !id;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { pushToast } = useToast();
+  const { pushToast, confirm } = useToast();
   const { user } = useAuth();
   const canManage = hasPermission(user, "products.manage");
+  const canDeleteProduct = hasPermission(user, "products.delete");
   const canPrintBarcodes = hasPermission(user, "barcodes.print");
   const readOnly = !canManage;
   const tariffEditable = isNew && canManage;
@@ -157,6 +166,21 @@ export function ProductEditorPage() {
     },
     onError: (caught) => {
       pushToast({ tone: "error", message: formatApiErrorMessage(caught, "Changement de statut impossible.") });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: () => deleteProduct(id!),
+    onSuccess: async (removed) => {
+      await queryClient.invalidateQueries({ queryKey: ["products"] });
+      pushToast({
+        tone: "success",
+        message: `Article ${removed.reference} supprimé définitivement.`,
+      });
+      navigate("/admin/products", { replace: true });
+    },
+    onError: (caught) => {
+      pushToast({ tone: "error", message: formatApiErrorMessage(caught, "Suppression impossible.") });
     },
   });
 
@@ -284,6 +308,8 @@ export function ProductEditorPage() {
 
   const product = productQuery.data;
   const leaves = leavesQuery.data?.items ?? [];
+  const catalogStockTotal = product ? productPhysicalStockTotal(product) : 0;
+  const productHasStock = catalogStockTotal > 0;
 
   if (!isNew && productQuery.isLoading) {
     return <p className="py-16 text-center text-sm text-slate-500">Ouverture de la fiche…</p>;
@@ -854,6 +880,49 @@ export function ProductEditorPage() {
             )}
           </section>
         ) : null}
+
+        {product && canDeleteProduct ? (
+          <section className="rounded-xl border border-rose-200 bg-rose-50/40 p-5 shadow-sm">
+            <h2 className="text-sm font-semibold text-rose-900">Suppression définitive</h2>
+            <p className="mt-1 text-[11px] leading-relaxed text-rose-800/90">
+              Réservée aux super administrateurs. Stock physique et réservé à zéro sur tout le réseau. Refusée si des
+              ventes ou des réceptions / transferts / inventaires / sorties internes référencent encore l&apos;article.
+            </p>
+            {productHasStock ? (
+              <div className="mt-3">
+                <Alert tone="info">
+                  Stock détecté : {product.stockOnHandTotal} disponible
+                  {product.stockReservedTotal > 0
+                    ? `, ${product.stockReservedTotal} réservé`
+                    : null}{" "}
+                  — la suppression est bloquée tant qu&apos;il reste des quantités.
+                </Alert>
+              </div>
+            ) : (
+              <Button
+                type="button"
+                variant="danger"
+                className="mt-4"
+                disabled={deleteMutation.isPending}
+                onClick={() => {
+                  void (async () => {
+                    const accepted = await confirm({
+                      title: "Supprimer l'article",
+                      message: `Supprimer définitivement « ${product.reference} — ${product.name} » ? Cette action est irréversible.`,
+                      confirmLabel: "Supprimer",
+                      tone: "danger",
+                    });
+                    if (accepted) {
+                      void deleteMutation.mutateAsync();
+                    }
+                  })();
+                }}
+              >
+                Supprimer l&apos;article
+              </Button>
+            )}
+          </section>
+        ) : null}
       </div>
 
       {product ? (
@@ -899,6 +968,10 @@ export function ProductEditorPage() {
       ) : null}
     </>
   );
+}
+
+function productPhysicalStockTotal(product: ProductDetail): number {
+  return product.stockOnHandTotal + product.stockReservedTotal;
 }
 
 function TarifStat({ label, value }: { label: string; value: string }) {

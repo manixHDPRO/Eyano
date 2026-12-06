@@ -103,7 +103,8 @@ describe("ProductsService", () => {
     productDiscount: { deleteMany: jest.fn() },
     barcode: { deleteMany: jest.fn() },
     barcodePrintLog: { deleteMany: jest.fn() },
-    stockLevel: { count: jest.fn(), deleteMany: jest.fn(), findMany: jest.fn() },
+    stockLevel: { count: jest.fn(), deleteMany: jest.fn(), findMany: jest.fn(), aggregate: jest.fn() },
+    stockMovement: { deleteMany: jest.fn() },
     warehouse: { findFirst: jest.fn() },
     appSetting: { findUnique: jest.fn() },
     $transaction: jest.fn(),
@@ -125,6 +126,11 @@ describe("ProductsService", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    prisma.stockLevel.findMany.mockResolvedValue([]);
+    prisma.stockLevel.aggregate.mockResolvedValue({ _sum: { quantityOnHand: 0, quantityReserved: 0 } });
+    prisma.warehouse.findFirst.mockResolvedValue(null);
+    prisma.appSetting.findUnique.mockResolvedValue(null);
+    prisma.productStore.findMany.mockResolvedValue([]);
     prisma.$transaction.mockImplementation(async (arg: unknown) => {
       if (Array.isArray(arg)) {
         return Promise.all(arg);
@@ -264,10 +270,35 @@ describe("ProductsService", () => {
     );
 
     await expect(service.remove(actor, "prod-1", meta)).rejects.toMatchObject({
-      code: PRODUCTS_ERROR.IN_USE,
+      code: PRODUCTS_ERROR.HAS_SALES,
       status: HttpStatus.CONFLICT,
     });
     expect(prisma.product.delete).not.toHaveBeenCalled();
+  });
+
+  it("supprime un article à stock nul malgré des mouvements passés", async () => {
+    prisma.product.findUnique.mockResolvedValue(
+      productRow({
+        _count: {
+          productStores: 0,
+          saleItems: 0,
+          stockMovements: 3,
+          goodsReceiptItems: 0,
+          transferItems: 0,
+          inventoryItems: 0,
+          internalStockIssues: 0,
+        },
+      }),
+    );
+    prisma.stockLevel.count.mockResolvedValue(0);
+    prisma.product.delete.mockResolvedValue(productRow());
+    audit.write.mockResolvedValue(undefined);
+
+    const result = await service.remove(actor, "prod-1", meta);
+
+    expect(result.reference).toBe("EAU-50CL");
+    expect(prisma.stockMovement.deleteMany).toHaveBeenCalledWith({ where: { productId: "prod-1" } });
+    expect(photos.remove).toHaveBeenCalled();
   });
 
   it("filtre le catalogue du caissier sur les boutiques autorisées", async () => {

@@ -9,10 +9,15 @@ import {
   SaleStatus,
   TransferStatus,
 } from "@prisma/client";
-import { AccessService } from "../../common/access/access.service";
+import {
+  accessContextFromActor,
+  resolveStoreIdsForList,
+  type StoreListScopeResolution,
+  toStoreIdWhere,
+} from "../../common/access/store-scope.util";
 import type { AuthUser } from "../../common/types/auth-user";
 import { PrismaService } from "../../prisma/prisma.service";
-import { ExpensesService } from "../expenses/expenses.service";
+import { ExpensesService, type DashboardTodayExpenses as ExpensesDashboardToday } from "../expenses/expenses.service";
 import { SETTING_STOCK_ALERT_DEFAULT } from "../stock-movements/stock-movements.constants";
 import type {
   AdminDashboardResponse,
@@ -37,21 +42,21 @@ const ACTIVE_TRANSFER_STATUSES: TransferStatus[] = [
 export class DashboardService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly access: AccessService,
     private readonly expenses: ExpensesService,
   ) {}
 
-  async get(actor: AuthUser): Promise<AdminDashboardResponse> {
-    const context = await this.access.loadContext(actor.id);
+  async get(actor: AuthUser, requestedStoreId?: string): Promise<AdminDashboardResponse> {
+    const context = accessContextFromActor(actor);
+    const resolution = resolveStoreIdsForList(context, requestedStoreId);
     const defaultThreshold = await readDefaultThreshold(this.prisma);
     const decaissementRate = await readDecaissementRate(this.prisma);
 
-    const saleScope = this.buildSaleScope(actor, context.isGlobalScope);
-    const transferScope = await this.buildTransferScope(actor, context.isGlobalScope);
-    const stockLevelWhere = await this.buildStockLevelScope(actor, context.isGlobalScope);
-    const expenseWhere = await this.buildExpenseScope(actor, context.isGlobalScope);
-    const storeScope = this.buildStoreScope(actor, context.isGlobalScope);
-    const showWarehouse = context.isGlobalScope || actor.role.code === "WAREHOUSE_MANAGER";
+    const saleScope = toStoreIdWhere(resolution);
+    const transferScope = toStoreIdWhere(resolution);
+    const expenseWhere = toStoreIdWhere(resolution);
+    const storeScope = activeStoreWhereFromResolution(resolution);
+    const stockLevelWhere = buildStockLevelScope(actor, context, resolution);
+    const showWarehouse = context.isGlobalScope;
 
     const [
       stores,
@@ -131,7 +136,7 @@ export class DashboardService {
           store: { select: { name: true } },
         },
       }),
-      this.countOpenCashSessions(actor, context.isGlobalScope),
+      this.countOpenCashSessions(resolution),
       this.prisma.exchangeRate.findMany({
         where: { validTo: null },
         select: { rateType: true, rate: true },
@@ -241,9 +246,11 @@ export class DashboardService {
       storeName: row.store.name,
     }));
 
+    const scopedTodayExpenses = filterTodayExpensesForResolution(todayExpensesRaw, resolution);
+
     const todayExpenses: DashboardTodayExpenses = {
-      summary: todayExpensesRaw.summary,
-      items: todayExpensesRaw.items.map((row) => ({
+      summary: scopedTodayExpenses.summary,
+      items: scopedTodayExpenses.items.map((row) => ({
         id: row.id,
         reference: row.reference,
         status: row.status,
@@ -272,76 +279,13 @@ export class DashboardService {
     };
   }
 
-  private buildSaleScope(actor: AuthUser, isGlobalScope: boolean): Prisma.SaleWhereInput {
-    if (isGlobalScope || actor.role.code === "WAREHOUSE_MANAGER") {
-      return {};
-    }
-    const storeIds = actor.stores.map((s) => s.id);
-    if (storeIds.length === 0) {
-      return { id: { in: [] } };
-    }
-    return { storeId: { in: storeIds } };
-  }
-
-  private buildStoreScope(actor: AuthUser, isGlobalScope: boolean): Prisma.StoreWhereInput {
-    const base: Prisma.StoreWhereInput = { status: ReferentialStatus.ACTIVE };
-    if (isGlobalScope || actor.role.code === "WAREHOUSE_MANAGER") {
-      return base;
-    }
-    const storeIds = actor.stores.map((s) => s.id);
-    if (storeIds.length === 0) {
-      return { id: { in: [] } };
-    }
-    return { ...base, id: { in: storeIds } };
-  }
-
-  private async buildTransferScope(actor: AuthUser, isGlobalScope: boolean): Promise<Prisma.TransferWhereInput> {
-    if (isGlobalScope || actor.role.code === "WAREHOUSE_MANAGER") {
-      return {};
-    }
-    const storeIds = actor.stores.map((s) => s.id);
-    if (storeIds.length === 0) {
-      return { id: { in: [] } };
-    }
-    return { storeId: { in: storeIds } };
-  }
-
-  private async buildStockLevelScope(
-    actor: AuthUser,
-    isGlobalScope: boolean,
-  ): Promise<Prisma.StockLevelWhereInput> {
-    if (isGlobalScope) {
-      return {};
-    }
-    if (actor.role.code === "WAREHOUSE_MANAGER") {
-      return { warehouseId: { not: null }, storeId: null };
-    }
-    const storeIds = actor.stores.map((s) => s.id);
-    if (storeIds.length === 0) {
-      return { id: { in: [] } };
-    }
-    return { storeId: { in: storeIds }, warehouseId: null };
-  }
-
-  private async buildExpenseScope(actor: AuthUser, isGlobalScope: boolean): Promise<Prisma.ExpenseWhereInput> {
-    if (isGlobalScope || actor.role.code === "WAREHOUSE_MANAGER") {
-      return {};
-    }
-    const storeIds = actor.stores.map((s) => s.id);
-    if (storeIds.length === 0) {
-      return { id: { in: [] } };
-    }
-    return { storeId: { in: storeIds } };
-  }
-
-  private async countOpenCashSessions(actor: AuthUser, isGlobalScope: boolean): Promise<number> {
+  private async countOpenCashSessions(resolution: StoreListScopeResolution): Promise<number> {
     const registerWhere: Prisma.CashRegisterWhereInput = { status: ReferentialStatus.ACTIVE };
-    if (!isGlobalScope && actor.role.code !== "WAREHOUSE_MANAGER") {
-      const storeIds = actor.stores.map((s) => s.id);
-      if (storeIds.length === 0) {
-        return 0;
-      }
-      registerWhere.storeId = { in: storeIds };
+    const storeClause = toStoreIdWhere(resolution);
+    if (storeClause.storeId) {
+      registerWhere.storeId = storeClause.storeId;
+    } else if (resolution.kind !== "global") {
+      return 0;
     }
 
     const registers = await this.prisma.cashRegister.findMany({
@@ -387,6 +331,76 @@ function toUsdEquivalent(amount: number, currency: CurrencyCode, decaissementRat
 async function readDefaultThreshold(prisma: PrismaService): Promise<number> {
   const setting = await prisma.appSetting.findUnique({ where: { key: SETTING_STOCK_ALERT_DEFAULT } });
   return typeof setting?.value === "number" ? setting.value : 100;
+}
+
+function activeStoreWhereFromResolution(resolution: StoreListScopeResolution): Prisma.StoreWhereInput {
+  const base: Prisma.StoreWhereInput = { status: ReferentialStatus.ACTIVE };
+  const clause = toStoreIdWhere(resolution);
+  if (!clause.storeId) {
+    return base;
+  }
+  if (typeof clause.storeId === "string") {
+    return { ...base, id: clause.storeId };
+  }
+  return { ...base, id: clause.storeId };
+}
+
+function buildStockLevelScope(
+  actor: AuthUser,
+  context: ReturnType<typeof accessContextFromActor>,
+  resolution: StoreListScopeResolution,
+): Prisma.StockLevelWhereInput {
+  const storeClause = toStoreIdWhere(resolution);
+  if (storeClause.storeId) {
+    if (typeof storeClause.storeId === "string") {
+      return { storeId: storeClause.storeId, warehouseId: null };
+    }
+    if (storeClause.storeId.in.length === 0) {
+      if (actor.role.code === "WAREHOUSE_MANAGER") {
+        return { warehouseId: { not: null }, storeId: null };
+      }
+      return { id: { in: [] } };
+    }
+    return { storeId: storeClause.storeId, warehouseId: null };
+  }
+  if (context.isGlobalScope) {
+    return {};
+  }
+  if (actor.role.code === "WAREHOUSE_MANAGER") {
+    return { warehouseId: { not: null }, storeId: null };
+  }
+  return { id: { in: [] } };
+}
+
+function filterTodayExpensesForResolution(
+  raw: ExpensesDashboardToday,
+  resolution: StoreListScopeResolution,
+): ExpensesDashboardToday {
+  if (resolution.kind === "global") {
+    return raw;
+  }
+  const allowed = new Set(resolution.storeIds);
+  if (allowed.size === 0) {
+    return {
+      summary: { count: 0, amountUsd: 0, drawerUsd: 0, pendingCashier: 0 },
+      items: [],
+    };
+  }
+  const items = raw.items.filter((row) => row.store?.id && allowed.has(row.store.id));
+  const amountUsd = items.reduce((sum, row) => sum + row.amountUsdEquivalent, 0);
+  const drawerUsd = items
+    .filter((row) => row.fromCashDrawer && row.status === ExpenseStatus.CONFIRMED)
+    .reduce((sum, row) => sum + row.amountUsdEquivalent, 0);
+  const pendingCashier = items.filter((row) => row.status === ExpenseStatus.PENDING_CASHIER_CONFIRMATION).length;
+  return {
+    summary: {
+      count: items.length,
+      amountUsd: Number(amountUsd.toFixed(2)),
+      drawerUsd: Number(drawerUsd.toFixed(2)),
+      pendingCashier,
+    },
+    items,
+  };
 }
 
 async function readDecaissementRate(prisma: PrismaService): Promise<number | null> {

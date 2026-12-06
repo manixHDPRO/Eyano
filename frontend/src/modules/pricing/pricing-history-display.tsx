@@ -14,9 +14,12 @@ export function PeriodSnapshotValues({
       }
     >
       {items.map((item) => (
-        <div key={item.label} className="min-w-0 rounded-lg border border-slate-200/80 bg-white px-3 py-2.5">
-          <dt className="text-[11px] font-medium leading-snug text-slate-600">{item.label}</dt>
-          <dd className="mt-1 text-sm font-semibold tabular-nums leading-none text-slate-900 sm:text-base">
+        <div
+          key={item.label}
+          className="min-w-0 rounded-lg border border-[var(--eyano-line)] bg-[var(--eyano-card)] px-3 py-2.5"
+        >
+          <dt className="text-[11px] font-medium leading-snug text-[var(--eyano-muted)]">{item.label}</dt>
+          <dd className="mt-1 text-sm font-semibold tabular-nums leading-none text-[var(--eyano-text)] sm:text-base">
             {item.value}
           </dd>
         </div>
@@ -37,14 +40,14 @@ export function HistoryMeta({
   reason: string | null;
 }) {
   return (
-    <div className="mt-3 space-y-1 border-t border-slate-200/80 pt-2.5">
-      {reason ? <p className="text-xs leading-snug text-slate-600">{reason}</p> : null}
-      <p className="break-words text-[11px] leading-snug text-slate-500">
+    <div className="mt-3 space-y-1 border-t border-[var(--eyano-line)] pt-2.5">
+      {reason ? <p className="text-xs leading-snug text-[var(--eyano-muted)]">{reason}</p> : null}
+      <p className="break-words text-[11px] leading-snug text-[var(--eyano-faint)]">
         {formatPeriod(from, to)}
         {author ? (
           <>
             <span aria-hidden="true"> · </span>
-            <span className="font-medium text-slate-600">{author}</span>
+            <span className="font-medium text-[var(--eyano-muted)]">{author}</span>
           </>
         ) : null}
       </p>
@@ -71,17 +74,19 @@ export function HistoryPeriodCard({
   children: ReactNode;
 }) {
   const border =
-    tone === "current" ? "border-emerald-200 bg-emerald-50/80" : "border-slate-200 bg-slate-50/90";
+    tone === "current"
+      ? "border-emerald-500/35 bg-emerald-500/10"
+      : "border-[var(--eyano-line)] bg-[var(--eyano-soft)]";
 
   return (
     <li className={`min-w-0 rounded-xl border px-3 py-3 ${border}`}>
       <div className="mb-3 flex items-start justify-between gap-3">
-        <p className="min-w-0 flex-1 text-xs font-semibold leading-snug text-slate-700">{badge}</p>
+        <p className="min-w-0 flex-1 text-xs font-semibold leading-snug text-[var(--eyano-text)]">{badge}</p>
         <span
           className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase leading-none ${
             tone === "current"
-              ? "bg-emerald-100 text-emerald-800"
-              : "bg-slate-200 text-slate-600"
+              ? "bg-emerald-600 text-white"
+              : "bg-[var(--eyano-soft)] text-[var(--eyano-muted)] ring-1 ring-[var(--eyano-line)]"
           }`}
         >
           {tone === "current" ? "Actuel" : "Archivé"}

@@ -419,6 +419,9 @@ export function ReportsPage() {
                 <Link to="/admin/reports/top-selling" className="text-slate-600 hover:text-slate-900">
                   Top ventes par quantité (boutique) →
                 </Link>
+                <Link to="/admin/reports/purchase-order" className="text-slate-600 hover:text-slate-900">
+                  Bon de commande (ventes) →
+                </Link>
                 <Link to="/admin/sales" className="text-slate-600 hover:text-slate-900">
                   Voir toutes les ventes →
                 </Link>

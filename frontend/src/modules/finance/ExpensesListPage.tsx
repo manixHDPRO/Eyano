@@ -8,6 +8,7 @@ import { filterInputClassName, filterLabelClassName } from "../../components/ui/
 import { PageHeader } from "../../components/ui/PageHeader";
 import { Pagination } from "../../components/ui/Pagination";
 import { formatApiErrorMessage } from "../../lib/api/errors";
+import { apiDownload } from "../../lib/api/download";
 import { expenseSiteLabel, fetchExpenses, fetchExpensesSummary } from "../../lib/api/expenses";
 import { fetchStores } from "../../lib/api/stores";
 import type { ExpenseCategoryCode, ExpenseListItem, ExpenseScopeType } from "../../lib/api/types";
@@ -351,20 +352,43 @@ function ExpenseRow({ row }: { row: ExpenseListItem }) {
       </td>
       <td className="px-4 py-3 text-slate-600">{row.createdByName}</td>
       <td className="px-4 py-3">
-        {row.receiptUrl ? (
-          <a
-            href={row.receiptUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium text-slate-900 underline underline-offset-2"
-          >
-            Voir
-          </a>
-        ) : (
-          <span className="text-slate-400">—</span>
-        )}
+        {row.receiptUrl ? <ExpenseReceiptViewButton expenseId={row.id} /> : <span className="text-slate-400">—</span>}
       </td>
     </tr>
+  );
+}
+
+function ExpenseReceiptViewButton({ expenseId }: { expenseId: string }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function openReceipt(): Promise<void> {
+    setBusy(true);
+    setError(null);
+    try {
+      const { blob } = await apiDownload(`/expenses/${expenseId}/receipt`);
+      const url = URL.createObjectURL(blob);
+      window.open(url, "_blank", "noopener,noreferrer");
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (cause) {
+      setError(formatApiErrorMessage(cause, "Impossible d’ouvrir le justificatif."));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <span className="inline-flex flex-col items-start gap-0.5">
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => void openReceipt()}
+        className="font-medium text-slate-900 underline underline-offset-2 disabled:opacity-50"
+      >
+        {busy ? "Ouverture…" : "Voir"}
+      </button>
+      {error ? <span className="text-[10px] text-red-600">{error}</span> : null}
+    </span>
   );
 }
 
@@ -380,12 +404,10 @@ function Kpi({
   emphasize?: boolean;
 }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">{label}</p>
-      <p className={`mt-1 font-mono text-xl tabular-nums ${emphasize ? "font-bold text-slate-950" : "text-slate-900"}`}>
-        {value}
-      </p>
-      <p className="mt-1 text-[11px] text-slate-500">{hint}</p>
+    <div className="dash-card rounded-2xl p-4">
+      <p className="text-[11px] font-medium uppercase tracking-wide dash-muted">{label}</p>
+      <p className={`mt-1 font-mono text-xl tabular-nums dash-text ${emphasize ? "font-bold" : ""}`}>{value}</p>
+      <p className="mt-1 text-[11px] dash-muted">{hint}</p>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { CurrentUser } from "../../common/decorators/current-user.decorator";
 import { RequirePermission } from "../../common/decorators/require-permission.decorator";
 import type { AuthUser } from "../../common/types/auth-user";
 import { ReportsOverviewQueryDto } from "./dto/reports-overview.query.dto";
+import { ReportsPurchaseOrderQueryDto } from "./dto/reports-purchase-order.query.dto";
 import { ReportsTopProductsQueryDto } from "./dto/reports-top-products.query.dto";
 import { ReportsService } from "./reports.service";
 
@@ -23,5 +24,12 @@ export class ReportsController {
   @StoreScoped("query", "storeId")
   topProductsByQuantity(@CurrentUser() actor: AuthUser, @Query() query: ReportsTopProductsQueryDto) {
     return this.reports.topProductsByQuantity(actor, query);
+  }
+
+  @Get("purchase-order-from-sales")
+  @RequirePermission("reports.read")
+  @StoreScoped("query", "storeId")
+  purchaseOrderFromSales(@CurrentUser() actor: AuthUser, @Query() query: ReportsPurchaseOrderQueryDto) {
+    return this.reports.purchaseOrderFromSales(actor, query);
   }
 }

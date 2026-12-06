@@ -2,6 +2,7 @@ import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Put
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
 import { CurrentRequestMeta } from "../../common/decorators/request-meta.decorator";
 import { RequirePermission } from "../../common/decorators/require-permission.decorator";
+import { StoreScoped } from "../../common/decorators/store-scoped.decorator";
 import type { RequestMeta } from "../../common/http/request-meta";
 import type { AuthUser } from "../../common/types/auth-user";
 import { CancelTransferDto } from "./dto/cancel-transfer.dto";
@@ -39,6 +40,7 @@ export class TransfersController {
 
   @Get()
   @RequirePermission(TRANSFER_READ_PERMISSIONS)
+  @StoreScoped("query", "storeId", "optional")
   list(@CurrentUser() actor: AuthUser, @Query() query: ListTransfersQueryDto) {
     return this.transfers.list(actor, query);
   }

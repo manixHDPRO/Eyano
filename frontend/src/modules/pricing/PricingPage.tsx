@@ -171,14 +171,7 @@ function ConfigHeader({ total, isLoading }: { total?: number; isLoading: boolean
       <div>
         <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">Catalogue</p>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">Prix &amp; remises</h1>
-        <p className="mt-1 max-w-2xl text-sm text-slate-500">
-          Historique officiel des tarifs (palier 9). Chaque changement clôture la ligne ouverte, recalcule le cache
-          produit et alimente l&apos;audit — jamais le caissier.
-        </p>
-        <p className="mt-2 max-w-2xl text-xs leading-relaxed text-slate-500">
-          Prix final = arrondi half-up du prix officiel après remise (%). Le total caisse multipliera ce prix unitaire
-          déjà arrondi.
-        </p>
+        <p className="mt-1 max-w-2xl text-sm text-slate-500">Historique officiel des tarifs.</p>
       </div>
       <div className="shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-3 text-right">
         <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Articles</p>
@@ -216,8 +209,9 @@ function PricingRow({
       <button
         type="button"
         onClick={onSelect}
-        className={`flex w-full items-center gap-3 rounded-lg px-2 py-3 text-left transition ${
-          active ? "bg-sky-50 ring-1 ring-inset ring-sky-200" : "hover:bg-slate-50"
+        aria-current={active ? "true" : undefined}
+        className={`eyano-pricing-row flex w-full items-center gap-3 rounded-lg px-2 py-3 text-left transition ${
+          active ? "eyano-pricing-row--active" : ""
         }`}
       >
         <StatusBadge label={productStatusLabel(item.status)} tone={productStatusTone(item.status)} />
@@ -341,9 +335,6 @@ function TariffEditor({
       <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
         <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Aperçu prix final</p>
         <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{formatUsd(previewFinal)}</p>
-        <p className="mt-1 text-[11px] text-slate-500">
-          Enregistré : {formatUsd(snapshot.finalPrice)} — l&apos;API fera foi en caisse.
-        </p>
       </div>
 
       <fieldset className="mt-5 space-y-4" disabled={!canUpdatePrices && !canUpdateDiscounts}>

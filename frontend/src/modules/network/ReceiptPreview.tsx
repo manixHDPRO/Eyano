@@ -16,8 +16,8 @@ export function ReceiptPreview({ storeName, city, header, footer }: ReceiptPrevi
         <p className="mt-0.5 text-sm font-semibold text-slate-900">80 mm · POS</p>
       </div>
       <div className="bg-[radial-gradient(circle_at_top,_#f8fafc,_#e2e8f0)] px-4 py-6">
-        <div className="mx-auto w-[210px] rounded-sm bg-[#f6ecd4] px-4 py-5 text-[#1b1408] shadow-[0_16px_36px_-12px_rgba(15,23,42,0.45)] ring-1 ring-black/5">
-          <div className="border-b border-dashed border-[#1b1408]/25 pb-3 text-center">
+        <div className="pos-receipt-ticket-paper mx-auto w-[210px] rounded-sm px-4 py-5 shadow-[0_16px_36px_-12px_rgba(15,23,42,0.12)] ring-1 ring-slate-200">
+          <div className="border-b border-dashed border-slate-300 pb-3 text-center">
             <p className="font-mono text-[11px] font-bold uppercase tracking-wider">{title}</p>
             {city?.trim() ? <p className="mt-1 font-mono text-[10px] opacity-70">{city.trim()}</p> : null}
           </div>
@@ -31,7 +31,7 @@ export function ReceiptPreview({ storeName, city, header, footer }: ReceiptPrevi
               <span>USD</span>
             </div>
           </div>
-          <div className="border-t border-dashed border-[#1b1408]/25 pt-3 font-mono text-[10px]">
+          <div className="border-t border-dashed border-slate-300 pt-3 font-mono text-[10px]">
             <div className="flex justify-between font-bold">
               <span>TOTAL</span>
               <span>12.00 USD</span>

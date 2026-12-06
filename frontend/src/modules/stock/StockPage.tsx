@@ -140,11 +140,6 @@ export function StockPage() {
     [summary],
   );
 
-  const tabClass = (value: WorkspaceTab) =>
-    value === tab
-      ? "rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-sm ring-1 ring-slate-200"
-      : "rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-white/80 hover:text-slate-900";
-
   return (
     <div className="space-y-6">
       <PageHeader
@@ -356,11 +351,29 @@ export function StockPage() {
                 : "Grand livre des entrées et sorties — filtres par lieu, type et article."}
             </p>
           </div>
-          <div className="flex gap-2 rounded-lg bg-slate-100/80 p-1.5">
-            <button type="button" className={tabClass("levels")} onClick={() => { setTab("levels"); setPage(1); }}>
+          <div className="eyano-segmented" role="tablist" aria-label="Vue stocks">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === "levels"}
+              className="eyano-segmented__tab"
+              onClick={() => {
+                setTab("levels");
+                setPage(1);
+              }}
+            >
               Soldes par lieu
             </button>
-            <button type="button" className={tabClass("movements")} onClick={() => { setTab("movements"); setPage(1); }}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === "movements"}
+              className="eyano-segmented__tab"
+              onClick={() => {
+                setTab("movements");
+                setPage(1);
+              }}
+            >
               Historique des mouvements
             </button>
           </div>

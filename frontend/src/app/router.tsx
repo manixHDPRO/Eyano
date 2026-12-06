@@ -38,17 +38,23 @@ import { InternalIssueEditorPage } from "../modules/internal-issues/InternalIssu
 import { ExchangeRatesPage } from "../modules/finance/ExchangeRatesPage";
 import { PaymentsListPage } from "../modules/finance/PaymentsListPage";
 import { ExpensesListPage } from "../modules/finance/ExpensesListPage";
+import { CashVaultPage } from "../modules/finance/CashVaultPage";
+import { CashRemittancesPage } from "../modules/finance/CashRemittancesPage";
+import { CashRemittanceDetailPage } from "../modules/finance/CashRemittanceDetailPage";
+import { VaultBiweeklyReportPage } from "../modules/finance/VaultBiweeklyReportPage";
 import { CashSessionDetailPage } from "../modules/sales/CashSessionDetailPage";
 import { CashSessionsListPage } from "../modules/sales/CashSessionsListPage";
 import { SaleDetailPage } from "../modules/sales/SaleDetailPage";
 import { SalesListPage } from "../modules/sales/SalesListPage";
 import { AdministrationRedirect } from "../modules/administration/AdministrationRedirect";
 import { PresentationPage } from "../modules/administration/PresentationPage";
+import { AdministrationSystemPage } from "../modules/administration/AdministrationSystemPage";
 import { AppSettingsPage } from "../modules/administration/AppSettingsPage";
 import { NotificationsCenterPage } from "../modules/notifications/NotificationsCenterPage";
 import { AuditJournalPage } from "../modules/audit/AuditJournalPage";
 import { LoginHistoryJournalPage } from "../modules/login-history/LoginHistoryJournalPage";
 import { ReportsPage } from "../modules/reports/ReportsPage";
+import { PurchaseOrderFromSalesPage } from "../modules/reports/PurchaseOrderFromSalesPage";
 import { TopSellingProductsPage } from "../modules/reports/TopSellingProductsPage";
 import { NOTIFICATION_READ_PERMISSIONS } from "../lib/auth/notification-access";
 
@@ -113,6 +119,14 @@ export function AppRouter() {
                   element={
                     <RequirePermission anyOf={["settings.update", "settings.update_critical"]}>
                       <AppSettingsPage />
+                    </RequirePermission>
+                  }
+                />
+                <Route
+                  path="/admin/system"
+                  element={
+                    <RequirePermission anyOf={["settings.update", "settings.update_critical"]}>
+                      <AdministrationSystemPage />
                     </RequirePermission>
                   }
                 />
@@ -335,6 +349,38 @@ export function AppRouter() {
                 }
               />
               <Route path="/admin/preview/expenses" element={<Navigate to="/admin/expenses" replace />} />
+              <Route
+                path="/admin/cash-vault"
+                element={
+                  <RequirePermission anyOf={["vault.read", "vault.move", "vault.adjust", "reports.read"]}>
+                    <CashVaultPage />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="/admin/cash-remittances"
+                element={
+                  <RequirePermission anyOf={["vault.remit", "vault.read", "vault.deposit"]}>
+                    <CashRemittancesPage />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="/admin/cash-remittances/:id"
+                element={
+                  <RequirePermission anyOf={["vault.remit", "vault.read", "vault.deposit"]}>
+                    <CashRemittanceDetailPage />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="/admin/vault-report"
+                element={
+                  <RequirePermission anyOf={["vault.read", "reports.read"]}>
+                    <VaultBiweeklyReportPage />
+                  </RequirePermission>
+                }
+              />
               <Route path="/admin/preview/notifications" element={<Navigate to="/admin/notifications" replace />} />
               <Route
                 path="/admin/sales"
@@ -375,6 +421,14 @@ export function AppRouter() {
                 element={
                   <RequirePermission permission="reports.read">
                     <TopSellingProductsPage />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="/admin/reports/purchase-order"
+                element={
+                  <RequirePermission permission="reports.read">
+                    <PurchaseOrderFromSalesPage />
                   </RequirePermission>
                 }
               />
