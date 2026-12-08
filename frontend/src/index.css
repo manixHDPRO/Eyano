@@ -444,6 +444,12 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .po
   color: #334155 !important;
 }
 
+/* Lignes d’encaissement : garder un fond clair (sinon bg-slate-50 devient sombre via le thème). */
+html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .pos-receipt-ticket-paper .bg-slate-50,
+html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .pos-receipt-ticket-paper .bg-slate-100 {
+  background-color: #f8fafc !important;
+}
+
 html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .pos-receipt-ticket-paper .border-slate-300 {
   border-color: #cbd5e1 !important;
 }

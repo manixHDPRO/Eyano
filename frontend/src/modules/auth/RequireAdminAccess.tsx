@@ -1,10 +1,9 @@
-import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { Navigate, Outlet } from "react-router-dom";
 import { canAccessAdmin } from "../../lib/navigation/admin-access";
 import { useAuth } from "./AuthProvider";
 
 export function RequireAdminAccess() {
   const { user, ready } = useAuth();
-  const location = useLocation();
 
   if (!ready) {
     return (
@@ -15,7 +14,8 @@ export function RequireAdminAccess() {
   }
 
   if (!user || !canAccessAdmin(user)) {
-    return <Navigate to="/pos" replace state={{ from: location.pathname }} />;
+    // Ne pas propager `from=/admin` : sinon une reconnexion admin peut rester piégée sur /pos.
+    return <Navigate to="/pos" replace />;
   }
 
   return <Outlet />;

@@ -99,14 +99,14 @@ export function PosReceiptModal({ sale, onClose }: PosReceiptModalProps) {
                   <p className="font-semibold text-slate-800">Détail encaissement</p>
                   <ul className="space-y-1">
                     {sale.payments.map((payment) => (
-                      <li key={payment.id} className="rounded-md bg-slate-50 px-2 py-1.5">
-                        <div className="flex justify-between gap-2 font-semibold">
+                      <li key={payment.id} className="rounded-md bg-slate-50 px-2 py-1.5 text-slate-900">
+                        <div className="flex justify-between gap-2 font-semibold text-slate-900">
                           <span>{PAYMENT_METHOD_LABELS[payment.method]}</span>
                           <span className="tabular-nums">
                             {payment.amount.toFixed(payment.currency === "USD" ? 2 : 0)} {payment.currency}
                           </span>
                         </div>
-                        <div className="flex justify-between text-[10px] text-slate-500">
+                        <div className="flex justify-between text-[10px] text-slate-600">
                           <span>Contre-valeur</span>
                           <span className="tabular-nums">{formatUsd(payment.amountUsd)}</span>
                         </div>
