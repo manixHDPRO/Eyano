@@ -1,4 +1,5 @@
-import { EYANO_LOGO_ALT, EYANO_LOGO_SRC } from "../../lib/brand";
+import { PrintBrandMark } from "../../components/PrintBrandMark";
+import { PrintWatermark } from "../../components/PrintWatermark";
 import { formatUsd } from "../catalog/money";
 import type { PurchaseOrderPrintPayload } from "./purchase-order-print-data";
 
@@ -24,9 +25,10 @@ export function PurchaseOrderFromSalesPrintSheet({ payload }: PurchaseOrderFromS
 
   return (
     <article className="catalog-print" lang="fr" aria-label="Bon de commande">
+      <PrintWatermark />
       <header className="catalog-print__mast">
         <div className="catalog-print__brand">
-          <img src={EYANO_LOGO_SRC} alt={EYANO_LOGO_ALT} className="catalog-print__logo" width={140} height={36} />
+          <PrintBrandMark className="catalog-print__logo" />
         </div>
         <div className="catalog-print__edition">
           <p className="catalog-print__edition-count">{payload.lines.length}</p>
@@ -113,8 +115,7 @@ export function PurchaseOrderFromSalesPrintSheet({ payload }: PurchaseOrderFromS
 
       <footer className="catalog-print__running-foot" aria-hidden="true">
         <span className="catalog-print__running-foot-brand">
-          <img src={EYANO_LOGO_SRC} alt="" className="catalog-print__running-foot-logo" width={72} height={18} />
-          Eyano
+          <PrintBrandMark compact className="catalog-print__running-foot-logo" />
         </span>
         <span className="catalog-print__running-foot-meta">Bon de commande · {printedAt}</span>
         <span className="catalog-print__running-foot-scope">{scope}</span>

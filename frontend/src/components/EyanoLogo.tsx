@@ -1,4 +1,5 @@
-import { EYANO_LOGO_ALT, EYANO_LOGO_LIGHT_SRC, EYANO_LOGO_SRC } from "../lib/brand";
+import { EYANO_LOGO_ALT } from "../lib/brand";
+import { useBranding } from "../modules/branding/BrandingProvider";
 import { isDarkTheme } from "../modules/theme/theme";
 import { useTheme } from "../modules/theme/ThemeProvider";
 
@@ -12,13 +13,14 @@ type EyanoLogoProps = {
 
 export function EyanoLogo({ compact = false, className = "", tone = "auto" }: EyanoLogoProps) {
   const { themeId } = useTheme();
+  const { branding, logoSrc, logoLightSrc } = useBranding();
   const dark = tone === "onDark" || (tone === "auto" && isDarkTheme(themeId));
 
   return (
     <div className={`flex min-w-0 items-center ${className}`}>
       <img
-        src={dark ? EYANO_LOGO_LIGHT_SRC : EYANO_LOGO_SRC}
-        alt={EYANO_LOGO_ALT}
+        src={dark ? logoLightSrc : logoSrc}
+        alt={branding.legalName || EYANO_LOGO_ALT}
         width={compact ? 112 : 280}
         height={compact ? 40 : 72}
         decoding="async"

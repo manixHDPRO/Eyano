@@ -843,7 +843,8 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
 
   @page products-catalog {
     size: A4 landscape;
-    margin: 9mm 11mm 14mm;
+    /* Marge basse large : place réservée au pied fixe + numéro de page (évite de masquer la dernière ligne). */
+    margin: 9mm 11mm 24mm;
 
     @bottom-right {
       content: "Page " counter(page) " / " counter(pages);
@@ -851,6 +852,8 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
       font-size: 7pt;
       font-weight: 600;
       color: #64748b;
+      vertical-align: middle;
+      padding-top: 1mm;
     }
   }
 
@@ -878,11 +881,40 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
     width: 100%;
     max-width: 275mm;
     margin: 0 auto;
-    padding: 0 0 11mm;
+    /* Espace sous le tableau pour que le pied fixe n’écrase pas la dernière ligne. */
+    padding: 0 0 22mm;
     color: #0f172a;
     font-family: "Segoe UI", system-ui, sans-serif;
     font-size: 8pt;
     line-height: 1.3;
+  }
+
+  /* Filigrane : image documents en surimpression légère, répétée sur chaque page. */
+  .print-watermark {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-watermark__img {
+    width: min(52vw, 125mm);
+    height: auto;
+    max-height: 125mm;
+    object-fit: contain;
+    opacity: 0.12;
+  }
+
+  /* Pied / en-têtes au-dessus du filigrane pour rester lisibles. */
+  #eyano-products-catalog-print .catalog-print__running-foot,
+  #eyano-top-selling-print .catalog-print__running-foot,
+  #eyano-purchase-order-print .catalog-print__running-foot {
+    z-index: 3;
   }
 
   #eyano-products-catalog-print .catalog-print__mast,
@@ -899,6 +931,7 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__logo {
     display: block;
     width: 40mm;
+    max-height: 22mm;
     height: auto;
     object-fit: contain;
     object-position: left bottom;
@@ -957,6 +990,7 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   #eyano-products-catalog-print .catalog-print__table-wrap,
   #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__table-wrap {
     width: 100%;
+    margin-bottom: 2mm;
   }
 
   #eyano-products-catalog-print .catalog-print__table,
@@ -1039,10 +1073,10 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
     background: #f1f5f9;
   }
 
-  #eyano-products-catalog-print .catalog-print__table tr,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__table tr {
-    break-inside: auto;
-    page-break-inside: auto;
+  #eyano-products-catalog-print .catalog-print__table tbody tr,
+  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__table tbody tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   #eyano-products-catalog-print .catalog-print__table tfoot td,
@@ -1151,19 +1185,20 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   #eyano-products-catalog-print .catalog-print__running-foot,
   #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__running-foot {
     position: fixed;
-    right: 11mm;
+    right: 28mm;
     bottom: 0;
     left: 11mm;
     z-index: 1;
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(18mm, 28mm) minmax(0, 1fr) minmax(0, 1.1fr);
     align-items: center;
-    justify-content: space-between;
-    gap: 4mm;
+    column-gap: 4mm;
     box-sizing: border-box;
-    padding: 1.5mm 0 0;
+    height: 10mm;
+    padding: 1.5mm 0 2mm;
     border-top: 0.5pt solid #cbd5e1;
     font-size: 6.5pt;
-    line-height: 1.3;
+    line-height: 1.2;
     color: #64748b;
     background: #ffffff;
   }
@@ -1173,34 +1208,42 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
     display: inline-flex;
     gap: 1.5mm;
     align-items: center;
-    flex-shrink: 0;
+    min-width: 0;
+    overflow: hidden;
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: #334155;
+    white-space: nowrap;
   }
 
   #eyano-products-catalog-print .catalog-print__running-foot-logo,
   #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__running-foot-logo {
     display: block;
-    width: 16mm;
-    height: auto;
+    width: auto;
+    max-width: 12mm;
+    height: 5.5mm;
     object-fit: contain;
+    object-position: left center;
+    flex-shrink: 0;
   }
 
   #eyano-products-catalog-print .catalog-print__running-foot-meta,
   #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__running-foot-meta {
-    flex: 1;
-    text-align: center;
     min-width: 0;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   #eyano-products-catalog-print .catalog-print__running-foot-scope,
   #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__running-foot-scope {
-    flex-shrink: 0;
-    max-width: 42%;
+    min-width: 0;
     text-align: right;
-    overflow-wrap: break-word;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   @page transfer-ship {
@@ -1255,6 +1298,7 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   #eyano-transfer-ship-print .transfer-ship-print__logo {
     display: block;
     width: 34mm;
+    max-height: 20mm;
     height: auto;
     object-fit: contain;
   }
@@ -1500,6 +1544,17 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
     text-align: center;
   }
 
+  #eyano-pos-ticket-print .pos-print-sheet__doc-image{
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: 18mm;
+    height: auto;
+    margin: 0 auto 2mm;
+    object-fit: contain;
+    object-position: center;
+  }
+
   #eyano-pos-ticket-print .pos-print-sheet__brand{
     margin: 0;
     font-size: 11px;
@@ -1674,6 +1729,7 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   #eyano-pos-daily-report-print .pos-daily-a4__logo {
     display: block;
     width: 38mm;
+    max-height: 22mm;
     height: auto;
     object-fit: contain;
     object-position: left center;

@@ -212,7 +212,15 @@ const SETTINGS: SettingSeed[] = [
   { key: "security.session_access_ttl_min", group: "security", value: 15, valueType: SettingValueType.NUMBER, isCritical: false, description: "TTL du jeton d'accès (minutes)" },
   { key: "security.session_refresh_ttl_hours", group: "security", value: 12, valueType: SettingValueType.NUMBER, isCritical: false, description: "TTL du refresh (heures)" },
   { key: "security.max_failed_logins", group: "security", value: 5, valueType: SettingValueType.NUMBER, isCritical: false, description: "Échecs avant verrouillage" },
-  { key: "security.lock_minutes", group: "security", value: 15, valueType: SettingValueType.NUMBER, isCritical: false, description: "Durée de verrouillage" },
+  { key: "security.lock_minutes", group: "security", value: 15, valueType: SettingValueType.NUMBER, isCritical: false, description: "Durée de verrouillage après échecs de connexion" },
+  {
+    key: "security.idle_lock_minutes",
+    group: "security",
+    value: 15,
+    valueType: SettingValueType.NUMBER,
+    isCritical: false,
+    description: "Verrouillage écran après inactivité (minutes, 0 = désactivé)",
+  },
   { key: "cash.force_close_after_hours", group: "cash", value: 16, valueType: SettingValueType.NUMBER, isCritical: false, description: "Clôture quotidienne conseillée (heures)" },
   { key: "notifications.LOW_STOCK", group: "notifications", value: true, valueType: SettingValueType.BOOLEAN, isCritical: false, description: "Notification seuil" },
   { key: "notifications.STOCKOUT", group: "notifications", value: true, valueType: SettingValueType.BOOLEAN, isCritical: false, description: "Notification rupture" },
@@ -238,7 +246,15 @@ const SETTINGS: SettingSeed[] = [
   { key: "company.date_format", group: "technical", value: "dd/MM/yyyy", valueType: SettingValueType.STRING, isCritical: false, description: "Format de date d'affichage" },
   { key: "company.address", group: "technical", value: "", valueType: SettingValueType.STRING, isCritical: false, description: "Adresse de l'établissement" },
   { key: "company.phone", group: "technical", value: "", valueType: SettingValueType.STRING, isCritical: false, description: "Téléphone de l'établissement" },
-  { key: "company.logo_path", group: "technical", value: null, valueType: SettingValueType.STRING, isCritical: false, description: "Chemin du logo" },
+  { key: "company.logo_path", group: "technical", value: null, valueType: SettingValueType.STRING, isCritical: false, description: "Chemin du logo (upload)" },
+  {
+    key: "company.auth_background_path",
+    group: "technical",
+    value: null,
+    valueType: SettingValueType.STRING,
+    isCritical: false,
+    description: "Image rapports et factures (upload)",
+  },
 ];
 
 async function seedRolesAndPermissions(): Promise<Map<string, string>> {

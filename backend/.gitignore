@@ -7,4 +7,6 @@ uploads/products/*
 !uploads/products/.gitkeep
 uploads/expenses/*
 !uploads/expenses/.gitkeep
+uploads/branding/*
+!uploads/branding/.gitkeep
 data/backups/

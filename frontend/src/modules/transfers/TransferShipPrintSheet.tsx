@@ -1,4 +1,5 @@
-import { EYANO_LOGO_ALT, EYANO_LOGO_SRC } from "../../lib/brand";
+import { PrintBrandMark } from "../../components/PrintBrandMark";
+import { PrintWatermark } from "../../components/PrintWatermark";
 import type { TransferShipPrintPayload } from "./transfer-ship-print-data";
 import { personName } from "./transfer-status";
 
@@ -27,9 +28,10 @@ export function TransferShipPrintSheet({ payload }: TransferShipPrintSheetProps)
 
   return (
     <article className="transfer-ship-print" lang="fr" aria-label="Fiche de transfert">
+      <PrintWatermark />
       <header className="transfer-ship-print__mast">
         <div className="transfer-ship-print__brand">
-          <img src={EYANO_LOGO_SRC} alt={EYANO_LOGO_ALT} className="transfer-ship-print__logo" width={120} height={30} />
+          <PrintBrandMark className="transfer-ship-print__logo" />
         </div>
         <div className="transfer-ship-print__doc-meta">
           <p className="transfer-ship-print__doc-ref">{detail.reference}</p>

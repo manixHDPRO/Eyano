@@ -42,6 +42,7 @@ export const PREFERRED_SETTING_KEYS: Record<string, readonly string[]> = {
     "security.password_requires_mixed",
     "security.session_access_ttl_min",
     "security.session_refresh_ttl_hours",
+    "security.idle_lock_minutes",
     "security.max_failed_logins",
     "security.lock_minutes",
   ],
@@ -67,6 +68,7 @@ export const PREFERRED_SETTING_KEYS: Record<string, readonly string[]> = {
     "company.timezone",
     "company.date_format",
     "company.logo_path",
+    "company.auth_background_path",
   ],
 };
 
@@ -82,6 +84,8 @@ const FIELD_LABELS: Record<string, string> = {
   "notifications.TRANSFER_PENDING": "Notifications de transferts en attente de validation",
   "notifications.TRANSFER_SHIPPED": "Alerte caisse : transfert expédié à réceptionner",
   "security.session_refresh_ttl_hours": "Durée maximale de session (heures)",
+  "security.idle_lock_minutes": "Verrouillage après inactivité (minutes, 0 = désactivé)",
+  "security.lock_minutes": "Durée de verrouillage après échecs de connexion (minutes)",
 };
 
 export function settingLabel(setting: AppSettingItem): string {

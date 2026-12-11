@@ -1,4 +1,5 @@
-import { EYANO_LOGO_ALT, EYANO_LOGO_SRC } from "../../lib/brand";
+import { PrintBrandMark } from "../../components/PrintBrandMark";
+import { PrintWatermark } from "../../components/PrintWatermark";
 import type { PosDailySalesReport } from "../../lib/api/types";
 import { formatCdf, formatUsd } from "../catalog/money";
 import { PAYMENT_METHOD_LABELS } from "./pos-payments";
@@ -16,9 +17,10 @@ export function PosDailySalesReportPrintSheet({ report }: PosDailySalesReportPri
 
   return (
     <article className="pos-daily-a4" aria-label="Rapport ventes journalier">
+      <PrintWatermark />
       <header className="pos-daily-a4__hero">
         <div className="pos-daily-a4__hero-brand">
-          <img src={EYANO_LOGO_SRC} alt={EYANO_LOGO_ALT} className="pos-daily-a4__logo" width={140} height={36} />
+          <PrintBrandMark className="pos-daily-a4__logo" />
           <p className="pos-daily-a4__doc-type">Ventes · Caisse</p>
         </div>
         <div className="pos-daily-a4__hero-title">

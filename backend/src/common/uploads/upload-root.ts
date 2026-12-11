@@ -12,4 +12,5 @@ export function resolveUploadRoot(configured?: string): string {
 export function ensureUploadDirectories(root: string): void {
   mkdirSync(join(root, "products"), { recursive: true });
   mkdirSync(join(root, "expenses"), { recursive: true });
+  mkdirSync(join(root, "branding"), { recursive: true });
 }

@@ -1,10 +1,13 @@
-import { EYANO_LOGO_ALT, EYANO_LOGO_LIGHT_SRC } from "../lib/brand";
+import { EYANO_LOGO_ALT } from "../lib/brand";
+import { useBranding } from "../modules/branding/BrandingProvider";
 
 type AppSplashProps = {
   leaving: boolean;
 };
 
 export function AppSplash({ leaving }: AppSplashProps) {
+  const { branding, logoLightSrc } = useBranding();
+
   return (
     <div
       className={`fixed inset-0 z-[200] flex flex-col items-center justify-center transition-opacity duration-700 ease-out ${
@@ -12,7 +15,7 @@ export function AppSplash({ leaving }: AppSplashProps) {
       }`}
       role="status"
       aria-busy={!leaving}
-      aria-label="Chargement Eyano"
+      aria-label={`Chargement ${branding.legalName}`}
     >
       <div className="absolute inset-0 bg-slate-50" aria-hidden />
       <div
@@ -27,8 +30,8 @@ export function AppSplash({ leaving }: AppSplashProps) {
       <div className="relative z-10 flex w-full max-w-3xl flex-col items-center px-6">
         <div className="overflow-hidden rounded-2xl bg-black shadow-2xl shadow-slate-900/25 ring-1 ring-slate-200">
           <img
-            src={EYANO_LOGO_LIGHT_SRC}
-            alt={EYANO_LOGO_ALT}
+            src={logoLightSrc}
+            alt={branding.legalName || EYANO_LOGO_ALT}
             className="w-full max-w-xl object-contain"
             width={1024}
             height={280}

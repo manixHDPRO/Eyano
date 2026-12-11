@@ -1,4 +1,5 @@
-import { EYANO_LOGO_ALT, EYANO_LOGO_SRC } from "../../lib/brand";
+import { PrintBrandMark } from "../../components/PrintBrandMark";
+import { PrintWatermark } from "../../components/PrintWatermark";
 import { formatUsd } from "./money";
 import { categoryPath, productStatusLabel } from "./product-status";
 import type { ProductsCatalogPrintPayload } from "./products-catalog-print-data";
@@ -27,9 +28,10 @@ export function ProductsCatalogPrintSheet({ payload }: ProductsCatalogPrintSheet
 
   return (
     <article className="catalog-print" lang="fr" aria-label="Liste générale des produits">
+      <PrintWatermark />
       <header className="catalog-print__mast">
         <div className="catalog-print__brand">
-          <img src={EYANO_LOGO_SRC} alt={EYANO_LOGO_ALT} className="catalog-print__logo" width={140} height={36} />
+          <PrintBrandMark className="catalog-print__logo" />
         </div>
         <div className="catalog-print__edition">
           <p className="catalog-print__edition-count">{payload.items.length}</p>
@@ -115,8 +117,7 @@ export function ProductsCatalogPrintSheet({ payload }: ProductsCatalogPrintSheet
 
       <footer className="catalog-print__running-foot" aria-hidden="true">
         <span className="catalog-print__running-foot-brand">
-          <img src={EYANO_LOGO_SRC} alt="" className="catalog-print__running-foot-logo" width={72} height={18} />
-          Eyano
+          <PrintBrandMark compact className="catalog-print__running-foot-logo" />
         </span>
         <span className="catalog-print__running-foot-meta">Document interne · {printedAtLabel}</span>
         <span className="catalog-print__running-foot-scope">

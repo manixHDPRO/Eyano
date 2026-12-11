@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { PrintBrandMark } from "../../components/PrintBrandMark";
 import type { SaleDetail } from "../../lib/api/types";
+import { useBranding } from "../branding/BrandingProvider";
 import { formatCdf, formatUsd } from "../catalog/money";
 import { PAYMENT_METHOD_LABELS } from "./pos-payments";
 import { PosTicketPrint } from "./PosTicketPrint";
@@ -11,6 +13,7 @@ type PosReceiptModalProps = {
 
 export function PosReceiptModal({ sale, onClose }: PosReceiptModalProps) {
   const [printRequested, setPrintRequested] = useState(false);
+  const { documentImageSrc } = useBranding();
   const header = sale.store.receiptHeader?.trim() || sale.store.name;
   const footer = sale.store.receiptFooter?.trim() || "Merci de votre visite";
   const cdfPayments = sale.payments.filter((row) => row.currency === "CDF");
@@ -48,6 +51,12 @@ export function PosReceiptModal({ sale, onClose }: PosReceiptModalProps) {
           <div className="max-h-[60vh] overflow-y-auto p-5">
             <div className="pos-receipt-ticket-paper space-y-3 rounded-lg border border-dashed border-slate-300 p-4 font-mono text-xs">
               <div className="border-b border-dashed border-slate-300 pb-3 text-center">
+                {documentImageSrc ? (
+                  <PrintBrandMark
+                    className="mx-auto mb-2 h-12 w-auto max-w-[80%] object-contain"
+                    alt={header}
+                  />
+                ) : null}
                 <p className="text-sm font-bold uppercase tracking-tight">{header}</p>
                 {sale.store.city ? <p className="mt-0.5 text-[11px] text-slate-600">{sale.store.city}</p> : null}
               </div>

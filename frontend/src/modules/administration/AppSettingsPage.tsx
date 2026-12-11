@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { FormEvent } from "react";
-import { useEffect, useMemo, useState } from "react";
+import type { FormEvent, ReactNode, RefObject } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert } from "../../components/ui/Alert";
 import { modalFieldClassName } from "../../components/ui/form-styles";
 import { useToast } from "../../components/ui/Toast";
@@ -9,6 +9,7 @@ import type { AppSettingItem } from "../../lib/api/settings";
 import { fetchSettings, updateSettings } from "../../lib/api/settings";
 import { hasPermission } from "../../lib/auth/permissions";
 import { useAuth } from "../auth/AuthProvider";
+import { useBranding } from "../branding/BrandingProvider";
 import {
   SETTINGS_GROUP_ORDER,
   SETTINGS_GROUP_TITLES,
@@ -19,9 +20,20 @@ import { apiValueToFormValue, buildInitialFormValues, formValueToApiValue, isSet
 
 export function AppSettingsPage() {
   const { user } = useAuth();
+  const {
+    branding,
+    logoSrc,
+    documentImageSrc,
+    uploadLogo,
+    clearLogo,
+    uploadDocumentImage,
+    clearDocumentImage,
+  } = useBranding();
   const queryClient = useQueryClient();
   const { pushToast } = useToast();
   const [values, setValues] = useState<Record<string, string>>({});
+  const logoInputRef = useRef<HTMLInputElement>(null);
+  const documentImageInputRef = useRef<HTMLInputElement>(null);
 
   const settingsQuery = useQuery({
     queryKey: ["settings"],
@@ -44,15 +56,10 @@ export function AppSettingsPage() {
   );
 
   const saveMutation = useMutation({
-    mutationFn: () => {
-      const updates = collectSettingUpdates(items, values, user);
-      if (updates.length === 0) {
-        return Promise.reject(new Error("Aucune modification à enregistrer."));
-      }
-      return updateSettings(updates);
-    },
+    mutationFn: (updates: { key: string; value: unknown }[]) => updateSettings(updates),
     onSuccess: async (data) => {
       await queryClient.invalidateQueries({ queryKey: ["settings"] });
+      await queryClient.invalidateQueries({ queryKey: ["settings", "branding"] });
       setValues(buildInitialFormValues(data.items));
       pushToast({
         tone: "success",
@@ -64,6 +71,52 @@ export function AppSettingsPage() {
     },
   });
 
+  const logoMutation = useMutation({
+    mutationFn: (file: File) => uploadLogo(file),
+    onSuccess: () => {
+      pushToast({ tone: "success", message: "Logo mis à jour." });
+    },
+    onError: (caught) => {
+      pushToast({ tone: "error", message: formatApiErrorMessage(caught, "Upload du logo impossible.") });
+    },
+  });
+
+  const clearLogoMutation = useMutation({
+    mutationFn: () => clearLogo(),
+    onSuccess: () => {
+      pushToast({ tone: "success", message: "Logo rétabli par défaut." });
+    },
+    onError: (caught) => {
+      pushToast({ tone: "error", message: formatApiErrorMessage(caught, "Suppression du logo impossible.") });
+    },
+  });
+
+  const documentImageMutation = useMutation({
+    mutationFn: (file: File) => uploadDocumentImage(file),
+    onSuccess: () => {
+      pushToast({ tone: "success", message: "Image des rapports et factures mise à jour." });
+    },
+    onError: (caught) => {
+      pushToast({ tone: "error", message: formatApiErrorMessage(caught, "Upload de l’image documents impossible.") });
+    },
+  });
+
+  const clearDocumentImageMutation = useMutation({
+    mutationFn: () => clearDocumentImage(),
+    onSuccess: () => {
+      pushToast({ tone: "success", message: "Image des rapports et factures retirée." });
+    },
+    onError: (caught) => {
+      pushToast({ tone: "error", message: formatApiErrorMessage(caught, "Suppression de l’image documents impossible.") });
+    },
+  });
+
+  const brandingBusy =
+    logoMutation.isPending ||
+    clearLogoMutation.isPending ||
+    documentImageMutation.isPending ||
+    clearDocumentImageMutation.isPending;
+
   const errorMessage = settingsQuery.isError
     ? formatApiErrorMessage(settingsQuery.error, "Chargement des paramètres impossible.")
     : null;
@@ -73,7 +126,15 @@ export function AppSettingsPage() {
     if (!canManage) {
       return;
     }
-    void saveMutation.mutateAsync();
+    const updates = collectSettingUpdates(items, values, user);
+    if (updates.length === 0) {
+      pushToast({
+        tone: "info",
+        message: "Aucune modification à enregistrer. Logo et image documents se sauvent dès l’upload.",
+      });
+      return;
+    }
+    void saveMutation.mutateAsync(updates);
   }
 
   return (
@@ -86,6 +147,54 @@ export function AppSettingsPage() {
         </p>
       ) : (
         <form onSubmit={onSubmit} className="space-y-6 rounded-xl border border-slate-200 bg-white p-6">
+          <section className="space-y-3 border-b border-slate-100 pb-5">
+            <h3 className="text-sm font-semibold text-slate-900">Identité visuelle</h3>
+            <p className="text-xs text-slate-500">
+              Logo (navigation) et image documents pour les rapports imprimés et la facture (JPEG, PNG ou WebP, 2 Mo
+              max).
+            </p>
+            <div className="grid grid-cols-1 gap-4 text-xs md:grid-cols-2">
+              <BrandingAssetCard
+                title="Logo"
+                preview={
+                  <img
+                    src={logoSrc}
+                    alt={branding.legalName}
+                    className="h-12 w-auto max-w-full object-contain object-left"
+                  />
+                }
+                hasCustom={Boolean(branding.logoUrl)}
+                disabled={!canManage || brandingBusy}
+                inputRef={logoInputRef}
+                onPick={() => logoInputRef.current?.click()}
+                onFile={(file) => logoMutation.mutate(file)}
+                onClear={() => clearLogoMutation.mutate()}
+              />
+              <BrandingAssetCard
+                title="Image rapports & factures"
+                preview={
+                  documentImageSrc ? (
+                    <img
+                      src={documentImageSrc}
+                      alt=""
+                      className="h-20 w-full rounded-lg object-contain object-center bg-white"
+                    />
+                  ) : (
+                    <div className="flex h-20 items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-slate-400">
+                      Aucune image documents
+                    </div>
+                  )
+                }
+                hasCustom={Boolean(branding.authBackgroundUrl)}
+                disabled={!canManage || brandingBusy}
+                inputRef={documentImageInputRef}
+                onPick={() => documentImageInputRef.current?.click()}
+                onFile={(file) => documentImageMutation.mutate(file)}
+                onClear={() => clearDocumentImageMutation.mutate()}
+              />
+            </div>
+          </section>
+
           {SETTINGS_GROUP_ORDER.map((groupId) => {
             const groupItems = grouped.get(groupId)?.filter(isSettingVisibleInForm) ?? [];
             if (groupItems.length === 0 && groupId !== "commercial") {
@@ -133,6 +242,67 @@ export function AppSettingsPage() {
           ) : null}
         </form>
       )}
+    </div>
+  );
+}
+
+function BrandingAssetCard({
+  title,
+  preview,
+  hasCustom,
+  disabled,
+  inputRef,
+  onPick,
+  onFile,
+  onClear,
+}: {
+  title: string;
+  preview: ReactNode;
+  hasCustom: boolean;
+  disabled: boolean;
+  inputRef: RefObject<HTMLInputElement | null>;
+  onPick: () => void;
+  onFile: (file: File) => void;
+  onClear: () => void;
+}) {
+  return (
+    <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50/60 p-3">
+      <span className="block font-medium text-slate-700">{title}</span>
+      <div className="rounded-md border border-slate-200 bg-white p-3">{preview}</div>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="hidden"
+        disabled={disabled}
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = "";
+          if (file) {
+            onFile(file);
+          }
+        }}
+      />
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={onPick}
+          className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:cursor-wait disabled:opacity-60"
+        >
+          Choisir une image
+        </button>
+        {hasCustom ? (
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={onClear}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-wait disabled:opacity-60"
+          >
+            Réinitialiser
+          </button>
+        ) : null}
+      </div>
     </div>
   );
 }

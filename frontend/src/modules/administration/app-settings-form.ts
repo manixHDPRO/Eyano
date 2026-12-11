@@ -64,7 +64,7 @@ export function buildInitialFormValues(items: AppSettingItem[]): Record<string, 
 }
 
 export function isSettingVisibleInForm(setting: AppSettingItem): boolean {
-  if (setting.key === "company.logo_path") {
+  if (setting.key === "company.logo_path" || setting.key === "company.auth_background_path") {
     return false;
   }
   if (

@@ -9,8 +9,17 @@ import type { AuthUser } from "../../common/types/auth-user";
 import { AUDIT_ACTION, AUDIT_ENTITY } from "../audit-logs/audit-logs.constants";
 import { AuditLogsService } from "../audit-logs/audit-logs.service";
 import { PrismaService } from "../../prisma/prisma.service";
+import { BrandingAssetsService, type BrandingAssetKind } from "./branding-assets.service";
 import type { UpdateSettingsDto } from "./dto/update-settings.dto";
-import { SETTINGS_ERROR, SETTING_READ_ONLY_KEYS, SETTINGS_GROUP_ORDER } from "./settings.constants";
+import {
+  SETTINGS_ERROR,
+  SETTING_COMPANY_AUTH_BACKGROUND_PATH,
+  SETTING_COMPANY_LEGAL_NAME,
+  SETTING_COMPANY_LOGO_PATH,
+  SETTING_READ_ONLY_KEYS,
+  SETTING_SECURITY_IDLE_LOCK_MINUTES,
+  SETTINGS_GROUP_ORDER,
+} from "./settings.constants";
 
 export type AppSettingView = {
   key: string;
@@ -28,6 +37,13 @@ export type SettingsListResponse = {
   backup: BackupStatusSnapshot | null;
 };
 
+export type PublicBrandingResponse = {
+  legalName: string;
+  logoUrl: string | null;
+  authBackgroundUrl: string | null;
+  idleLockMinutes: number;
+};
+
 @Injectable()
 export class SettingsService {
   constructor(
@@ -35,6 +51,7 @@ export class SettingsService {
     private readonly audit: AuditLogsService,
     private readonly config: ConfigService,
     private readonly postgresBackup: PostgresBackupService,
+    private readonly brandingAssets: BrandingAssetsService,
   ) {}
 
   async list(): Promise<SettingsListResponse> {
@@ -164,6 +181,166 @@ export class SettingsService {
 
     return this.list();
   }
+
+  async getPublicBranding(): Promise<PublicBrandingResponse> {
+    const rows = await this.prisma.appSetting.findMany({
+      where: {
+        key: {
+          in: [
+            SETTING_COMPANY_LEGAL_NAME,
+            SETTING_COMPANY_LOGO_PATH,
+            SETTING_COMPANY_AUTH_BACKGROUND_PATH,
+            SETTING_SECURITY_IDLE_LOCK_MINUTES,
+          ],
+        },
+      },
+    });
+    const byKey = new Map(rows.map((row) => [row.key, row.value]));
+
+    return {
+      legalName: stringSetting(byKey.get(SETTING_COMPANY_LEGAL_NAME), "Eyano"),
+      logoUrl: this.brandingAssets.toPublicUrl(pathSetting(byKey.get(SETTING_COMPANY_LOGO_PATH))),
+      authBackgroundUrl: this.brandingAssets.toPublicUrl(
+        pathSetting(byKey.get(SETTING_COMPANY_AUTH_BACKGROUND_PATH)),
+      ),
+      idleLockMinutes: numberSetting(byKey.get(SETTING_SECURITY_IDLE_LOCK_MINUTES), 15),
+    };
+  }
+
+  async uploadBrandingAsset(
+    actor: AuthUser,
+    kind: BrandingAssetKind,
+    file: Express.Multer.File,
+    meta: RequestMeta,
+  ): Promise<PublicBrandingResponse> {
+    this.assertCanManageBranding(actor);
+    const settingKey = brandingSettingKey(kind);
+    const existing = await this.requireSetting(settingKey);
+    const previousPath = pathSetting(existing.value);
+    const nextPath = await this.brandingAssets.store(kind, file, previousPath);
+
+    await this.prisma.$transaction(async (tx) => {
+      const updated = await tx.appSetting.update({
+        where: { key: settingKey },
+        data: {
+          value: nextPath as Prisma.InputJsonValue,
+          updatedById: actor.id,
+        },
+      });
+      await this.audit.write(
+        {
+          actorId: actor.id,
+          action: AUDIT_ACTION.SETTING_UPDATED,
+          entityType: AUDIT_ENTITY.APP_SETTING,
+          entityId: settingKey,
+          oldValue: { key: settingKey, value: existing.value },
+          newValue: { key: settingKey, value: updated.value },
+          ip: meta.ip,
+          userAgent: meta.userAgent,
+        },
+        tx,
+      );
+    });
+
+    return this.getPublicBranding();
+  }
+
+  async clearBrandingAsset(
+    actor: AuthUser,
+    kind: BrandingAssetKind,
+    meta: RequestMeta,
+  ): Promise<PublicBrandingResponse> {
+    this.assertCanManageBranding(actor);
+    const settingKey = brandingSettingKey(kind);
+    const existing = await this.requireSetting(settingKey);
+    const previousPath = pathSetting(existing.value);
+
+    await this.prisma.$transaction(async (tx) => {
+      const updated = await tx.appSetting.update({
+        where: { key: settingKey },
+        data: {
+          value: Prisma.JsonNull,
+          updatedById: actor.id,
+        },
+      });
+      await this.audit.write(
+        {
+          actorId: actor.id,
+          action: AUDIT_ACTION.SETTING_UPDATED,
+          entityType: AUDIT_ENTITY.APP_SETTING,
+          entityId: settingKey,
+          oldValue: { key: settingKey, value: existing.value },
+          newValue: { key: settingKey, value: updated.value },
+          ip: meta.ip,
+          userAgent: meta.userAgent,
+        },
+        tx,
+      );
+    });
+
+    await this.brandingAssets.remove(previousPath);
+    return this.getPublicBranding();
+  }
+
+  private assertCanManageBranding(actor: AuthUser): void {
+    if (!actor.permissions.includes("settings.update") && !actor.permissions.includes("settings.update_critical")) {
+      throw new ApiException(
+        SETTINGS_ERROR.FORBIDDEN_CRITICAL,
+        "Vous n'avez pas la permission de modifier le branding.",
+        HttpStatus.FORBIDDEN,
+      );
+    }
+  }
+
+  private async requireSetting(key: string) {
+    const existing = await this.prisma.appSetting.findUnique({ where: { key } });
+    if (!existing) {
+      throw new ApiException(SETTINGS_ERROR.UNKNOWN_KEY, `Paramètre inconnu : ${key}.`, HttpStatus.BAD_REQUEST);
+    }
+    return existing;
+  }
+}
+
+function brandingSettingKey(kind: BrandingAssetKind): string {
+  switch (kind) {
+    case "logo":
+      return SETTING_COMPANY_LOGO_PATH;
+    case "auth-background":
+      return SETTING_COMPANY_AUTH_BACKGROUND_PATH;
+    default: {
+      const unexpected: never = kind;
+      return unexpected;
+    }
+  }
+}
+
+function pathSetting(value: unknown): string | null {
+  if (typeof value !== "string") {
+    return null;
+  }
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function stringSetting(value: unknown, fallback: string): string {
+  if (typeof value !== "string") {
+    return fallback;
+  }
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : fallback;
+}
+
+function numberSetting(value: unknown, fallback: number): number {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return value;
+  }
+  if (typeof value === "string" && value.trim().length > 0) {
+    const parsed = Number(value);
+    if (Number.isFinite(parsed)) {
+      return parsed;
+    }
+  }
+  return fallback;
 }
 
 function toView(row: {
@@ -197,6 +374,11 @@ function coerceAndValidate(valueType: SettingValueType, raw: unknown, key: strin
       const value = typeof raw === "number" ? raw : Number(raw);
       if (!Number.isFinite(value)) {
         throw invalidValue(key);
+      }
+      if (key === SETTING_SECURITY_IDLE_LOCK_MINUTES) {
+        if (!Number.isInteger(value) || value < 0 || value > 480) {
+          throw invalidValue(key);
+        }
       }
       return value;
     }

@@ -1,18 +1,17 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { EyanoLogo } from "../../components/EyanoLogo";
+import { EYANO_AUTH_PANEL_SRC } from "../../lib/brand";
 import { ApiError } from "../../lib/api/errors";
-import { EYANO_AUTH_HERO_ALT, EYANO_AUTH_HERO_LIGHT_SRC, EYANO_AUTH_HERO_SRC } from "../../lib/brand";
 import { resolvePostLoginPath } from "../../lib/api/auth";
-import { isDarkTheme } from "../theme/theme";
+import { useBranding } from "../branding/BrandingProvider";
+import { ThemePicker } from "../theme/ThemeProvider";
 import { useAuth } from "./AuthProvider";
-import { ThemePicker, useTheme } from "../theme/ThemeProvider";
 
 export function LoginPage() {
   const { user, ready, login, logout } = useAuth();
-  const { themeId } = useTheme();
-  const darkTheme = isDarkTheme(themeId);
-  const heroSrc = darkTheme ? EYANO_AUTH_HERO_SRC : EYANO_AUTH_HERO_LIGHT_SRC;
+  const { branding, documentImageSrc } = useBranding();
   const navigate = useNavigate();
   const location = useLocation();
   const [email, setEmail] = useState("");
@@ -23,6 +22,8 @@ export function LoginPage() {
 
   const from = (location.state as { from?: string } | null)?.from;
   const showSessionChooser = Boolean(user) && !switchingUser;
+  const panelSrc = documentImageSrc ?? EYANO_AUTH_PANEL_SRC;
+  const brandName = branding.legalName || "Eyano";
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -63,56 +64,57 @@ export function LoginPage() {
 
   if (!ready) {
     return (
-      <div className="grid min-h-dvh place-items-center bg-[var(--eyano-page)] text-sm text-slate-500">
+      <div className="flex min-h-dvh items-center justify-center bg-[var(--eyano-page)] text-sm text-[var(--eyano-muted)]">
         Restauration de la session…
       </div>
     );
   }
 
   return (
-    <div className="grid min-h-dvh bg-[var(--eyano-page)] md:grid-cols-[minmax(0,1.15fr)_minmax(20rem,0.85fr)]">
-      <section className="flex items-center justify-center px-3 py-5 sm:px-6 md:px-8">
+    <div className="relative grid min-h-dvh bg-[var(--eyano-page)] lg:grid-cols-2">
+      <aside className="relative min-h-[42vh] overflow-hidden bg-white lg:min-h-dvh">
         <img
-          src={heroSrc}
-          alt={EYANO_AUTH_HERO_ALT}
-          className="eyano-auth-hero w-full max-w-4xl object-contain [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent),linear-gradient(to_bottom,transparent,black_7%,black_90%,transparent)] [mask-composite:intersect] [-webkit-mask-composite:source-in]"
-          width={1024}
-          height={682}
+          src={panelSrc}
+          alt={brandName}
+          className="absolute inset-0 size-full object-cover object-center [animation:eyano-auth-rise_700ms_ease-out]"
           decoding="async"
           fetchPriority="high"
         />
-      </section>
+      </aside>
 
-      <section className="flex items-center justify-center px-4 pb-8 sm:px-6 md:px-8 md:py-8">
-        <div className="eyano-auth-card w-full max-w-md rounded-3xl border border-white/10 bg-white p-6 shadow-[0_24px_70px_rgba(0,0,0,0.4)]">
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-[11px] font-semibold tracking-[0.22em] text-[#f47a12] uppercase">Eyano</p>
-            <ThemePicker />
+      <section className="relative flex flex-col justify-center px-6 py-10 sm:px-10 lg:px-14 xl:px-20">
+        <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
+          <ThemePicker />
+        </div>
+
+        <div className="mx-auto w-full max-w-md space-y-7 animate-[eyano-auth-rise_650ms_ease-out]">
+          <div className="space-y-3">
+            <EyanoLogo className="max-w-[11rem]" />
+            <h1 className="sr-only">{brandName}</h1>
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--eyano-muted)]">
+              Gestion commerciale &amp; logistique
+            </p>
           </div>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 font-display">Connexion</h1>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">
-            Identifiez-vous pour ouvrir l&apos;administration, la caisse ou le suivi des stocks.
-          </p>
 
           {showSessionChooser && user ? (
-            <div className="mt-5 space-y-3">
-              <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
+            <div className="space-y-3">
+              <p className="rounded-xl border border-[var(--eyano-line)] bg-[var(--eyano-soft)] px-3.5 py-2.5 text-xs text-[var(--eyano-muted)]">
                 Session active :{" "}
-                <span className="font-medium text-slate-900">
+                <span className="font-medium text-[var(--eyano-text)]">
                   {user.firstName} {user.lastName}
                 </span>{" "}
                 ({user.role.name}). Un seul compte à la fois sur ce navigateur.
               </p>
               {error ? (
-                <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">
+                <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700" role="alert">
                   {error}
-                </p>
+                </div>
               ) : null}
               <button
                 type="button"
                 disabled={pending}
                 onClick={() => navigate(resolvePostLoginPath(user, from), { replace: true })}
-                className="w-full rounded-xl bg-gradient-to-r from-[#ff9a1f] to-[#f26512] py-3 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(242,101,18,0.35)] transition hover:brightness-105 disabled:cursor-wait disabled:opacity-70"
+                className="flex w-full items-center justify-center rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-slate-800 disabled:cursor-wait disabled:opacity-70"
               >
                 Continuer cette session
               </button>
@@ -120,7 +122,7 @@ export function LoginPage() {
                 type="button"
                 disabled={pending}
                 onClick={() => void onSwitchUser()}
-                className="w-full rounded-xl border border-slate-300 bg-white py-3 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 disabled:cursor-wait disabled:opacity-70"
+                className="flex w-full items-center justify-center rounded-xl border border-[var(--eyano-line)] bg-[var(--eyano-card)] px-4 py-3 text-sm font-semibold text-[var(--eyano-text)] transition-colors hover:bg-[var(--eyano-soft)] disabled:cursor-wait disabled:opacity-70"
               >
                 {pending ? "Déconnexion…" : "Changer d’utilisateur"}
               </button>
@@ -128,14 +130,20 @@ export function LoginPage() {
           ) : (
             <>
               {switchingUser ? (
-                <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                <p className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
                   Session précédente fermée. Connectez le nouvel utilisateur.
                 </p>
               ) : null}
 
-              <form className="mt-5 space-y-3.5" onSubmit={onSubmit}>
-                <label className="block">
-                  <span className="text-xs font-medium text-slate-500">E-mail</span>
+              {error ? (
+                <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700" role="alert">
+                  {error}
+                </div>
+              ) : null}
+
+              <form className="space-y-4" onSubmit={onSubmit}>
+                <label className="block space-y-1.5">
+                  <span className="text-xs font-medium text-[var(--eyano-muted)]">E-mail</span>
                   <input
                     type="email"
                     autoComplete="username"
@@ -143,11 +151,11 @@ export function LoginPage() {
                     placeholder="Entrez votre e-mail"
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#f47a12] focus:bg-white focus:ring-4 focus:ring-[#f47a12]/15"
+                    className="w-full rounded-xl border border-[var(--eyano-line)] bg-[var(--eyano-soft)] px-3.5 py-2.5 text-sm text-[var(--eyano-text)] outline-none transition placeholder:text-[var(--eyano-faint)] focus:border-slate-400 focus:bg-[var(--eyano-card)] focus:ring-4 focus:ring-slate-900/10"
                   />
                 </label>
-                <label className="block">
-                  <span className="text-xs font-medium text-slate-500">Mot de passe</span>
+                <label className="block space-y-1.5">
+                  <span className="text-xs font-medium text-[var(--eyano-muted)]">Mot de passe</span>
                   <input
                     type="password"
                     autoComplete="current-password"
@@ -155,24 +163,24 @@ export function LoginPage() {
                     placeholder="Entrez votre mot de passe"
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#f47a12] focus:bg-white focus:ring-4 focus:ring-[#f47a12]/15"
+                    className="w-full rounded-xl border border-[var(--eyano-line)] bg-[var(--eyano-soft)] px-3.5 py-2.5 text-sm text-[var(--eyano-text)] outline-none transition placeholder:text-[var(--eyano-faint)] focus:border-slate-400 focus:bg-[var(--eyano-card)] focus:ring-4 focus:ring-slate-900/10"
                   />
                 </label>
-                {error ? (
-                  <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">
-                    {error}
-                  </p>
-                ) : null}
                 <button
                   type="submit"
                   disabled={pending}
-                  className="w-full rounded-xl bg-gradient-to-r from-[#ff9a1f] to-[#f26512] py-3 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(242,101,18,0.35)] transition hover:brightness-105 disabled:cursor-wait disabled:opacity-70"
+                  className="flex w-full items-center justify-center rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-slate-800 disabled:cursor-wait disabled:opacity-70"
                 >
                   {pending ? "Connexion…" : "Se connecter"}
                 </button>
               </form>
             </>
           )}
+
+          <div className="space-y-1 border-t border-[var(--eyano-line)] pt-4 text-xs text-[var(--eyano-muted)]">
+            <div>Séparation stricte des stocks par boutique</div>
+            <div>Contrôle des prix, remises et taux de change USD/CDF</div>
+          </div>
         </div>
       </section>
     </div>
