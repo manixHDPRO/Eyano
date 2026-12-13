@@ -31,7 +31,7 @@ export function RolePermissionsModal({ role, onClose }: RolePermissionsModalProp
         role="dialog"
         aria-labelledby="role-permissions-title"
         aria-modal="true"
-        className="flex max-h-[min(90vh,720px)] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
+        className="flex max-h-[min(90vh,720px)] w-full max-w-2xl flex-col overflow-hidden rounded-panel border border-line bg-surface shadow-float"
       >
         <div id="role-permissions-title" className="sr-only">
           Permissions — {role.name}

@@ -29,7 +29,7 @@ export function AdministrationSubtabs() {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1">
+    <div className="flex flex-wrap items-center gap-1 rounded-control bg-sunken p-1">
       {items.map((item) => (
         <NavLink
           key={item.id}

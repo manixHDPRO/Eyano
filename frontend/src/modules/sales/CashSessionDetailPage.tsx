@@ -64,8 +64,8 @@ export function CashSessionDetailPage() {
   if (!session) {
     return (
       <div className="space-y-4">
-        <div className="h-8 w-48 animate-pulse rounded-lg bg-slate-200" />
-        <div className="h-64 animate-pulse rounded-2xl bg-slate-100" />
+        <div className="h-8 w-48 animate-pulse rounded-control bg-line" />
+        <div className="h-64 animate-pulse rounded-panel bg-sunken" />
       </div>
     );
   }
@@ -74,15 +74,15 @@ export function CashSessionDetailPage() {
   const registerTitle = `${session.cashRegister.code} — ${session.cashRegister.name}`;
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <nav className="flex flex-wrap items-center gap-2 text-sm">
         <Link to="/admin/cash-sessions" className={ghostLinkClassName}>
           ← Sessions de caisse
         </Link>
-        <span className="text-slate-300" aria-hidden>
+        <span className="text-fg-subtle" aria-hidden>
           /
         </span>
-        <span className="font-mono text-xs text-slate-500">{session.id.slice(0, 8).toUpperCase()}</span>
+        <span className="font-mono text-xs text-fg-muted">{session.id.slice(0, 8).toUpperCase()}</span>
       </nav>
 
       <PageHeader
@@ -110,11 +110,11 @@ export function CashSessionDetailPage() {
 
       <section className="grid gap-5 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
         <aside className="space-y-4">
-          <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <header className="border-b border-slate-200 bg-slate-50/90 px-4 py-3">
-              <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-500">Identité</h2>
+          <article className="overflow-hidden rounded-panel border border-line bg-surface">
+            <header className="border-b border-line bg-sunken px-4 py-3">
+              <h2 className="text-xs font-semibold text-fg-muted">Identité</h2>
             </header>
-            <dl className="divide-y divide-slate-100 px-4 py-1">
+            <dl className="divide-y divide-line px-4 py-1">
               <MetaRow label="Référence session">
                 <span className="font-mono text-xs" title={session.id}>
                   {session.id}
@@ -123,21 +123,21 @@ export function CashSessionDetailPage() {
               <MetaRow label="Boutique">
                 {session.store.name}
                 {session.store.city ? (
-                  <span className="block text-xs font-normal text-slate-500">{session.store.city}</span>
+                  <span className="block text-xs font-normal text-fg-muted">{session.store.city}</span>
                 ) : null}
               </MetaRow>
               <MetaRow label="Caisse">{registerTitle}</MetaRow>
               <MetaRow label="Ventes enregistrées">
-                <span className="text-lg font-bold tabular-nums text-slate-900">{session.salesCount}</span>
+                <span className="text-lg font-bold tabular-nums text-fg-strong">{session.salesCount}</span>
               </MetaRow>
             </dl>
           </article>
 
-          <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <header className="border-b border-slate-200 bg-slate-50/90 px-4 py-3">
-              <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-500">Cycle de vie</h2>
+          <article className="overflow-hidden rounded-panel border border-line bg-surface">
+            <header className="border-b border-line bg-sunken px-4 py-3">
+              <h2 className="text-xs font-semibold text-fg-muted">Cycle de vie</h2>
             </header>
-            <dl className="divide-y divide-slate-100 px-4 py-1">
+            <dl className="divide-y divide-line px-4 py-1">
               <MetaRow label="Ouverture">{formatDateTime(session.openedAt)}</MetaRow>
               <MetaRow label="Ouverte par">{personName(session.openedBy)}</MetaRow>
               {session.closedAt ? <MetaRow label="Clôture">{formatDateTime(session.closedAt)}</MetaRow> : null}
@@ -145,13 +145,13 @@ export function CashSessionDetailPage() {
             </dl>
           </article>
 
-          <article className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-4 shadow-sm">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500">Aperçu solde</p>
-            <p className="mt-2 font-mono text-xl font-bold tabular-nums text-slate-900">
+          <article className="rounded-panel border border-line bg-gradient-to-br from-slate-50 to-white p-4">
+            <p className="text-xs font-semibold text-fg-muted">Aperçu solde</p>
+            <p className="mt-2 text-xl font-bold tabular-nums text-fg-strong">
               {formatUsd(session.theoreticalBalanceUsd)}
             </p>
-            <p className="font-mono text-sm tabular-nums text-slate-600">{formatCdf(session.theoreticalBalanceCdf)}</p>
-            <p className="mt-2 text-xs leading-relaxed text-slate-500">Solde théorique après fond, ventes espèces et dépenses tiroir.</p>
+            <p className="text-sm tabular-nums text-fg-muted">{formatCdf(session.theoreticalBalanceCdf)}</p>
+            <p className="mt-2 text-xs leading-relaxed text-fg-muted">Solde théorique après fond, ventes espèces et dépenses tiroir.</p>
           </article>
         </aside>
 
@@ -163,7 +163,7 @@ export function CashSessionDetailPage() {
         />
       </section>
 
-      <section className="flex flex-wrap gap-2 border-t border-slate-200 pt-4">
+      <section className="flex flex-wrap gap-2 border-t border-line pt-4">
         <Link
           to={`/admin/sales?${new URLSearchParams({ storeId: session.store.id }).toString()}`}
           className={ghostLinkClassName}
@@ -184,8 +184,8 @@ export function CashSessionDetailPage() {
 function MetaRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid gap-1 py-3 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-3">
-      <dt className="text-xs font-medium text-slate-500">{label}</dt>
-      <dd className="text-sm font-medium text-slate-900">{children}</dd>
+      <dt className="text-xs font-medium text-fg-muted">{label}</dt>
+      <dd className="text-sm font-medium text-fg-strong">{children}</dd>
     </div>
   );
 }

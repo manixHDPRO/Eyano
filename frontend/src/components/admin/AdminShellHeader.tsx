@@ -13,7 +13,8 @@ import { AdminStockAlertsBell } from "./AdminStockAlertsBell";
 import { EyanoLogo } from "../EyanoLogo";
 import { SessionActions } from "../SessionActions";
 import { buttonClassName } from "../ui/button-styles";
-import { ThemePicker } from "../../modules/theme/ThemeProvider";
+import { useAdminNav } from "../../lib/navigation/useAdminNav";
+import { CommandPalette } from "./CommandPalette";
 
 type AdminShellHeaderProps = {
   onOpenMenu: () => void;
@@ -31,6 +32,7 @@ function findSectionLabel(itemId: string): string | null {
 export function AdminShellHeader({ onOpenMenu }: AdminShellHeaderProps) {
   const { user } = useAuth();
   const { menu } = usePresentation();
+  const navGroups = useAdminNav(user);
   const location = useLocation();
   const current = useMemo(() => findNavItemByPath(location.pathname), [location.pathname]);
   const section = current ? findSectionLabel(current.id) : null;
@@ -50,7 +52,7 @@ export function AdminShellHeader({ onOpenMenu }: AdminShellHeaderProps) {
   return (
     <header className="sticky top-0 z-30 shrink-0 border-b border-line bg-surface">
       <div className="flex h-15 items-center justify-between gap-3 px-3 sm:px-4 lg:px-8">
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2 lg:gap-6">
           <button
             type="button"
             className="grid size-10 place-items-center rounded-control text-fg-strong hover:bg-wash lg:hidden"
@@ -76,12 +78,11 @@ export function AdminShellHeader({ onOpenMenu }: AdminShellHeaderProps) {
               {pageLabel}
             </span>
           </nav>
+          <div className="ml-auto flex min-w-0 flex-1 justify-end md:ml-0 md:justify-start lg:max-w-sm">
+            <CommandPalette groups={navGroups} />
+          </div>
         </div>
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-          <div className="hidden items-center gap-3 xl:flex">
-            <ThemePicker compact />
-            <span className="h-5 w-px bg-line" aria-hidden />
-          </div>
           <p
             className="hidden rounded-control border border-line px-2.5 py-1.5 text-[0.8125rem] text-fg-muted tabular-nums md:block"
             title="Taux d’encaissement en vigueur"

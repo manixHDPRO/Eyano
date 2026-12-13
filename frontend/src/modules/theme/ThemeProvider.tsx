@@ -46,9 +46,7 @@ export function ThemePicker({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-2">
       {compact ? null : (
-        <span className="hidden text-[11px] font-semibold tracking-[0.14em] text-slate-500 uppercase sm:inline">
-          Thème
-        </span>
+        <span className="hidden text-[0.8125rem] font-medium text-fg-muted sm:inline">Thème</span>
       )}
       <div role="radiogroup" aria-label="Thème de l'application" className="flex items-center gap-1.5">
         {APP_THEME_IDS.map((id) => {

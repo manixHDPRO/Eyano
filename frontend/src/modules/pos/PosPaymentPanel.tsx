@@ -99,7 +99,7 @@ export function PosPaymentPanel({
 
   const shellClass = embedded
     ? "space-y-4"
-    : "space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-lg";
+    : "space-y-4 rounded-panel border border-line bg-surface p-4 shadow-float";
 
   return (
     <div className={shellClass}>
@@ -141,22 +141,22 @@ export function PosPaymentPanel({
           {drafts.map((row) => (
             <li
               key={row.localId}
-              className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/90 px-3 py-2.5 text-xs"
+              className="flex items-center justify-between gap-3 rounded-panel border border-line bg-sunken px-3 py-2.5 text-xs"
             >
               <div className="min-w-0">
-                <p className="font-semibold text-slate-900">{PAYMENT_METHOD_LABELS[row.method]}</p>
-                <p className="mt-0.5 font-mono tabular-nums text-slate-600">
+                <p className="font-semibold text-fg-strong">{PAYMENT_METHOD_LABELS[row.method]}</p>
+                <p className="mt-0.5 tabular-nums text-fg-muted">
                   {row.amount.toFixed(row.currency === "USD" ? 2 : 0)} {row.currency}
-                  <span className="text-slate-400"> · </span>
+                  <span className="text-fg-subtle"> · </span>
                   {formatUsd(draftToAmountUsd(row, encaissementRate))}
                 </p>
                 {row.providerReference ? (
-                  <p className="mt-0.5 truncate font-mono text-[10px] text-slate-500">Réf. {row.providerReference}</p>
+                  <p className="mt-0.5 truncate font-mono text-[0.6875rem] text-fg-muted">Réf. {row.providerReference}</p>
                 ) : null}
               </div>
               <button
                 type="button"
-                className="shrink-0 rounded-lg border border-red-200 bg-white px-2 py-1 text-[10px] font-semibold text-red-700 hover:bg-red-50"
+                className="shrink-0 rounded-control border border-danger/25 bg-surface px-2 py-1 text-[0.6875rem] font-semibold text-danger hover:bg-danger-soft"
                 onClick={() => onChange(drafts.filter((item) => item.localId !== row.localId))}
               >
                 Retirer
@@ -165,7 +165,7 @@ export function PosPaymentPanel({
           ))}
         </ul>
       ) : (
-        <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/50 px-3 py-4 text-center text-xs text-slate-500">
+        <p className="rounded-panel border border-dashed border-line bg-sunken px-3 py-4 text-center text-xs text-fg-muted">
           Ajoutez une ou plusieurs lignes de paiement jusqu’à couvrir le total.
         </p>
       )}
@@ -185,7 +185,7 @@ export function PosPaymentPanel({
         disabled={reste <= 0}
       />
 
-      <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+      <div className="flex flex-wrap gap-2 border-t border-line pt-4">
         <Button type="button" variant="ghost" onClick={onCancel} disabled={busy}>
           Annuler
         </Button>
@@ -207,22 +207,22 @@ function EmbeddedProgress(props: {
   const settled = props.reste === 0;
   return (
     <div className="space-y-2">
-      <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+      <div className="h-2 overflow-hidden rounded-full bg-sunken">
         <div
-          className={`h-full rounded-full transition-all duration-300 ${settled ? "bg-emerald-500" : "bg-amber-500"}`}
+          className={`h-full rounded-full transition-all duration-300 ${settled ? "bg-ink" : "bg-ink"}`}
           style={{ width: `${props.progress}%` }}
         />
       </div>
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <p className={`text-sm font-semibold ${settled ? "text-emerald-700" : "text-amber-800"}`}>
+        <p className={`text-sm font-semibold ${settled ? "text-success" : "text-warn"}`}>
           {settled ? "Montant couvert" : "Reste à payer"}
         </p>
         <div className="text-right">
-          <p className="font-mono text-base font-bold tabular-nums text-slate-900">
+          <p className="text-base font-bold tabular-nums text-fg-strong">
             {settled ? formatUsd(props.total) : formatUsd(props.reste)}
           </p>
           {!settled ? (
-            <p className="font-mono text-[11px] tabular-nums text-slate-500">{formatCdf(props.resteCdf)} CDF</p>
+            <p className="text-xs tabular-nums text-fg-muted">{formatCdf(props.resteCdf)} CDF</p>
           ) : null}
         </div>
       </div>
@@ -240,9 +240,9 @@ function PanelHeader(props: {
 }) {
   return (
     <>
-      <h2 className="text-lg font-semibold text-slate-900">Encaissement</h2>
-      <p className="text-sm text-slate-500">
-        Taux <span className="font-mono font-semibold text-slate-700">{props.rate.toLocaleString("fr-FR")}</span> CDF / USD
+      <h2 className="text-lg font-semibold text-fg-strong">Encaissement</h2>
+      <p className="text-sm text-fg-muted">
+        Taux <span className="font-mono font-semibold text-fg">{props.rate.toLocaleString("fr-FR")}</span> CDF / USD
       </p>
       <EmbeddedProgress
         reste={props.reste}
@@ -261,10 +261,10 @@ function QuickPayButton(props: { label: string; detail: string; disabled: boolea
       type="button"
       disabled={props.disabled}
       onClick={props.onClick}
-      className="flex min-w-[9rem] flex-1 flex-col items-start rounded-xl border border-slate-200 bg-white px-3 py-2 text-left transition hover:border-slate-300 hover:bg-slate-50 disabled:opacity-40"
+      className="flex min-w-[9rem] flex-1 flex-col items-start rounded-panel border border-line bg-surface px-3 py-2 text-left transition hover:border-line-strong hover:bg-wash disabled:opacity-40"
     >
-      <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{props.label}</span>
-      <span className="mt-0.5 font-mono text-xs font-bold tabular-nums text-slate-900">{props.detail}</span>
+      <span className="text-xs font-semibold text-fg-muted">{props.label}</span>
+      <span className="mt-0.5 text-xs font-bold tabular-nums text-fg-strong">{props.detail}</span>
     </button>
   );
 }
@@ -291,8 +291,8 @@ function PaymentEntryForm(props: {
       : `Max. ${formatCdf(props.resteCdf)}`;
 
   return (
-    <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Nouvelle ligne</p>
+    <div className="space-y-3 rounded-panel border border-line bg-surface p-3.5">
+      <p className="text-xs font-semibold text-fg-muted">Nouvelle ligne</p>
 
       <div className="flex flex-wrap gap-1.5">
         {PAYMENT_METHOD_ORDER.map((key) => (
@@ -300,10 +300,10 @@ function PaymentEntryForm(props: {
             key={key}
             type="button"
             onClick={() => props.onMethod(key)}
-            className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition ${
+            className={`rounded-control px-2.5 py-1.5 text-xs font-semibold transition ${
               props.method === key
-                ? "bg-slate-900 text-white shadow-sm"
-                : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-white"
+                ? "bg-ink text-on-ink"
+                : "border border-line bg-sunken text-fg hover:bg-wash"
             }`}
           >
             {PAYMENT_METHOD_LABELS[key]}
@@ -312,16 +312,16 @@ function PaymentEntryForm(props: {
       </div>
 
       <div className="grid grid-cols-2 gap-2">
-        <label className="text-[11px] font-medium text-slate-600">
+        <label className="text-xs font-medium text-fg-muted">
           Devise
-          <div className="mt-1 grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-0.5">
+          <div className="mt-1 grid grid-cols-2 gap-1 rounded-control bg-sunken p-0.5">
             {(["USD", "CDF"] as const).map((cur) => (
               <button
                 key={cur}
                 type="button"
                 onClick={() => props.onCurrency(cur)}
-                className={`rounded-md py-1 text-[11px] font-semibold transition ${
-                  props.currency === cur ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"
+                className={`rounded-control py-1 text-xs font-semibold transition ${
+                  props.currency === cur ? "bg-surface text-fg-strong" : "text-fg-muted"
                 }`}
               >
                 {cur}
@@ -329,7 +329,7 @@ function PaymentEntryForm(props: {
             ))}
           </div>
         </label>
-        <label className="text-[11px] font-medium text-slate-600">
+        <label className="text-xs font-medium text-fg-muted">
           Montant
           <input
             type="number"
@@ -341,12 +341,12 @@ function PaymentEntryForm(props: {
             className={`${posSidebarFieldClassName} mt-1 font-mono`}
             placeholder="0"
           />
-          <span className="mt-0.5 block font-mono text-[10px] text-slate-400">{hint}</span>
+          <span className="mt-0.5 block font-mono text-[0.6875rem] text-fg-subtle">{hint}</span>
         </label>
       </div>
 
       {needRef ? (
-        <label className="block text-[11px] font-medium text-slate-600">
+        <label className="block text-xs font-medium text-fg-muted">
           Référence {PAYMENT_METHOD_LABELS[props.method]}
           <input
             value={props.reference}

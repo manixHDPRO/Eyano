@@ -71,13 +71,13 @@ export function PosCloseSessionModal({ session, onConfirm, onClose, busy }: PosC
         }}
       />
 
-      <div className="relative flex max-h-[94vh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/30 sm:rounded-2xl">
-        <header className="shrink-0 border-b border-rose-100 bg-gradient-to-br from-rose-50 via-white to-white px-5 py-4">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-rose-800">Fin de journée</p>
-          <h2 id="pos-close-session-title" className="mt-0.5 text-lg font-bold tracking-tight text-slate-900">
+      <div className="relative flex max-h-[94vh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-float shadow-slate-900/30 sm:rounded-panel">
+        <header className="shrink-0 border-b border-danger/25 bg-gradient-to-br from-rose-50 via-white to-white px-5 py-4">
+          <p className="text-xs font-semibold text-danger">Fin de journée</p>
+          <h2 id="pos-close-session-title" className="mt-0.5 text-lg font-bold tracking-tight text-fg-strong">
             Clôture de caisse
           </h2>
-          <p className="mt-1 text-xs text-slate-600">
+          <p className="mt-1 text-xs text-fg-muted">
             {session.store.name} — {session.cashRegister.code} · comparez le comptage physique au solde théorique.
           </p>
         </header>
@@ -86,7 +86,7 @@ export function PosCloseSessionModal({ session, onConfirm, onClose, busy }: PosC
           <CashSessionLedgerSummary session={session} variant="pos" title="Situation avant clôture" />
 
           <div className="grid grid-cols-2 gap-3">
-            <label className="block text-xs font-medium text-slate-700">
+            <label className="block text-xs font-medium text-fg">
               Compté USD *
               <input
                 type="number"
@@ -98,7 +98,7 @@ export function PosCloseSessionModal({ session, onConfirm, onClose, busy }: PosC
                 className={`${modalFieldClassName} mt-1 font-mono`}
               />
             </label>
-            <label className="block text-xs font-medium text-slate-700">
+            <label className="block text-xs font-medium text-fg">
               Compté CDF *
               <input
                 type="number"
@@ -114,10 +114,10 @@ export function PosCloseSessionModal({ session, onConfirm, onClose, busy }: PosC
 
           {variance.usd != null && variance.cdf != null ? (
             <p
-              className={`rounded-xl border px-3 py-2 text-xs ${
+              className={`rounded-panel border px-3 py-2 text-xs ${
                 hasVariance
-                  ? "border-amber-200 bg-amber-50 text-amber-950"
-                  : "border-emerald-200 bg-emerald-50 text-emerald-950"
+                  ? "border-warn/25 bg-warn-soft text-warn"
+                  : "border-success/25 bg-success-soft text-success"
               }`}
             >
               Écart constaté :{" "}
@@ -126,7 +126,7 @@ export function PosCloseSessionModal({ session, onConfirm, onClose, busy }: PosC
             </p>
           ) : null}
 
-          <label className="block text-xs font-medium text-slate-700">
+          <label className="block text-xs font-medium text-fg">
             Note (facultatif)
             <textarea
               value={note}
@@ -137,7 +137,7 @@ export function PosCloseSessionModal({ session, onConfirm, onClose, busy }: PosC
             />
           </label>
 
-          <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end">
+          <div className="flex flex-col-reverse gap-2 border-t border-line pt-4 sm:flex-row sm:justify-end">
             <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
               Annuler
             </Button>

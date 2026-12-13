@@ -67,11 +67,11 @@ export function LoginHistoryJournalPage() {
   const summary = summaryQuery.data;
 
   return (
-    <div className="space-y-5">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">Historique des connexions</h2>
-          <p className="mt-0.5 max-w-2xl text-sm leading-relaxed text-slate-500">
+          <h2 className="text-base font-semibold text-fg-strong">Historique des connexions</h2>
+          <p className="mt-0.5 max-w-2xl text-sm leading-relaxed text-fg-muted">
             Chaque tentative d’authentification est conservée : succès et échecs, adresse IP et signature navigateur.
             Complète le journal d’audit métier sans remplacer celui-ci.
           </p>
@@ -91,7 +91,7 @@ export function LoginHistoryJournalPage() {
       {userId ? (
         <Alert tone="info">
           Filtre actif sur un compte utilisateur.{" "}
-          <Link to="/admin/login-history" className="font-medium text-slate-800 underline-offset-2 hover:underline">
+          <Link to="/admin/login-history" className="font-medium text-fg-strong underline-offset-2 hover:underline">
             Voir toutes les connexions
           </Link>
         </Alert>
@@ -115,8 +115,8 @@ export function LoginHistoryJournalPage() {
 
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 bg-slate-50/80 px-4 py-4">
+      <section className="overflow-hidden rounded-panel border border-line bg-surface">
+        <div className="border-b border-line bg-sunken px-4 py-4">
           <div className="grid gap-3 lg:grid-cols-12 lg:items-end">
             <label className="lg:col-span-4">
               <span className={filterLabelClassName}>Recherche</span>
@@ -181,10 +181,10 @@ export function LoginHistoryJournalPage() {
             <div className="flex flex-wrap gap-2 lg:col-span-2 lg:justify-end">
               <button
                 type="button"
-                className={`rounded-lg border px-3 py-2 text-xs font-medium transition ${
+                className={`rounded-control border px-3 py-2 text-xs font-medium transition ${
                   outcome === "failed"
-                    ? "border-rose-200 bg-rose-50 text-rose-800"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                    ? "border-danger/25 bg-danger-soft text-danger"
+                    : "border-line bg-surface text-fg-muted hover:border-line-strong"
                 }`}
                 onClick={() => {
                   setOutcome((current) => (current === "failed" ? "all" : "failed"));
@@ -198,9 +198,9 @@ export function LoginHistoryJournalPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] border-collapse text-left text-xs">
+          <table className="ey-table min-w-[720px]">
             <thead>
-              <tr className="border-b border-slate-200 bg-white text-slate-500">
+              <tr className="border-b border-line bg-surface text-fg-muted">
                 <th className="px-4 py-3 font-medium">Date</th>
                 <th className="px-4 py-3 font-medium">Utilisateur</th>
                 <th className="px-4 py-3 font-medium">Résultat</th>
@@ -208,16 +208,16 @@ export function LoginHistoryJournalPage() {
                 <th className="px-4 py-3 font-medium">Adresse IP</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {listQuery.isLoading ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-12 text-center text-slate-500">
+                  <td colSpan={5} className="px-4 py-12 text-center text-fg-muted">
                     Chargement de l’historique…
                   </td>
                 </tr>
               ) : items.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-12 text-center text-slate-500">
+                  <td colSpan={5} className="px-4 py-12 text-center text-fg-muted">
                     Aucune tentative pour ces filtres. Les connexions et les échecs sont enregistrés dès la page de login.
                   </td>
                 </tr>
@@ -236,7 +236,7 @@ export function LoginHistoryJournalPage() {
         </div>
 
         {listQuery.data ? (
-          <div className="border-t border-slate-200 px-4 py-3">
+          <div className="border-t border-line px-4 py-3">
             <Pagination
               page={listQuery.data.page}
               totalPages={listQuery.data.totalPages}
@@ -265,8 +265,8 @@ function LoginRow({
 
   return (
     <>
-      <tr className={`cursor-pointer hover:bg-slate-50/80 ${expanded ? "bg-slate-50/70" : ""}`} onClick={onToggle}>
-        <td className="whitespace-nowrap px-4 py-3 font-mono text-slate-500">{formatLoginWhen(row.createdAt)}</td>
+      <tr className={`cursor-pointer hover:bg-wash ${expanded ? "bg-sunken" : ""}`} onClick={onToggle}>
+        <td className="whitespace-nowrap px-4 py-3 font-mono text-fg-muted">{formatLoginWhen(row.createdAt)}</td>
         <td className="px-4 py-3">
           {row.user ? (
             <Link
@@ -274,19 +274,19 @@ function LoginRow({
               onClick={(event) => event.stopPropagation()}
               className="group block"
             >
-              <p className="font-medium text-slate-800 group-hover:text-slate-950">{loginActorLabel(row)}</p>
-              <p className="font-mono text-[11px] text-slate-400">{loginActorSecondary(row)}</p>
+              <p className="font-medium text-fg-strong group-hover:text-fg-strong">{loginActorLabel(row)}</p>
+              <p className="font-mono text-xs text-fg-subtle">{loginActorSecondary(row)}</p>
             </Link>
           ) : (
             <>
-              <p className="font-medium text-slate-800">{loginActorLabel(row)}</p>
-              <p className="text-[11px] text-slate-500">{loginActorSecondary(row)}</p>
+              <p className="font-medium text-fg-strong">{loginActorLabel(row)}</p>
+              <p className="text-xs text-fg-muted">{loginActorSecondary(row)}</p>
             </>
           )}
           {row.user ? (
-            <p className="mt-1 text-[11px] text-slate-400">
+            <p className="mt-1 text-xs text-fg-subtle">
               {row.user.roleName}{" "}
-              <span className="font-mono text-slate-400">({row.user.roleCode})</span>
+              <span className="font-mono text-fg-subtle">({row.user.roleCode})</span>
             </p>
           ) : null}
         </td>
@@ -294,25 +294,25 @@ function LoginRow({
           <StatusBadge label={loginOutcomeLabel(row.success)} tone={loginOutcomeTone(row.success)} compact />
         </td>
         <td className="px-4 py-3">
-          <p className="text-slate-800">
+          <p className="text-fg-strong">
             {client.browser} · {client.os}
           </p>
-          <p className="mt-0.5 max-w-xs truncate text-[11px] text-slate-500" title={row.userAgent ?? undefined}>
+          <p className="mt-0.5 max-w-xs truncate text-xs text-fg-muted" title={row.userAgent ?? undefined}>
             {summarizeUserAgent(row.userAgent)}
           </p>
         </td>
-        <td className="px-4 py-3 font-mono text-slate-600">{ipLabel}</td>
+        <td className="px-4 py-3 font-mono text-fg-muted">{ipLabel}</td>
       </tr>
       {expanded ? (
-        <tr className="bg-slate-50/90">
+        <tr className="bg-sunken">
           <td colSpan={5} className="px-4 py-4">
-            <div className="rounded-xl border border-slate-200 bg-white p-3">
-              <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">Agent utilisateur complet</p>
-              <p className="mt-2 font-mono text-[11px] leading-relaxed text-slate-700">
+            <div className="rounded-panel border border-line bg-surface p-3">
+              <p className="text-xs font-medium text-fg-muted">Agent utilisateur complet</p>
+              <p className="mt-2 font-mono text-xs leading-relaxed text-fg">
                 {row.userAgent?.trim() || "Non enregistré"}
               </p>
             </div>
-            <p className="mt-3 font-mono text-[11px] text-slate-400">Identifiant journal {row.id}</p>
+            <p className="mt-3 font-mono text-xs text-fg-subtle">Identifiant journal {row.id}</p>
           </td>
         </tr>
       ) : null}
@@ -332,12 +332,12 @@ function Kpi({
   emphasize?: boolean;
 }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">{label}</p>
-      <p className={`mt-1 font-mono text-xl tabular-nums ${emphasize ? "font-bold text-rose-700" : "text-slate-900"}`}>
+    <div className="rounded-panel border border-line bg-surface p-4">
+      <p className="text-xs font-medium text-fg-muted">{label}</p>
+      <p className={`mt-1 font-mono text-xl tabular-nums ${emphasize ? "font-bold text-danger" : "text-fg-strong"}`}>
         {value}
       </p>
-      <p className="mt-1 text-[11px] text-slate-500">{hint}</p>
+      <p className="mt-1 text-xs text-fg-muted">{hint}</p>
     </div>
   );
 }

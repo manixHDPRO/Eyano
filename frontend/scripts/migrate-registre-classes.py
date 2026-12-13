@@ -110,7 +110,56 @@ TOKEN_RE = re.compile(r"(?<![\w\-/:\[\]])((?:[a-z0-9\-\[\]=&>*]+:)*)([a-z][a-z0-
 STRING_RE = re.compile(r"\"([^\"\n]*)\"|`([^`]*)`")
 
 
+FAMILY_TONE = {
+    "emerald": "success", "green": "success", "teal": "success",
+    "amber": "warn", "yellow": "warn", "orange": "warn",
+    "red": "danger", "rose": "danger",
+    "sky": "info", "blue": "info", "indigo": "info",
+}
+
+FAMILY_RE = re.compile(r"^(bg|text|border|ring|divide)-(emerald|green|teal|amber|yellow|orange|red|rose|sky|blue|indigo)-(\d{2,3})(?:/(\d+))?$")
+
+
+def map_family(variants: str, util: str) -> str | None:
+    """Couleurs d'état Tailwind -> tokens success / warn / danger / info."""
+    match = FAMILY_RE.match(util)
+    if not match:
+        return None
+    kind, family, shade_text, alpha_text = match.groups()
+    tone = FAMILY_TONE[family]
+    shade = int(shade_text)
+    # Une teinte très transparente (ex. bg-red-500/5) est un fond doux, pas un aplat.
+    if alpha_text is not None and int(alpha_text) <= 40:
+        shade = 100
+    interactive = "hover:" in variants
+    if kind == "text":
+        return f"text-{tone}"
+    if kind == "bg":
+        if shade >= 500:
+            # Aplats pleins (boutons verts, ambres…) : action principale de l'encre.
+            if tone == "danger":
+                return "bg-danger"
+            return "bg-ink-hover" if interactive else "bg-ink"
+        return f"bg-{tone}-soft"
+    return f"{kind}-{tone}/25"
+
+
+NEUTRAL_EXTRA = {
+    "bg-slate-200": "bg-line",
+    "border-slate-500": "border-fg-subtle",
+    "ring-slate-500": "ring-line-strong",
+    "border-slate-800/10": "border-line",
+    "divide-slate-200/70": "divide-line",
+    "text-slate-600/70": "text-fg-subtle",
+}
+
+
 def map_token(variants: str, util: str) -> str | None:
+    if util in NEUTRAL_EXTRA:
+        return NEUTRAL_EXTRA[util]
+    family = map_family(variants, util)
+    if family is not None:
+        return family
     base, _, alpha = util.partition("/")
     interactive = any(v in variants for v in ("hover:", "focus-within:", "active:"))
     focus = "focus:" in variants or "focus-visible:" in variants
@@ -228,11 +277,56 @@ def migrate(source: str) -> tuple[str, int]:
     return STRING_RE.sub(repl, source), changes
 
 
+PAGE_TITLE = "font-wide text-[1.75rem] leading-tight font-[650] tracking-[-0.01em] text-fg-strong sm:text-[2rem]"
+
+
+def structure(source: str) -> tuple[str, int]:
+    """Passe structurelle : titres de page, tableaux, conteneur de page, surtitres."""
+    changes = 0
+
+    def h1(match: re.Match[str]) -> str:
+        nonlocal changes
+        classes = match.group(1).split()
+        if "sr-only" in classes or "font-wide" in classes:
+            return match.group(0)
+        kept = [c for c in classes if re.match(r"^(mt|mb|my|truncate|min-w|max-w|flex|items|gap)", c)]
+        changes += 1
+        return '<h1 className="' + " ".join([PAGE_TITLE, *kept]) + '"'
+
+    source = re.sub(r'<h1 className="([^"]*)"', h1, source)
+
+    def table(match: re.Match[str]) -> str:
+        nonlocal changes
+        classes = match.group(1).split()
+        if "ey-table" in classes:
+            return match.group(0)
+        kept = [c for c in classes if (c.startswith("min-w-") and c != "min-w-full") or c.startswith("table-")]
+        changes += 1
+        return '<table className="' + " ".join(["ey-table", *kept]) + '"'
+
+    source = re.sub(r'<table className="([^"]*)"', table, source)
+
+    container = '  return (\n    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">'
+    for old in ('  return (\n    <div className="space-y-6">', '  return (\n    <div className="space-y-8">', '  return (\n    <div className="space-y-5">'):
+        if old in source:
+            source = source.replace(old, container, 1)
+            changes += 1
+            break
+
+    stripped = re.sub(r'\n\s*eyebrow="[^"]*"', "", source)
+    if stripped != source:
+        changes += 1
+        source = stripped
+    return source, changes
+
+
 def main(paths: list[str]) -> None:
     for path in paths:
         with io.open(path, encoding="utf-8") as handle:
             source = handle.read()
         updated, changes = migrate(source)
+        updated, structural = structure(updated)
+        changes += structural
         if updated != source:
             with io.open(path, "w", encoding="utf-8", newline="") as handle:
                 handle.write(updated)

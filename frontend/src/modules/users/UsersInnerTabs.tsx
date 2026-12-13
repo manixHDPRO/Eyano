@@ -71,7 +71,7 @@ export function UsersInnerTabs({ active, onChange, showRoles }: UsersInnerTabsPr
 
   return (
     <div
-      className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1"
+      className="flex flex-wrap items-center gap-1 rounded-control bg-sunken p-1"
       role="tablist"
       aria-label="Utilisateurs et rôles"
     >

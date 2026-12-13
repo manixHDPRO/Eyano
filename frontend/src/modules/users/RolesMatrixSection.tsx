@@ -25,9 +25,9 @@ export function RolesMatrixSection() {
 
   return (
     <div className="space-y-4">
-      <section className="rounded-xl border border-slate-200 bg-white px-5 py-4">
-        <h2 className="text-sm font-semibold text-slate-900">Les six rôles HD-Eyano</h2>
-        <p className="mt-1 max-w-2xl text-sm text-slate-500">
+      <section className="rounded-panel border border-line bg-surface px-5 py-4">
+        <h2 className="text-sm font-semibold text-fg-strong">Les six rôles HD-Eyano</h2>
+        <p className="mt-1 max-w-2xl text-sm text-fg-muted">
           Chaque compte est rattaché à un seul rôle métier. Les droits fins se configurent dans l’onglet
           Permissions. Les rôles système sont fournis par la plateforme.
         </p>
@@ -36,7 +36,7 @@ export function RolesMatrixSection() {
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
 
       {rolesQuery.isLoading ? (
-        <p className="rounded-xl border border-slate-200 bg-white px-4 py-12 text-center text-sm text-slate-500">
+        <p className="rounded-panel border border-line bg-surface px-4 py-12 text-center text-sm text-fg-muted">
           Chargement de la matrice des rôles…
         </p>
       ) : (
@@ -51,12 +51,12 @@ function RoleGrid({ roles, canManageRoles }: { roles: RoleSummary[]; canManageRo
     <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
       {roles.map((role) => (
         <li key={role.id}>
-          <article className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-slate-300">
+          <article className="flex h-full flex-col rounded-panel border border-line bg-surface p-5 transition hover:border-line-strong">
             <RoleCardHeader role={role} />
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
+            <p className="mt-2 flex-1 text-sm leading-relaxed text-fg-muted">
               {role.description ?? "Aucune description."}
             </p>
-            <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4 text-xs">
+            <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-4 text-xs">
               <RoleStat label="Comptes" value={role.userCount} />
               <RoleStat label="Permissions" value={role.permissionCount} />
             </dl>
@@ -64,7 +64,7 @@ function RoleGrid({ roles, canManageRoles }: { roles: RoleSummary[]; canManageRo
               {canManageRoles ? (
                 <Link
                   to={`/admin/users?tab=permissions&permissionRoleId=${role.id}`}
-                  className="inline-flex flex-1 items-center justify-center rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-slate-800"
+                  className="inline-flex flex-1 items-center justify-center rounded-control bg-ink px-3 py-2 text-xs font-semibold text-on-ink transition hover:bg-ink-hover"
                 >
                   Configurer les permissions
                 </Link>
@@ -72,7 +72,7 @@ function RoleGrid({ roles, canManageRoles }: { roles: RoleSummary[]; canManageRo
               {role.userCount > 0 ? (
                 <Link
                   to={`/admin/users?tab=accounts&roleId=${role.id}`}
-                  className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center justify-center rounded-control border border-line-strong bg-surface px-3 py-2 text-xs font-medium text-fg hover:bg-wash"
                 >
                   Voir les comptes
                 </Link>
@@ -89,15 +89,15 @@ function RoleCardHeader({ role }: { role: RoleSummary }) {
   return (
     <div className="flex items-start justify-between gap-2">
       <div className="min-w-0">
-        <h3 className="truncate text-base font-semibold text-slate-900">{role.name}</h3>
+        <h3 className="truncate text-base font-semibold text-fg-strong">{role.name}</h3>
         <span
-          className={`mt-1.5 inline-flex rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wide ${roleChipClassName(role.code)}`}
+          className={`mt-1.5 inline-flex rounded-full border px-2 py-0.5 font-mono text-[0.6875rem] font-medium uppercase tracking-wide ${roleChipClassName(role.code)}`}
         >
           {role.code.replaceAll("_", " ")}
         </span>
       </div>
       {role.isSystem ? (
-        <span className="shrink-0 rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-medium uppercase text-slate-500">
+        <span className="shrink-0 rounded-control bg-sunken px-2 py-0.5 text-xs font-medium text-fg-muted">
           Système
         </span>
       ) : null}
@@ -108,8 +108,8 @@ function RoleCardHeader({ role }: { role: RoleSummary }) {
 function RoleStat({ label, value }: { label: string; value: number }) {
   return (
     <div>
-      <dt className="text-slate-500">{label}</dt>
-      <dd className="mt-0.5 text-lg font-semibold tabular-nums text-slate-900">{value}</dd>
+      <dt className="text-fg-muted">{label}</dt>
+      <dd className="mt-0.5 text-lg font-semibold tabular-nums text-fg-strong">{value}</dd>
     </div>
   );
 }

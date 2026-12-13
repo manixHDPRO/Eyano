@@ -18,7 +18,7 @@ type AdminSidebarNavProps = {
 function Chevron({ open }: { open: boolean }) {
   return (
     <svg
-      className={`size-3.5 shrink-0 text-fg-subtle transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-90" : "rotate-0"}`}
+      className={`size-3.5 shrink-0 text-nav-muted transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-90" : "rotate-0"}`}
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden
@@ -28,7 +28,7 @@ function Chevron({ open }: { open: boolean }) {
   );
 }
 
-const nestedListClass = "ml-[1.1875rem] flex flex-col gap-px border-l border-line py-0.5 pl-2.5";
+const nestedListClass = "ml-[1.1875rem] flex flex-col gap-px border-l border-nav-line py-0.5 pl-2.5";
 
 function CollapsibleNavGroup({
   group,
@@ -51,7 +51,7 @@ function CollapsibleNavGroup({
     }
     return (
       <div>
-        <p className="flex h-9 items-center gap-2.5 px-2.5 text-sm font-medium text-fg-muted">
+        <p className="flex h-9 items-center gap-2.5 px-2.5 text-sm font-medium text-nav-fg">
           <AdminNavGroupIcon groupId={group.id} active={activeInGroup} />
           <span className="truncate">{group.label}</span>
         </p>
@@ -73,8 +73,8 @@ function CollapsibleNavGroup({
         aria-controls={panelId}
         className={`flex h-9 w-full items-center justify-between gap-2 rounded-control px-2.5 text-left text-sm transition-colors ${
           activeInGroup || expanded
-            ? "font-semibold text-fg-strong hover:bg-wash"
-            : "font-medium text-fg-muted hover:bg-wash hover:text-fg-strong"
+            ? "font-semibold text-nav-strong hover:bg-nav-hover"
+            : "font-medium text-nav-fg hover:bg-nav-hover hover:text-nav-strong"
         }`}
       >
         <span className="flex min-w-0 items-center gap-2.5">

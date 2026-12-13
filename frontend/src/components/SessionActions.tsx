@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../modules/auth/AuthProvider";
+import { ThemePicker } from "../modules/theme/ThemeProvider";
 
 type SessionActionsProps = {
   /** Conservé pour compatibilité : l'apparence suit désormais le thème actif. */
@@ -93,6 +94,10 @@ export function SessionActions({ variant = "inline" }: SessionActionsProps) {
             <div className="px-2.5 pt-1.5 pb-2.5 md:hidden">
               <p className="truncate text-sm font-semibold text-fg-strong">{fullName}</p>
               <p className="truncate text-xs text-fg-muted">{user.role.name}</p>
+            </div>
+            <div className="mb-1 flex items-center justify-between gap-3 border-b border-line px-2.5 pt-1 pb-2.5">
+              <span className="text-[0.8125rem] font-medium text-fg-muted">Thème</span>
+              <ThemePicker compact />
             </div>
             <Link
               role="menuitem"

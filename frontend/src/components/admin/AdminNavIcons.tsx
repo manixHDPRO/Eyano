@@ -268,7 +268,7 @@ export function NavIconBadge({ navId, active = false, size = "sm" }: NavIconBadg
   const box = size === "md" ? "size-6" : "size-5";
   return (
     <span
-      className={`grid ${box} shrink-0 place-items-center transition-colors ${active ? "text-fg-strong" : "text-fg-muted"}`}
+      className={`grid ${box} shrink-0 place-items-center transition-opacity ${active ? "opacity-100" : "opacity-80"}`}
     >
       {renderNavIcon(navId)}
     </span>

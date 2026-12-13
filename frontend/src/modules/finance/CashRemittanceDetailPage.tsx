@@ -121,9 +121,8 @@ export function CashRemittanceDetailPage() {
       : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <PageHeader
-        eyebrow="Finance"
         title={remittance ? `Bordereau ${remittance.number}` : "Bordereau"}
         description="Détail des caisses remisées et des dépenses de l’agent de recouvrement."
         actions={
@@ -142,7 +141,7 @@ export function CashRemittanceDetailPage() {
               label={remittanceStatusLabel(remittance.status)}
               tone={remittanceStatusTone(remittance.status)}
             />
-            <span className="text-sm text-slate-600">Agent : {remittance.agentName}</span>
+            <span className="text-sm text-fg-muted">Agent : {remittance.agentName}</span>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
@@ -192,12 +191,12 @@ export function CashRemittanceDetailPage() {
             ) : null}
           </div>
 
-          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-            <header className="border-b border-slate-200 px-4 py-3 text-sm font-semibold text-slate-900">
+          <section className="overflow-hidden rounded-panel border border-line bg-surface">
+            <header className="border-b border-line px-4 py-3 text-sm font-semibold text-fg-strong">
               Caisses remisées
             </header>
-            <table className="min-w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+            <table className="ey-table">
+              <thead className="bg-sunken text-xs text-fg-muted">
                 <tr>
                   <th className="px-4 py-2">Boutique</th>
                   <th className="px-4 py-2">Caisse</th>
@@ -207,7 +206,7 @@ export function CashRemittanceDetailPage() {
               </thead>
               <tbody>
                 {remittance.lines.map((line) => (
-                  <tr key={line.id} className="border-t border-slate-100">
+                  <tr key={line.id} className="border-t border-line">
                     <td className="px-4 py-2">
                       {line.store.code} — {line.store.name}
                     </td>
@@ -224,12 +223,12 @@ export function CashRemittanceDetailPage() {
             </table>
           </section>
 
-          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-            <header className="border-b border-slate-200 px-4 py-3 text-sm font-semibold text-slate-900">
+          <section className="overflow-hidden rounded-panel border border-line bg-surface">
+            <header className="border-b border-line px-4 py-3 text-sm font-semibold text-fg-strong">
               Dépenses agent
             </header>
-            <table className="min-w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+            <table className="ey-table">
+              <thead className="bg-sunken text-xs text-fg-muted">
                 <tr>
                   <th className="px-4 py-2">Moment</th>
                   <th className="px-4 py-2">Catégorie</th>
@@ -239,7 +238,7 @@ export function CashRemittanceDetailPage() {
               </thead>
               <tbody>
                 {remittance.expenses.map((expense) => (
-                  <tr key={expense.id} className="border-t border-slate-100">
+                  <tr key={expense.id} className="border-t border-line">
                     <td className="px-4 py-2">
                       {expense.timing === "BEFORE_DEPOSIT"
                         ? "Avant dépôt (sur collecté)"
@@ -249,12 +248,12 @@ export function CashRemittanceDetailPage() {
                     <td className="px-4 py-2 font-mono text-xs">
                       {expense.currency === "USD" ? formatUsd(expense.amount) : formatCdf(expense.amount)}
                     </td>
-                    <td className="px-4 py-2 text-slate-600">{expense.description || "—"}</td>
+                    <td className="px-4 py-2 text-fg-muted">{expense.description || "—"}</td>
                   </tr>
                 ))}
                 {remittance.expenses.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="px-4 py-6 text-center text-slate-500">
+                    <td colSpan={4} className="px-4 py-6 text-center text-fg-muted">
                       Aucune dépense agent.
                     </td>
                   </tr>
@@ -265,22 +264,22 @@ export function CashRemittanceDetailPage() {
 
           {canRemit && remittance.status !== "CANCELLED" ? (
             <form
-              className="space-y-3 rounded-xl border border-slate-200 bg-white p-5"
+              className="space-y-3 rounded-panel border border-line bg-surface p-5"
               onSubmit={(event) => {
                 event.preventDefault();
                 expenseMutation.mutate();
               }}
             >
-              <h2 className="text-base font-semibold text-slate-900">Ajouter une dépense agent</h2>
+              <h2 className="text-base font-semibold text-fg-strong">Ajouter une dépense agent</h2>
               {timing === "BEFORE_DEPOSIT" ? (
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-fg-muted">
                   Prélevée sur l’espèce collectée de la tournée (avant dépôt). Elle réduit le montant net logé au
                   coffre. Elle ne touche aucune session de caisse.
                 </p>
               ) : (
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-fg-muted">
                   Solde du coffre-fort :{" "}
-                  <span className="font-mono font-medium text-slate-900">
+                  <span className="font-mono font-medium text-fg-strong">
                     {vaultQuery.data
                       ? `${formatUsd(vaultQuery.data.balanceUsd)} / ${formatCdf(vaultQuery.data.balanceCdf)}`
                       : "—"}
@@ -362,9 +361,9 @@ export function CashRemittanceDetailPage() {
 
 function Metric({ label, usd, cdf }: { label: string; usd: number; cdf: number }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4">
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
-      <p className="mt-2 font-mono text-sm text-slate-900">
+    <div className="rounded-panel border border-line bg-surface p-4">
+      <p className="text-xs font-medium text-fg-muted">{label}</p>
+      <p className="mt-2 font-mono text-sm text-fg-strong">
         {formatUsd(usd)} / {formatCdf(cdf)}
       </p>
     </div>

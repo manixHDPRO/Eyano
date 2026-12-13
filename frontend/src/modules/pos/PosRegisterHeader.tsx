@@ -29,16 +29,18 @@ export function PosRegisterHeader({
 
   return (
     <section className={posPanelClassName}>
-      <div className="border-b border-slate-200 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 px-4 py-5 text-white sm:px-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div className="ey-nav-ink relative overflow-hidden bg-nav px-5 py-5 text-nav-fg sm:px-6">
+        <div className="relative flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-300">Point de vente</p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-[1.65rem]">Caisse &amp; encaissement</h1>
-            <p className="mt-2 text-sm text-slate-300">
+            <p className="text-[0.8125rem] font-medium text-nav-muted">Point de vente</p>
+            <h1 className="mt-1 font-wide text-[1.75rem] leading-tight font-[650] tracking-[-0.01em] text-nav-strong sm:text-[2rem]">
+              Caisse et encaissement
+            </h1>
+            <p className="mt-1.5 text-sm text-nav-fg">
               {storeLabel ? (
                 <>
-                  <span className="font-medium text-white">{storeLabel.name}</span>
-                  {storeLabel.city ? <span className="text-slate-400"> · {storeLabel.city}</span> : null}
+                  <span className="font-semibold text-nav-strong">{storeLabel.name}</span>
+                  {storeLabel.city ? <span className="text-nav-muted">, {storeLabel.city}</span> : null}
                 </>
               ) : (
                 "Sélectionnez une caisse"
@@ -50,25 +52,25 @@ export function PosRegisterHeader({
               label={sessionOpen ? "Session ouverte" : "Session fermée"}
               tone={sessionOpen ? "success" : "neutral"}
             />
-            <span className="rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 font-mono tabular-nums text-slate-100">
-              1 USD = {formatCdfPerUsd(encaissementRate)} CDF
+            <span className="rounded-control border border-nav-line bg-nav-hover px-3 py-1.5 text-[0.8125rem] text-nav-fg tabular-nums">
+              1 USD = <strong className="font-semibold text-nav-strong">{formatCdfPerUsd(encaissementRate)}</strong> CDF
             </span>
           </div>
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 border-b border-slate-200 bg-slate-50/80 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-6">
+      <div className="flex flex-col gap-3 border-b border-line bg-sunken px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-6">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Terminal</span>
+          <span className="text-xs font-semibold text-fg-muted">Terminal</span>
           {activeRegister ? (
             storeLocked ? (
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 shadow-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-control border border-line bg-surface px-3 py-2 text-xs font-medium text-fg-strong">
                 {activeRegister.store.name} ({activeRegister.store.code}) — {activeRegister.code}
               </span>
             ) : (
               <select
                 id="pos-register"
-                className="max-w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-900 shadow-sm"
+                className="max-w-full rounded-control border border-line-strong bg-surface px-3 py-2 text-xs font-medium text-fg-strong"
                 value={registerId}
                 onChange={(event) => onRegisterChange(event.target.value)}
               >

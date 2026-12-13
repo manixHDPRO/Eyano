@@ -140,22 +140,22 @@ export function NewUserModal({ open, onClose }: NewUserModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-4 sm:items-center">
       <div
-        className="flex max-h-[min(92vh,680px)] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
+        className="flex max-h-[min(92vh,680px)] w-full max-w-lg flex-col overflow-hidden rounded-panel border border-line bg-surface shadow-float"
         role="dialog"
         aria-labelledby="new-user-title"
         aria-modal="true"
       >
-        <header className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
+        <header className="flex shrink-0 items-start justify-between gap-3 border-b border-line px-5 py-4">
           <div>
-            <h2 id="new-user-title" className="text-lg font-semibold text-slate-900">
+            <h2 id="new-user-title" className="text-lg font-semibold text-fg-strong">
               Nouvel utilisateur
             </h2>
-            <p className="mt-0.5 text-sm text-slate-500">Identité, rôle initial et boutiques accessibles.</p>
+            <p className="mt-0.5 text-sm text-fg-muted">Identité, rôle initial et boutiques accessibles.</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg px-2 py-1 text-sm text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+            className="rounded-control px-2 py-1 text-sm text-fg-muted transition hover:bg-wash hover:text-fg-strong"
             aria-label="Fermer"
           >
             ✕
@@ -237,13 +237,13 @@ export function NewUserModal({ open, onClose }: NewUserModalProps) {
               />
             </ModalField>
 
-            <div className="space-y-2 border-t border-slate-100 pt-4">
-              <p className="text-sm font-semibold text-slate-900">Boutiques affectées</p>
-              <p className="text-slate-500">Requis pour les caissiers ; optionnel pour les profils centraux.</p>
+            <div className="space-y-2 border-t border-line pt-4">
+              <p className="text-sm font-semibold text-fg-strong">Boutiques affectées</p>
+              <p className="text-fg-muted">Requis pour les caissiers ; optionnel pour les profils centraux.</p>
               {storeItems.length === 0 ? (
-                <p className="text-slate-500">
+                <p className="text-fg-muted">
                   Aucune boutique active —{" "}
-                  <Link to="/admin/stores" className="font-medium text-slate-700 hover:text-slate-900" onClick={onClose}>
+                  <Link to="/admin/stores" className="font-medium text-fg hover:text-fg-strong" onClick={onClose}>
                     créer une boutique
                   </Link>
                   .
@@ -255,18 +255,18 @@ export function NewUserModal({ open, onClose }: NewUserModalProps) {
                     return (
                       <li
                         key={store.id}
-                        className={`rounded-lg border px-2.5 py-2 ${checked ? "border-slate-300 bg-slate-50" : "border-slate-100"}`}
+                        className={`rounded-control border px-2.5 py-2 ${checked ? "border-line-strong bg-sunken" : "border-line"}`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <label className="flex min-w-0 cursor-pointer items-center gap-2">
                             <input type="checkbox" checked={checked} onChange={() => toggleStore(store.id)} />
-                            <span className="truncate text-slate-800">
+                            <span className="truncate text-fg-strong">
                               {store.name}
-                              <span className="ml-1 font-mono text-[10px] text-slate-500">{store.code}</span>
+                              <span className="ml-1 font-mono text-[0.6875rem] text-fg-muted">{store.code}</span>
                             </span>
                           </label>
                           {checked ? (
-                            <label className="flex cursor-pointer items-center gap-1 text-[10px] font-medium text-slate-600">
+                            <label className="flex cursor-pointer items-center gap-1 text-[0.6875rem] font-medium text-fg-muted">
                               <input
                                 type="radio"
                                 name="newUserPrimaryStore"
@@ -285,19 +285,19 @@ export function NewUserModal({ open, onClose }: NewUserModalProps) {
             </div>
           </div>
 
-          <footer className="flex shrink-0 justify-end gap-2 border-t border-slate-100 px-5 py-4">
+          <footer className="flex shrink-0 justify-end gap-2 border-t border-line px-5 py-4">
             <button
               type="button"
               disabled={createMutation.isPending}
               onClick={onClose}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+              className="rounded-control border border-line-strong px-4 py-2 text-xs font-medium text-fg hover:bg-wash disabled:opacity-60"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={createMutation.isPending}
-              className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:cursor-wait disabled:opacity-60"
+              className="rounded-control bg-ink px-4 py-2 text-xs font-semibold text-on-ink hover:bg-ink-hover disabled:cursor-wait disabled:opacity-60"
             >
               {createMutation.isPending ? "Création…" : "Créer l’utilisateur"}
             </button>
@@ -319,9 +319,9 @@ function ModalField({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block font-medium text-slate-700">{label}</span>
+      <span className="mb-1 block font-medium text-fg">{label}</span>
       {children}
-      {hint ? <span className="mt-1 block text-slate-500">{hint}</span> : null}
+      {hint ? <span className="mt-1 block text-fg-muted">{hint}</span> : null}
     </label>
   );
 }

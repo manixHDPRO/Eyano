@@ -55,14 +55,14 @@ export function PosInternalIssuesConfirmPage() {
     <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 p-4 md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Sorties internes à confirmer</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="font-wide text-[1.75rem] leading-tight font-[650] tracking-[-0.01em] text-fg-strong sm:text-[2rem]">Sorties internes à confirmer</h1>
+          <p className="mt-1 text-sm text-fg-muted">
             Accusez réception des demandes pour votre boutique avant validation centrale.
           </p>
         </div>
         <Link
           to="/pos"
-          className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          className="rounded-control border border-line-strong px-3 py-2 text-xs font-medium text-fg hover:bg-wash"
         >
           ← Retour caisse
         </Link>
@@ -72,10 +72,10 @@ export function PosInternalIssuesConfirmPage() {
         <Alert tone="error">{formatApiErrorMessage(listQuery.error, "Chargement impossible.")}</Alert>
       ) : null}
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <table className="w-full border-collapse text-left text-xs">
+      <div className="overflow-hidden rounded-panel border border-line bg-surface">
+        <table className="ey-table">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50 text-slate-500">
+            <tr className="border-b border-line bg-sunken text-fg-muted">
               <th className="px-4 py-3 font-medium">N° Demande</th>
               <th className="px-4 py-3 font-medium">Produit</th>
               <th className="px-4 py-3 text-right font-medium">Qté</th>
@@ -83,26 +83,26 @@ export function PosInternalIssuesConfirmPage() {
               <th className="px-4 py-3 text-right font-medium">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-line">
             {listQuery.isLoading ? (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
+                <td colSpan={5} className="px-4 py-8 text-center text-fg-muted">
                   Chargement…
                 </td>
               </tr>
             ) : items.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
+                <td colSpan={5} className="px-4 py-8 text-center text-fg-muted">
                   Aucune sortie en attente de confirmation.
                 </td>
               </tr>
             ) : (
               slice.map((issue) => (
                 <tr key={issue.id}>
-                  <td className="px-4 py-3 font-mono font-semibold text-slate-900">{issue.reference}</td>
-                  <td className="px-4 py-3 text-slate-900">{issue.productName}</td>
-                  <td className="px-4 py-3 text-right font-mono font-bold tabular-nums">{issue.quantity}</td>
-                  <td className="px-4 py-3 text-slate-600">
+                  <td className="px-4 py-3 font-mono font-semibold text-fg-strong">{issue.reference}</td>
+                  <td className="px-4 py-3 text-fg-strong">{issue.productName}</td>
+                  <td className="px-4 py-3 text-right font-bold tabular-nums">{issue.quantity}</td>
+                  <td className="px-4 py-3 text-fg-muted">
                     {internalIssueReasonLabel(issue.reasonCode)}
                     {issue.reasonText ? ` · ${issue.reasonText}` : ""}
                   </td>
@@ -111,7 +111,7 @@ export function PosInternalIssuesConfirmPage() {
                       type="button"
                       disabled={confirmMutation.isPending}
                       onClick={() => confirmMutation.mutate(issue.id)}
-                      className="rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                      className="rounded-control bg-ink px-3 py-1.5 text-xs font-semibold text-on-ink hover:bg-ink-hover disabled:opacity-50"
                     >
                       Confirmer
                     </button>
@@ -122,7 +122,7 @@ export function PosInternalIssuesConfirmPage() {
           </tbody>
         </table>
         {items.length > 0 ? (
-          <div className="border-t border-slate-200 px-4 py-3">
+          <div className="border-t border-line px-4 py-3">
             <Pagination page={page} totalPages={totalPages} totalItems={totalItems} onPageChange={setPage} itemLabel="demandes" />
           </div>
         ) : null}

@@ -10,7 +10,6 @@ import { LIVE_SYNC_STALE_TIME_MS, resolvePosRefetchInterval } from "../../lib/qu
 import { canReadAppNotifications } from "../../lib/auth/notification-access";
 import { hasPermission } from "../../lib/auth/permissions";
 import { useAuth } from "../../modules/auth/AuthProvider";
-import { ThemePicker } from "../../modules/theme/ThemeProvider";
 
 export function PosLayout() {
   const { user } = useAuth();
@@ -107,10 +106,6 @@ export function PosLayout() {
             <p className="hidden truncate font-wide text-base font-[650] text-fg-strong sm:block">Caisse et ventes</p>
           </div>
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-            <div className="hidden items-center gap-3 xl:flex">
-              <ThemePicker compact />
-              <span className="h-5 w-px bg-line" aria-hidden />
-            </div>
             <p
               className="hidden rounded-control border border-line px-2.5 py-1.5 text-[0.8125rem] text-fg-muted tabular-nums md:block"
               title="Taux d’encaissement en vigueur"

@@ -81,6 +81,37 @@
   --color-danger-soft: var(--ey-danger-soft);
   --color-info: var(--ey-info);
   --color-info-soft: var(--ey-info-soft);
+  /* Navigation : valeurs posées par .ey-nav-ink (barre encre) ou .ey-nav-plain (barre claire). */
+  --color-nav: var(--nav-bg);
+  --color-nav-fg: var(--nav-fg);
+  --color-nav-strong: var(--nav-strong);
+  --color-nav-muted: var(--nav-muted);
+  --color-nav-hover: var(--nav-hover);
+  --color-nav-active: var(--nav-active);
+  --color-nav-line: var(--nav-line);
+}
+
+/* Barre latérale à l'encre du logo : l'élément le plus reconnaissable de l'application. */
+.ey-nav-ink {
+  --nav-bg: var(--ey-nav-ink);
+  --nav-fg: rgb(255 255 255 / 0.78);
+  --nav-strong: #ffffff;
+  --nav-muted: rgb(255 255 255 / 0.5);
+  --nav-hover: rgb(255 255 255 / 0.07);
+  --nav-active: rgb(255 255 255 / 0.12);
+  --nav-line: rgb(255 255 255 / 0.1);
+  --ey-focus: #fdba74;
+  color-scheme: dark;
+}
+
+.ey-nav-plain {
+  --nav-bg: var(--ey-surface);
+  --nav-fg: var(--ey-fg-muted);
+  --nav-strong: var(--ey-fg-strong);
+  --nav-muted: var(--ey-fg-subtle);
+  --nav-hover: var(--ey-wash);
+  --nav-active: var(--ey-selected);
+  --nav-line: var(--ey-line);
 }
 
 /* Thème Clair (par défaut) : papier froid, encre marine, signal orange. */
@@ -111,6 +142,7 @@ html {
   --ey-danger-soft: #fbe9e7;
   --ey-info: #1f3a8a;
   --ey-info-soft: #eaeef7;
+  --ey-nav-ink: #0b1b4d;
 }
 
 html[data-theme="marine"] {
@@ -140,6 +172,7 @@ html[data-theme="marine"] {
   --ey-danger-soft: rgb(252 165 165 / 0.14);
   --ey-info: #93c5fd;
   --ey-info-soft: rgb(147 197 253 / 0.14);
+  --ey-nav-ink: #00071f;
 }
 
 html[data-theme="ardoise"] {
@@ -169,6 +202,7 @@ html[data-theme="ardoise"] {
   --ey-danger-soft: rgb(252 165 165 / 0.14);
   --ey-info: #7dd3fc;
   --ey-info-soft: rgb(125 211 252 / 0.14);
+  --ey-nav-ink: #070c16;
 }
 
 html[data-theme="sable"] {
@@ -198,6 +232,7 @@ html[data-theme="sable"] {
   --ey-danger-soft: #fbe9e7;
   --ey-info: #9a3412;
   --ey-info-soft: #fbeadb;
+  --ey-nav-ink: #2e1d12;
 }
 
 /* Variables historiques (--eyano-*, --dash-*) : alias des tokens --ey-*. */

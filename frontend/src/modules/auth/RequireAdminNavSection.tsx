@@ -15,7 +15,7 @@ export function RequireAdminNavSection({ children }: RequireAdminNavSectionProps
 
   if (!ready) {
     return (
-      <div className="grid min-h-[40vh] place-items-center text-sm text-slate-400">Chargement des droits…</div>
+      <div className="grid min-h-[40vh] place-items-center text-sm text-fg-subtle">Chargement des droits…</div>
     );
   }
 

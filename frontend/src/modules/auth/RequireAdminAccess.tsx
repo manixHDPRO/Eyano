@@ -7,7 +7,7 @@ export function RequireAdminAccess() {
 
   if (!ready) {
     return (
-      <div className="grid min-h-dvh place-items-center bg-slate-50 text-sm text-slate-400">
+      <div className="grid min-h-dvh place-items-center bg-sunken text-sm text-fg-subtle">
         Restauration de la session…
       </div>
     );

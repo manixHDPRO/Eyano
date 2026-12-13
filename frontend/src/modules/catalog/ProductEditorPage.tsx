@@ -312,7 +312,7 @@ export function ProductEditorPage() {
   const productHasStock = catalogStockTotal > 0;
 
   if (!isNew && productQuery.isLoading) {
-    return <p className="py-16 text-center text-sm text-slate-500">Ouverture de la fiche…</p>;
+    return <p className="py-16 text-center text-sm text-fg-muted">Ouverture de la fiche…</p>;
   }
 
   const submitDisabled = saveMutation.isPending || !categoryId || name.trim().length < 2;
@@ -321,14 +321,14 @@ export function ProductEditorPage() {
     return (
       <>
         <form className="mx-auto max-w-4xl space-y-5 pb-10" onSubmit={onSubmit}>
-          <Link to="/admin/products" className="inline-flex text-xs font-medium text-slate-500 hover:text-slate-800">
+          <Link to="/admin/products" className="inline-flex text-xs font-medium text-fg-muted hover:text-fg-strong">
             ← Retour au catalogue
           </Link>
 
           <header>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Nouveau produit au catalogue central</h1>
-            <p className="mt-1 text-sm text-slate-500">
-              L&apos;article est créé en <strong className="font-semibold text-slate-700">brouillon</strong>. Vous
+            <h1 className="font-wide text-[1.75rem] leading-tight font-[650] tracking-[-0.01em] text-fg-strong sm:text-[2rem]">Nouveau produit au catalogue central</h1>
+            <p className="mt-1 text-sm text-fg-muted">
+              L&apos;article est créé en <strong className="font-semibold text-fg">brouillon</strong>. Vous
               activerez les boutiques et le statut sur la fiche une fois le contenu validé.
             </p>
           </header>
@@ -337,16 +337,16 @@ export function ProductEditorPage() {
           {leaves.length === 0 && canManage ? (
             <Alert tone="info">
               Aucune feuille de catégorie.{" "}
-              <Link to="/admin/categories" className="font-medium text-slate-700 underline-offset-2 hover:underline">
+              <Link to="/admin/categories" className="font-medium text-fg underline-offset-2 hover:underline">
                 Créez d&apos;abord l&apos;arbre
               </Link>{" "}
               (famille + sous-catégorie).
             </Alert>
           ) : null}
 
-          <div className="space-y-6 rounded-xl border border-slate-200 bg-white p-6 text-xs shadow-sm">
+          <div className="space-y-6 rounded-panel border border-line bg-surface p-6 text-xs">
             <section className="space-y-3">
-              <h2 className="text-sm font-semibold text-slate-900">Identification</h2>
+              <h2 className="text-sm font-semibold text-fg-strong">Identification</h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 <CompactField label="Référence interne *" htmlFor="product-ref" hint="2–32 caractères (A-Z, 0-9, tiret)">
                   <input
@@ -363,7 +363,7 @@ export function ProductEditorPage() {
                 </CompactField>
                 <CompactField label="Code-barres" hint="Attribué automatiquement (Code 128) à l'enregistrement">
                   <input
-                    className={`${modalFieldClassName} font-mono text-slate-400`}
+                    className={`${modalFieldClassName} font-mono text-fg-subtle`}
                     disabled
                     placeholder="Génération automatique"
                     readOnly
@@ -436,8 +436,8 @@ export function ProductEditorPage() {
               </div>
             </section>
 
-            <section className="space-y-3 border-t border-slate-100 pt-5">
-              <h2 className="text-sm font-semibold text-slate-900">Visuel catalogue</h2>
+            <section className="space-y-3 border-t border-line pt-5">
+              <h2 className="text-sm font-semibold text-fg-strong">Visuel catalogue</h2>
               <div
                 onDragOver={(event) => {
                   event.preventDefault();
@@ -447,11 +447,11 @@ export function ProductEditorPage() {
                 }}
                 onDragLeave={() => setDragOver(false)}
                 onDrop={onDrop}
-                className={`flex flex-col gap-4 rounded-lg border border-dashed p-4 sm:flex-row sm:items-center ${
-                  dragOver ? "border-slate-400 bg-slate-50" : "border-slate-200 bg-slate-50/50"
+                className={`flex flex-col gap-4 rounded-control border border-dashed p-4 sm:flex-row sm:items-center ${
+                  dragOver ? "border-line-strong bg-sunken" : "border-line bg-sunken"
                 }`}
               >
-                <div className="relative h-24 w-32 shrink-0 overflow-hidden rounded-md border border-slate-200 bg-white">
+                <div className="relative h-24 w-32 shrink-0 overflow-hidden rounded-control border border-line bg-surface">
                   <ProductPhoto url={photoPreview} name={name || "Article"} />
                 </div>
                 <input
@@ -466,7 +466,7 @@ export function ProductEditorPage() {
                   }}
                 />
                 <div className="min-w-0 flex-1 space-y-2">
-                  <p className="text-[11px] leading-relaxed text-slate-500">
+                  <p className="text-xs leading-relaxed text-fg-muted">
                     JPEG, PNG ou WebP — recadrage avant envoi, fichier final sous 2 Mo.
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -474,7 +474,7 @@ export function ProductEditorPage() {
                       type="button"
                       disabled={readOnly}
                       onClick={() => fileInputRef.current?.click()}
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                      className="rounded-control border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg hover:bg-wash disabled:opacity-60"
                     >
                       {photoPreview ? "Changer le visuel" : "Ajouter une photo"}
                     </button>
@@ -483,7 +483,7 @@ export function ProductEditorPage() {
                         type="button"
                         disabled={readOnly}
                         onClick={() => void recropCurrent()}
-                        className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                        className="rounded-control border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg hover:bg-wash"
                       >
                         Recadrer
                       </button>
@@ -499,7 +499,7 @@ export function ProductEditorPage() {
                           setPhotoFile(null);
                           setPhotoPreview(null);
                         }}
-                        className="rounded-lg border border-transparent px-3 py-1.5 text-xs font-medium text-slate-500 hover:text-slate-800"
+                        className="rounded-control border border-transparent px-3 py-1.5 text-xs font-medium text-fg-muted hover:text-fg-strong"
                       >
                         Retirer
                       </button>
@@ -509,9 +509,9 @@ export function ProductEditorPage() {
               </div>
             </section>
 
-            <section className="space-y-3 border-t border-slate-100 pt-5">
+            <section className="space-y-3 border-t border-line pt-5">
               <div className="flex flex-wrap items-end justify-between gap-3">
-                <h2 className="text-sm font-semibold text-slate-900">Tarification initiale</h2>
+                <h2 className="text-sm font-semibold text-fg-strong">Tarification initiale</h2>
                 <PricingFormulaHint />
               </div>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -567,30 +567,30 @@ export function ProductEditorPage() {
                   />
                 </CompactField>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
-                <span className="text-xs font-medium text-slate-600">Prix final unitaire</span>
-                <span className="font-mono text-lg font-semibold tabular-nums text-slate-900">{formatUsd(finalPrice)}</span>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-line bg-sunken px-4 py-3">
+                <span className="text-xs font-medium text-fg-muted">Prix final unitaire</span>
+                <span className="text-lg font-semibold tabular-nums text-fg-strong">{formatUsd(finalPrice)}</span>
               </div>
             </section>
 
-            <section className="rounded-lg border border-slate-100 bg-slate-50/80 px-4 py-3 text-[11px] leading-relaxed text-slate-600">
-              Après création : ouvrez les <strong className="font-medium text-slate-800">boutiques autorisées</strong>{" "}
+            <section className="rounded-control border border-line bg-sunken px-4 py-3 text-xs leading-relaxed text-fg-muted">
+              Après création : ouvrez les <strong className="font-medium text-fg-strong">boutiques autorisées</strong>{" "}
               sur la fiche, puis passez le statut en actif. Les prix historisés se modifient via Prix &amp; remises.
             </section>
           </div>
 
           {canManage ? (
-            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 pt-4">
+            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-4">
               <Link
                 to="/admin/products"
-                className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                className="rounded-control border border-line-strong px-4 py-2 text-xs font-medium text-fg hover:bg-wash"
               >
                 Annuler
               </Link>
               <button
                 type="submit"
                 disabled={submitDisabled}
-                className="rounded-lg bg-slate-900 px-5 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:cursor-wait disabled:opacity-60"
+                className="rounded-control bg-ink px-5 py-2 text-xs font-semibold text-on-ink hover:bg-ink-hover disabled:cursor-wait disabled:opacity-60"
               >
                 {saveMutation.isPending ? "Création…" : "Créer le brouillon"}
               </button>
@@ -612,7 +612,7 @@ export function ProductEditorPage() {
   return (
     <>
     <form className="mx-auto max-w-5xl space-y-5 pb-10" onSubmit={onSubmit}>
-      <Link to="/admin/products" className="inline-flex text-xs font-medium text-slate-500 hover:text-slate-800">
+      <Link to="/admin/products" className="inline-flex text-xs font-medium text-fg-muted hover:text-fg-strong">
         ← Retour au catalogue
       </Link>
 
@@ -621,12 +621,12 @@ export function ProductEditorPage() {
           {product ? (
             <StatusBadge label={productStatusLabel(product.status)} tone={productStatusTone(product.status)} />
           ) : null}
-          <span className="font-mono text-xs text-slate-500">{reference || product?.reference}</span>
+          <span className="font-mono text-xs text-fg-muted">{reference || product?.reference}</span>
         </div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">{name || product?.name || "Fiche article"}</h1>
-        <p className="text-sm text-slate-500">
+        <h1 className="font-wide text-[1.75rem] leading-tight font-[650] tracking-[-0.01em] text-fg-strong sm:text-[2rem]">{name || product?.name || "Fiche article"}</h1>
+        <p className="text-sm text-fg-muted">
           Modifiez l&apos;identité et le visuel ici. Les prix se gèrent dans{" "}
-          <Link to="/admin/pricing" className="font-medium text-slate-700 underline-offset-2 hover:underline">
+          <Link to="/admin/pricing" className="font-medium text-fg underline-offset-2 hover:underline">
             Prix &amp; remises
           </Link>
           ; cochez les boutiques autorisées ci-dessous.
@@ -637,16 +637,16 @@ export function ProductEditorPage() {
       {leaves.length === 0 && canManage ? (
         <Alert tone="info">
           Aucune feuille de catégorie.{" "}
-          <Link to="/admin/categories" className="font-medium text-slate-700 underline-offset-2 hover:underline">
+          <Link to="/admin/categories" className="font-medium text-fg underline-offset-2 hover:underline">
             Créez d&apos;abord l&apos;arbre
           </Link>
           .
         </Alert>
       ) : null}
 
-      <div className="space-y-5 rounded-xl border border-slate-200 bg-white p-6 text-xs shadow-sm">
+      <div className="space-y-5 rounded-panel border border-line bg-surface p-6 text-xs">
         <section className="space-y-3">
-          <h2 className="text-sm font-semibold text-slate-900">Identité</h2>
+          <h2 className="text-sm font-semibold text-fg-strong">Identité</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             <CompactField label="Référence *" htmlFor="product-ref" hint="2–32 caractères (A-Z, 0-9, tiret)">
               <input
@@ -734,8 +734,8 @@ export function ProductEditorPage() {
           </div>
         </section>
 
-        <section className="space-y-3 border-t border-slate-100 pt-5">
-          <h2 className="text-sm font-semibold text-slate-900">Visuel catalogue</h2>
+        <section className="space-y-3 border-t border-line pt-5">
+          <h2 className="text-sm font-semibold text-fg-strong">Visuel catalogue</h2>
           <div
             onDragOver={(event) => {
               event.preventDefault();
@@ -745,11 +745,11 @@ export function ProductEditorPage() {
             }}
             onDragLeave={() => setDragOver(false)}
             onDrop={onDrop}
-            className={`flex flex-col gap-4 rounded-lg border border-dashed p-4 sm:flex-row sm:items-center ${
-              dragOver ? "border-slate-400 bg-slate-50" : "border-slate-200 bg-slate-50/50"
+            className={`flex flex-col gap-4 rounded-control border border-dashed p-4 sm:flex-row sm:items-center ${
+              dragOver ? "border-line-strong bg-sunken" : "border-line bg-sunken"
             }`}
           >
-            <div className="relative h-28 w-36 shrink-0 overflow-hidden rounded-md border border-slate-200 bg-white">
+            <div className="relative h-28 w-36 shrink-0 overflow-hidden rounded-control border border-line bg-surface">
               <ProductPhoto url={photoPreview} name={name || "Article"} />
             </div>
             <input
@@ -764,17 +764,17 @@ export function ProductEditorPage() {
               }}
             />
             {readOnly ? (
-              <p className="text-[11px] text-slate-500">Lecture seule</p>
+              <p className="text-xs text-fg-muted">Lecture seule</p>
             ) : (
               <div className="min-w-0 flex-1 space-y-2">
-                <p className="text-[11px] leading-relaxed text-slate-500">
+                <p className="text-xs leading-relaxed text-fg-muted">
                   JPEG, PNG ou WebP — recadrage avant envoi, fichier final sous 2 Mo.
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    className="rounded-control border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg hover:bg-wash"
                   >
                     {photoPreview ? "Changer le visuel" : "Ajouter une photo"}
                   </button>
@@ -782,7 +782,7 @@ export function ProductEditorPage() {
                     <button
                       type="button"
                       onClick={() => void recropCurrent()}
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                      className="rounded-control border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg hover:bg-wash"
                     >
                       Recadrer
                     </button>
@@ -801,7 +801,7 @@ export function ProductEditorPage() {
                         }
                         void photoMutation.mutateAsync();
                       }}
-                      className="rounded-lg border border-transparent px-3 py-1.5 text-xs font-medium text-slate-500 hover:text-slate-800"
+                      className="rounded-control border border-transparent px-3 py-1.5 text-xs font-medium text-fg-muted hover:text-fg-strong"
                     >
                       Retirer
                     </button>
@@ -814,9 +814,9 @@ export function ProductEditorPage() {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="text-sm font-semibold text-slate-900">Tarif courant</h2>
-          <p className="mt-1 text-[11px] text-slate-500">
+        <section className="rounded-panel border border-line bg-surface p-5">
+          <h2 className="text-sm font-semibold text-fg-strong">Tarif courant</h2>
+          <p className="mt-1 text-xs text-fg-muted">
             Lecture seule sur cette fiche — historique et mises à jour via Prix &amp; remises.
           </p>
           <dl className="mt-4 grid grid-cols-2 gap-3 text-xs">
@@ -824,16 +824,16 @@ export function ProductEditorPage() {
             <TarifStat label="Prix officiel" value={formatUsd(Number.parseFloat(officialPrice) || 0)} />
             <TarifStat label="Remise" value={`${discountPercent} %`} />
           </dl>
-          <div className="mt-4 flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
-            <span className="text-xs font-medium text-slate-600">Prix final unitaire</span>
-            <span className="font-mono text-lg font-semibold tabular-nums text-slate-900">{formatUsd(finalPrice)}</span>
+          <div className="mt-4 flex items-center justify-between rounded-control border border-line bg-sunken px-4 py-3">
+            <span className="text-xs font-medium text-fg-muted">Prix final unitaire</span>
+            <span className="text-lg font-semibold tabular-nums text-fg-strong">{formatUsd(finalPrice)}</span>
           </div>
         </section>
 
         {product ? (
-          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="text-sm font-semibold text-slate-900">Cycle de vie</h2>
-            <p className="mt-1 text-[11px] text-slate-500">Brouillon → actif → inactif / archivé</p>
+          <section className="rounded-panel border border-line bg-surface p-5">
+            <h2 className="text-sm font-semibold text-fg-strong">Cycle de vie</h2>
+            <p className="mt-1 text-xs text-fg-muted">Brouillon → actif → inactif / archivé</p>
             {canManage ? (
               <div className="mt-4 flex flex-wrap gap-2">
                 {product.status === "DRAFT" || product.status === "INACTIVE" ? (
@@ -876,15 +876,15 @@ export function ProductEditorPage() {
                 )}
               </div>
             ) : (
-              <p className="mt-4 text-xs text-slate-500">Consultation seule.</p>
+              <p className="mt-4 text-xs text-fg-muted">Consultation seule.</p>
             )}
           </section>
         ) : null}
 
         {product && canDeleteProduct ? (
-          <section className="rounded-xl border border-rose-200 bg-rose-50/40 p-5 shadow-sm">
-            <h2 className="text-sm font-semibold text-rose-900">Suppression définitive</h2>
-            <p className="mt-1 text-[11px] leading-relaxed text-rose-800/90">
+          <section className="rounded-panel border border-danger/25 bg-danger-soft p-5">
+            <h2 className="text-sm font-semibold text-danger">Suppression définitive</h2>
+            <p className="mt-1 text-xs leading-relaxed text-danger">
               Réservée aux super administrateurs. Stock physique et réservé à zéro sur tout le réseau. Refusée si des
               ventes ou des réceptions / transferts / inventaires / sorties internes référencent encore l&apos;article.
             </p>
@@ -941,17 +941,17 @@ export function ProductEditorPage() {
       ) : null}
 
       {canManage ? (
-        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 pt-4">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-4">
           <Link
             to="/admin/products"
-            className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="rounded-control border border-line-strong px-4 py-2 text-xs font-medium text-fg hover:bg-wash"
           >
             Annuler
           </Link>
           <button
             type="submit"
             disabled={submitDisabled}
-            className="rounded-lg bg-slate-900 px-5 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:cursor-wait disabled:opacity-60"
+            className="rounded-control bg-ink px-5 py-2 text-xs font-semibold text-on-ink hover:bg-ink-hover disabled:cursor-wait disabled:opacity-60"
           >
             {saveMutation.isPending ? "Enregistrement…" : "Enregistrer la fiche"}
           </button>
@@ -976,9 +976,9 @@ function productPhysicalStockTotal(product: ProductDetail): number {
 
 function TarifStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-slate-100 bg-slate-50/80 px-3 py-2">
-      <dt className="text-[11px] font-medium text-slate-500">{label}</dt>
-      <dd className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-slate-900">{value}</dd>
+    <div className="rounded-control border border-line bg-sunken px-3 py-2">
+      <dt className="text-xs font-medium text-fg-muted">{label}</dt>
+      <dd className="mt-0.5 text-sm font-semibold tabular-nums text-fg-strong">{value}</dd>
     </div>
   );
 }
@@ -999,9 +999,9 @@ function CompactField({
   const Tag = htmlFor ? "label" : "div";
   return (
     <Tag className={`block ${className ?? ""}`} htmlFor={htmlFor}>
-      <span className="mb-1 block font-medium text-slate-700">{label}</span>
+      <span className="mb-1 block font-medium text-fg">{label}</span>
       {children}
-      {hint ? <p className="mt-1 text-[11px] leading-snug text-slate-500">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-xs leading-snug text-fg-muted">{hint}</p> : null}
     </Tag>
   );
 }

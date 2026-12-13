@@ -13,9 +13,9 @@ export function PresentationPage() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <fieldset className="rounded-2xl border border-slate-200 bg-white p-5">
-        <legend className="px-1 text-sm font-semibold text-slate-900">Menu</legend>
-        <p className="mb-4 text-sm text-slate-500">
+      <fieldset className="rounded-panel border border-line bg-surface p-5">
+        <legend className="px-1 text-sm font-semibold text-fg-strong">Menu</legend>
+        <p className="mb-4 text-sm text-fg-muted">
           Le modèle s’applique tout de suite à l’administration sur cet appareil.
         </p>
         <div className="space-y-2" role="radiogroup" aria-label="Modèle de menu">
@@ -24,8 +24,8 @@ export function PresentationPage() {
             return (
               <label
                 key={id}
-                className={`flex cursor-pointer gap-3 rounded-xl border px-3 py-3 ${
-                  selected ? "border-slate-900 bg-slate-50" : "border-slate-200 hover:bg-slate-50"
+                className={`flex cursor-pointer gap-3 rounded-panel border px-3 py-3 ${
+                  selected ? "border-ink bg-sunken" : "border-line hover:bg-wash"
                 }`}
               >
                 <input
@@ -36,8 +36,8 @@ export function PresentationPage() {
                   onChange={() => setMenu(id)}
                 />
                 <span>
-                  <span className="block text-sm font-medium text-slate-900">{menuModelLabel(id)}</span>
-                  <span className="mt-0.5 block text-xs leading-relaxed text-slate-500">
+                  <span className="block text-sm font-medium text-fg-strong">{menuModelLabel(id)}</span>
+                  <span className="mt-0.5 block text-xs leading-relaxed text-fg-muted">
                     {menuModelDescription(id)}
                   </span>
                 </span>
@@ -47,9 +47,9 @@ export function PresentationPage() {
         </div>
       </fieldset>
 
-      <fieldset className="rounded-2xl border border-slate-200 bg-white p-5">
-        <legend className="px-1 text-sm font-semibold text-slate-900">Tableau de bord</legend>
-        <p className="mb-4 text-sm text-slate-500">
+      <fieldset className="rounded-panel border border-line bg-surface p-5">
+        <legend className="px-1 text-sm font-semibold text-fg-strong">Tableau de bord</legend>
+        <p className="mb-4 text-sm text-fg-muted">
           Les mêmes données changent d’ordre selon le modèle choisi.
         </p>
         <div className="space-y-2" role="radiogroup" aria-label="Modèle de tableau de bord">
@@ -58,8 +58,8 @@ export function PresentationPage() {
             return (
               <label
                 key={id}
-                className={`flex cursor-pointer gap-3 rounded-xl border px-3 py-3 ${
-                  selected ? "border-slate-900 bg-slate-50" : "border-slate-200 hover:bg-slate-50"
+                className={`flex cursor-pointer gap-3 rounded-panel border px-3 py-3 ${
+                  selected ? "border-ink bg-sunken" : "border-line hover:bg-wash"
                 }`}
               >
                 <input
@@ -70,8 +70,8 @@ export function PresentationPage() {
                   onChange={() => setDashboard(id)}
                 />
                 <span>
-                  <span className="block text-sm font-medium text-slate-900">{dashboardModelLabel(id)}</span>
-                  <span className="mt-0.5 block text-xs leading-relaxed text-slate-500">
+                  <span className="block text-sm font-medium text-fg-strong">{dashboardModelLabel(id)}</span>
+                  <span className="mt-0.5 block text-xs leading-relaxed text-fg-muted">
                     {dashboardModelDescription(id)}
                   </span>
                 </span>

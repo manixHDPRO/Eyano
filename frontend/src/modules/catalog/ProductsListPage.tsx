@@ -282,7 +282,7 @@ export function ProductsListPage() {
                 type="button"
                 disabled={labelPrintMutation.isPending}
                 onClick={() => void labelPrintMutation.mutateAsync()}
-                className="ey-press inline-flex h-8 items-center gap-2 rounded-control border border-current/35 px-3 text-[0.8125rem] font-semibold hover:bg-white/10 disabled:opacity-60"
+                className="ey-press inline-flex h-8 items-center gap-2 rounded-control border border-current/35 px-3 text-[0.8125rem] font-semibold hover:bg-wash disabled:opacity-60"
               >
                 <PrintListIcon />
                 {labelPrintMutation.isPending

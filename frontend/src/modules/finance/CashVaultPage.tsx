@@ -91,9 +91,8 @@ export function CashVaultPage() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <PageHeader
-        eyebrow="Finance"
         title="Coffre-fort"
         description="Solde central et journal des mouvements (recouvrements, versements, achats, fonds boutique)."
         actions={
@@ -116,15 +115,15 @@ export function CashVaultPage() {
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Solde USD</p>
-          <p className="mt-2 font-mono text-2xl font-semibold text-slate-900">
+        <div className="rounded-panel border border-line bg-surface p-5">
+          <p className="text-xs font-medium text-fg-muted">Solde USD</p>
+          <p className="mt-2 font-mono text-2xl font-semibold text-fg-strong">
             {vaultQuery.data ? formatUsd(vaultQuery.data.balanceUsd) : "—"}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Solde CDF</p>
-          <p className="mt-2 font-mono text-2xl font-semibold text-slate-900">
+        <div className="rounded-panel border border-line bg-surface p-5">
+          <p className="text-xs font-medium text-fg-muted">Solde CDF</p>
+          <p className="mt-2 font-mono text-2xl font-semibold text-fg-strong">
             {vaultQuery.data ? formatCdf(vaultQuery.data.balanceCdf) : "—"}
           </p>
         </div>
@@ -132,7 +131,7 @@ export function CashVaultPage() {
 
       {showForm ? (
         <form
-          className="space-y-4 rounded-xl border border-slate-200 bg-white p-5"
+          className="space-y-4 rounded-panel border border-line bg-surface p-5"
           onSubmit={(event) => {
             event.preventDefault();
             createMutation.mutate({
@@ -246,9 +245,9 @@ export function CashVaultPage() {
         </label>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <table className="min-w-full text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+      <div className="overflow-hidden rounded-panel border border-line bg-surface">
+        <table className="ey-table">
+          <thead className="border-b border-line bg-sunken text-xs text-fg-muted">
             <tr>
               <th className="px-4 py-3 font-medium">Date</th>
               <th className="px-4 py-3 font-medium">Type</th>
@@ -259,11 +258,11 @@ export function CashVaultPage() {
           </thead>
           <tbody>
             {(movementsQuery.data?.items ?? []).map((row) => (
-              <tr key={row.id} className="border-b border-slate-100 last:border-0">
-                <td className="px-4 py-3 whitespace-nowrap text-slate-600">
+              <tr key={row.id} className="border-b border-line last:border-0">
+                <td className="px-4 py-3 whitespace-nowrap text-fg-muted">
                   {new Date(row.occurredAt).toLocaleString("fr-FR")}
                 </td>
-                <td className="px-4 py-3 text-slate-900">{vaultMovementTypeLabel(row.type)}</td>
+                <td className="px-4 py-3 text-fg-strong">{vaultMovementTypeLabel(row.type)}</td>
                 <td className="px-4 py-3 font-mono">
                   {row.direction === "OUT" ? "−" : "+"}
                   {formatUsd(row.amountUsd)}
@@ -272,7 +271,7 @@ export function CashVaultPage() {
                   {row.direction === "OUT" ? "−" : "+"}
                   {formatCdf(row.amountCdf)}
                 </td>
-                <td className="px-4 py-3 text-slate-600">
+                <td className="px-4 py-3 text-fg-muted">
                   {[row.store ? `${row.store.code}` : null, row.remittance?.number, row.reference, row.note]
                     .filter(Boolean)
                     .join(" · ") || "—"}
@@ -281,7 +280,7 @@ export function CashVaultPage() {
             ))}
             {!movementsQuery.isLoading && (movementsQuery.data?.items.length ?? 0) === 0 ? (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
+                <td colSpan={5} className="px-4 py-8 text-center text-fg-muted">
                   Aucun mouvement pour le moment.
                 </td>
               </tr>

@@ -20,12 +20,12 @@ export function CashSessionLedgerSummary({
 
   if (variant === "pos") {
     return (
-      <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <header className="border-b border-slate-200 bg-gradient-to-r from-emerald-50/90 to-white px-3 py-2.5">
-          {title ? <p className="text-[11px] font-semibold text-slate-900">{title}</p> : null}
-          <p className="text-[10px] text-slate-500">Mouvements espèces de la session</p>
+      <article className="overflow-hidden rounded-panel border border-line bg-surface">
+        <header className="border-b border-line bg-gradient-to-r from-emerald-50/90 to-white px-3 py-2.5">
+          {title ? <p className="text-xs font-semibold text-fg-strong">{title}</p> : null}
+          <p className="text-[0.6875rem] text-fg-muted">Mouvements espèces de la session</p>
         </header>
-        <dl className="space-y-0 divide-y divide-slate-100 px-3 py-1 text-[11px]">
+        <dl className="space-y-0 divide-y divide-line px-3 py-1 text-xs">
           <PosLedgerLine label="Fond initial" usd={session.openingFloatUsd} cdf={session.openingFloatCdf} />
           <PosLedgerLine label="Encaissements" usd={session.collectionsUsd} cdf={session.collectionsCdf} hint="+ ventes" />
           <PosLedgerLine label="Dépenses tiroir" usd={session.expensesUsd} cdf={session.expensesCdf} subtract />
@@ -41,9 +41,9 @@ export function CashSessionLedgerSummary({
   }
 
   return (
-    <div className="space-y-1 rounded-xl border border-slate-200 bg-white p-3 text-[11px]">
+    <div className="space-y-1 rounded-panel border border-line bg-surface p-3 text-xs">
       {title ? (
-        <p className="truncate font-semibold text-slate-900" title={session.id}>
+        <p className="truncate font-semibold text-fg-strong" title={session.id}>
           {title}
         </p>
       ) : null}
@@ -84,15 +84,15 @@ function CashSessionStatement({
     (Math.abs(varianceUsd) > 0.01 || Math.abs(varianceCdf) > 100);
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <header className="border-b border-slate-200 bg-gradient-to-br from-slate-50 via-white to-emerald-50/40 px-5 py-4">
+    <article className="overflow-hidden rounded-panel border border-line bg-surface">
+      <header className="border-b border-line bg-gradient-to-br from-slate-50 via-white to-emerald-50/40 px-5 py-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-emerald-800/80">Relevé de caisse</p>
-            {title ? <h2 className="mt-0.5 text-base font-bold tracking-tight text-slate-900">{title}</h2> : null}
-            {subtitle ? <p className="mt-1 max-w-xl text-xs leading-relaxed text-slate-600">{subtitle}</p> : null}
+            <p className="text-xs font-semibold text-success">Relevé de caisse</p>
+            {title ? <h2 className="mt-0.5 text-base font-bold tracking-tight text-fg-strong">{title}</h2> : null}
+            {subtitle ? <p className="mt-1 max-w-xl text-xs leading-relaxed text-fg-muted">{subtitle}</p> : null}
           </div>
-          <p className="font-mono text-[10px] text-slate-400" title={session.id}>
+          <p className="font-mono text-[0.6875rem] text-fg-subtle" title={session.id}>
             {session.id.slice(0, 8)}…
           </p>
         </div>
@@ -157,15 +157,15 @@ function CashSessionStatement({
       </div>
 
       {session.status === "CLOSED" && session.note ? (
-        <footer className="border-t border-slate-100 bg-slate-50/60 px-5 py-3">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Note de clôture</p>
-          <p className="mt-1 text-sm leading-relaxed text-slate-800">{session.note}</p>
+        <footer className="border-t border-line bg-sunken px-5 py-3">
+          <p className="text-xs font-semibold text-fg-muted">Note de clôture</p>
+          <p className="mt-1 text-sm leading-relaxed text-fg-strong">{session.note}</p>
         </footer>
       ) : null}
 
       {session.status === "OPEN" ? (
-        <footer className="border-t border-emerald-100 bg-emerald-50/50 px-5 py-3">
-          <p className="text-xs text-emerald-950">
+        <footer className="border-t border-success/25 bg-success-soft px-5 py-3">
+          <p className="text-xs text-success">
             Session encore ouverte — les totaux se mettent à jour à chaque vente ou dépense tiroir confirmée.
           </p>
         </footer>
@@ -185,16 +185,16 @@ type StatementLine = {
 
 function StatementTable({ caption, rows }: { caption: string; rows: StatementLine[] }) {
   return (
-    <table className="min-w-full text-left text-sm">
-      <caption className="mb-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">{caption}</caption>
+    <table className="ey-table">
+      <caption className="mb-2 text-left text-xs font-semibold text-fg-muted">{caption}</caption>
       <thead>
-        <tr className="border-b border-slate-200 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+        <tr className="border-b border-line text-xs font-semibold text-fg-muted">
           <th className="pb-2 pr-4 font-semibold">Rubrique</th>
           <th className="pb-2 pr-4 text-right font-semibold">USD</th>
           <th className="pb-2 text-right font-semibold">CDF</th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-slate-100">
+      <tbody className="divide-y divide-line">
         {rows.map((row) => (
           <StatementRow key={row.label} {...row} />
         ))}
@@ -206,14 +206,14 @@ function StatementTable({ caption, rows }: { caption: string; rows: StatementLin
 function StatementRow({ label, usd, cdf, tone, prefix = "", prefixCdf }: StatementLine) {
   const rowClass =
     tone === "total"
-      ? "bg-slate-50 font-semibold text-slate-900"
+      ? "bg-sunken font-semibold text-fg-strong"
       : tone === "variance"
-        ? "bg-amber-50 font-semibold text-amber-950"
+        ? "bg-warn-soft font-semibold text-warn"
         : tone === "inflow"
-          ? "text-slate-700"
+          ? "text-fg"
           : tone === "outflow"
-            ? "text-slate-700"
-            : "text-slate-800";
+            ? "text-fg"
+            : "text-fg-strong";
 
   const usdPrefix = prefix || (tone === "outflow" ? "− " : "");
   const cdfPrefix = prefixCdf ?? prefix ?? (tone === "outflow" ? "− " : "");
@@ -224,11 +224,11 @@ function StatementRow({ label, usd, cdf, tone, prefix = "", prefixCdf }: Stateme
   return (
     <tr className={rowClass}>
       <td className="py-2.5 pr-4 text-sm">{label}</td>
-      <td className="py-2.5 pr-4 text-right font-mono text-sm tabular-nums">
+      <td className="py-2.5 pr-4 text-right text-sm tabular-nums">
         {usdPrefix}
         {formatUsd(displayUsd)}
       </td>
-      <td className="py-2.5 text-right font-mono text-sm tabular-nums">
+      <td className="py-2.5 text-right text-sm tabular-nums">
         {cdfPrefix}
         {formatCdf(displayCdf)}
       </td>
@@ -253,12 +253,12 @@ function PosLedgerLine({
 }) {
   const prefix = subtract ? "− " : "";
   return (
-    <div className={`flex justify-between gap-2 py-2 ${strong ? "bg-slate-50/80 font-semibold text-slate-900" : "text-slate-700"}`}>
+    <div className={`flex justify-between gap-2 py-2 ${strong ? "bg-sunken font-semibold text-fg-strong" : "text-fg"}`}>
       <dt className="min-w-0">
         <span>{label}</span>
-        {hint ? <span className="ml-1 text-[10px] font-normal text-slate-400">{hint}</span> : null}
+        {hint ? <span className="ml-1 text-[0.6875rem] font-normal text-fg-subtle">{hint}</span> : null}
       </dt>
-      <dd className="shrink-0 text-right font-mono text-[10px] tabular-nums leading-tight">
+      <dd className="shrink-0 text-right text-[0.6875rem] tabular-nums leading-tight">
         {prefix}
         {formatUsd(subtract ? Math.abs(usd) : usd)}
         <br />
@@ -287,10 +287,10 @@ function CompactMoneyRow({
   const prefix = subtract ? "− " : "";
   return (
     <div
-      className={`flex justify-between gap-1 ${strong ? "border-t border-slate-100 pt-1 font-semibold text-slate-900" : muted ? "text-slate-600" : "text-slate-600"}`}
+      className={`flex justify-between gap-1 ${strong ? "border-t border-line pt-1 font-semibold text-fg-strong" : muted ? "text-fg-muted" : "text-fg-muted"}`}
     >
       <span className="shrink-0">{label}</span>
-      <span className="truncate text-right font-mono text-[10px] tabular-nums leading-tight sm:text-[11px]">
+      <span className="truncate text-right text-[0.6875rem] tabular-nums leading-tight sm:text-[11px]">
         {prefix}
         {formatUsd(usd)} / {prefix}
         {formatCdf(cdf)}

@@ -87,11 +87,11 @@ export function StoresListPage() {
   }, [status, trimmedSearch]);
 
   return (
-    <div className="space-y-5">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">Boutiques</h2>
-          <p className="mt-0.5 max-w-2xl text-sm leading-relaxed text-slate-500">
+          <h2 className="text-base font-semibold text-fg-strong">Boutiques</h2>
+          <p className="mt-0.5 max-w-2xl text-sm leading-relaxed text-fg-muted">
             Points de vente du réseau — fiche, ticket et caisses par magasin.
           </p>
         </div>
@@ -111,8 +111,8 @@ export function StoresListPage() {
 
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 bg-slate-50/80 px-4 py-4">
+      <section className="overflow-hidden rounded-panel border border-line bg-surface">
+        <div className="border-b border-line bg-sunken px-4 py-4">
           <div className="grid gap-3 sm:grid-cols-12 sm:items-end">
             <label className="sm:col-span-7">
               <span className={filterLabelClassName}>Recherche</span>
@@ -146,14 +146,14 @@ export function StoresListPage() {
         </div>
 
         {storesQuery.isLoading ? (
-          <p className="px-4 py-14 text-center text-sm text-slate-500">Chargement des boutiques…</p>
+          <p className="px-4 py-14 text-center text-sm text-fg-muted">Chargement des boutiques…</p>
         ) : items.length === 0 ? (
           <div className="px-6 py-14 text-center">
-            <div className="mx-auto grid size-12 place-items-center rounded-2xl border border-slate-200 bg-slate-50 text-slate-500">
+            <div className="mx-auto grid size-12 place-items-center rounded-panel border border-line bg-sunken text-fg-muted">
               <StoreGlyph />
             </div>
-            <p className="mt-4 text-base font-medium text-slate-900">Aucune boutique</p>
-            <p className="mt-1 text-sm text-slate-500">{emptyHint}</p>
+            <p className="mt-4 text-base font-medium text-fg-strong">Aucune boutique</p>
+            <p className="mt-1 text-sm text-fg-muted">{emptyHint}</p>
             {canManage && !trimmedSearch && !status ? (
               <Button type="button" className="mt-5" onClick={() => setShowStoreModal(true)}>
                 <PlusIcon />
@@ -162,7 +162,7 @@ export function StoresListPage() {
             ) : null}
           </div>
         ) : (
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-line">
             {items.map((store) => (
               <StoreRow
                 key={store.id}
@@ -176,7 +176,7 @@ export function StoresListPage() {
         )}
 
         {storesQuery.data && storesQuery.data.totalPages > 1 ? (
-          <div className="border-t border-slate-200 px-4 py-3">
+          <div className="border-t border-line px-4 py-3">
             <Pagination
               page={storesQuery.data.page}
               totalPages={storesQuery.data.totalPages}
@@ -216,18 +216,18 @@ function StoreRow({
       <StoreMonogram code={store.code} inactive={inactive} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="font-mono text-[11px] tracking-wide text-slate-500">{store.code}</span>
+          <span className="font-mono text-xs tracking-wide text-fg-muted">{store.code}</span>
           <StatusBadge
             label={referentialStatusLabel(store.status)}
             tone={referentialStatusTone(store.status)}
             compact
           />
         </div>
-        <p className={`mt-1 truncate text-sm font-semibold tracking-tight ${inactive ? "text-slate-500" : "text-slate-900"}`}>
+        <p className={`mt-1 truncate text-sm font-semibold tracking-tight ${inactive ? "text-fg-muted" : "text-fg-strong"}`}>
           {store.name}
         </p>
-        <p className="mt-0.5 truncate text-xs text-slate-500">{meta || "Adresse et téléphone à renseigner"}</p>
-        <p className="mt-1 text-[11px] text-slate-400">{counts}</p>
+        <p className="mt-0.5 truncate text-xs text-fg-muted">{meta || "Adresse et téléphone à renseigner"}</p>
+        <p className="mt-1 text-xs text-fg-subtle">{counts}</p>
       </div>
     </>
   );
@@ -235,7 +235,7 @@ function StoreRow({
   return (
     <li
       className={`group flex flex-col gap-3 px-4 py-3.5 transition sm:flex-row sm:items-center sm:justify-between ${
-        inactive ? "bg-slate-50/40" : "hover:bg-slate-50/80"
+        inactive ? "bg-sunken" : "hover:bg-wash"
       }`}
     >
       {canManage ? (
@@ -253,13 +253,13 @@ function StoreRow({
               type="button"
               disabled={toggling}
               onClick={onToggle}
-              className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 opacity-100 transition hover:bg-slate-100 hover:text-slate-900 disabled:cursor-wait disabled:opacity-60 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+              className="rounded-control px-2.5 py-1.5 text-xs font-medium text-fg-muted opacity-100 transition hover:bg-wash hover:text-fg-strong disabled:cursor-wait disabled:opacity-60 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
             >
               {store.status === "ACTIVE" ? "Désactiver" : "Réactiver"}
             </button>
             <Link
               to={`/admin/stores/${store.id}`}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
+              className="inline-flex items-center gap-1 rounded-control border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-fg transition hover:border-line-strong hover:bg-wash"
             >
               Ouvrir
               <ChevronIcon />
@@ -274,10 +274,10 @@ function StoreRow({
 function StoreMonogram({ code, inactive }: { code: string; inactive: boolean }) {
   return (
     <span
-      className={`grid size-11 shrink-0 place-items-center rounded-xl font-mono text-[11px] font-semibold tracking-wide ${
+      className={`grid size-11 shrink-0 place-items-center rounded-panel font-mono text-xs font-semibold tracking-wide ${
         inactive
-          ? "border border-slate-200 bg-slate-100 text-slate-500"
-          : "border border-slate-800/10 bg-slate-900 text-white"
+          ? "border border-line bg-sunken text-fg-muted"
+          : "border border-line bg-ink text-on-ink"
       }`}
       aria-hidden
     >
@@ -288,10 +288,10 @@ function StoreMonogram({ code, inactive }: { code: string; inactive: boolean }) 
 
 function Kpi({ label, value, hint }: { label: string; value: number | undefined; hint: string }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">{label}</p>
-      <p className="mt-1 font-mono text-xl tabular-nums text-slate-900">{value ?? "—"}</p>
-      <p className="mt-1 text-[11px] text-slate-500">{hint}</p>
+    <div className="rounded-panel border border-line bg-surface p-4">
+      <p className="text-xs font-medium text-fg-muted">{label}</p>
+      <p className="mt-1 text-xl tabular-nums text-fg-strong">{value ?? "—"}</p>
+      <p className="mt-1 text-xs text-fg-muted">{hint}</p>
     </div>
   );
 }

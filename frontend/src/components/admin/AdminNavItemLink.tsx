@@ -10,8 +10,8 @@ function navLinkClass(isActive: boolean, nested: boolean) {
   const size = nested ? "h-[2.125rem] px-2.5" : "h-9 gap-2.5 px-2.5";
   return `group relative flex items-center justify-between gap-2 rounded-control ${size} text-sm leading-snug transition-colors ${
     isActive
-      ? "bg-selected font-semibold text-fg-strong"
-      : "font-medium text-fg-muted hover:bg-wash hover:text-fg-strong"
+      ? "bg-nav-active font-semibold text-nav-strong"
+      : "font-medium text-nav-fg hover:bg-nav-hover hover:text-nav-strong"
   }`;
 }
 
@@ -37,7 +37,7 @@ export function AdminNavItemLink({ item, onNavigate, nested = false }: AdminNavI
             <span className="truncate">{item.label}</span>
           </span>
           {item.palier && !item.implemented ? (
-            <span className="shrink-0 rounded-full bg-sunken px-1.5 py-0.5 text-[0.6875rem] font-semibold text-fg-muted">
+            <span className="shrink-0 rounded-full bg-nav-hover px-1.5 py-0.5 text-[0.6875rem] font-semibold text-nav-muted">
               P{item.palier}
             </span>
           ) : null}

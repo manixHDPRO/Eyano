@@ -45,9 +45,8 @@ export function CashSessionsListPage() {
   }, [items]);
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <PageHeader
-        eyebrow="Ventes & caisse"
         title="Sessions de caisse"
         description="Chaque session correspond à une journée (ou plage) sur une caisse : fond, ventes encaissées, dépenses tiroir et solde — comme à la clôture POS."
         actions={
@@ -83,10 +82,10 @@ export function CashSessionsListPage() {
 
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 bg-slate-50/80 px-4 py-4">
-          <h2 className="text-sm font-semibold text-slate-900">Journal des sessions</h2>
-          <p className="mt-0.5 text-xs text-slate-500">Triées par date d’ouverture, les plus récentes en premier.</p>
+      <section className="overflow-hidden rounded-panel border border-line bg-surface">
+        <div className="border-b border-line bg-sunken px-4 py-4">
+          <h2 className="text-sm font-semibold text-fg-strong">Journal des sessions</h2>
+          <p className="mt-0.5 text-xs text-fg-muted">Triées par date d’ouverture, les plus récentes en premier.</p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
             <label className="sm:col-span-2 lg:col-span-2">
               <span className={filterLabelClassName}>Boutique</span>
@@ -125,8 +124,8 @@ export function CashSessionsListPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full text-left text-sm text-slate-900">
-            <thead className="border-b border-slate-200 bg-white text-xs font-medium text-slate-500">
+          <table className="ey-table">
+            <thead className="border-b border-line bg-surface text-xs font-medium text-fg-muted">
               <tr>
                 <th className="px-4 py-3 font-medium">Session</th>
                 <th className="px-4 py-3 font-medium">Boutique · Caisse</th>
@@ -142,15 +141,15 @@ export function CashSessionsListPage() {
             <tbody>
               {listQuery.isLoading ? (
                 <tr>
-                  <td colSpan={9} className="px-4 py-12 text-center text-sm text-slate-500">
+                  <td colSpan={9} className="px-4 py-12 text-center text-sm text-fg-muted">
                     Chargement des sessions…
                   </td>
                 </tr>
               ) : items.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="px-4 py-12 text-center">
-                    <p className="text-sm font-medium text-slate-700">Aucune session</p>
-                    <p className="mt-1 text-xs text-slate-500">Affinez les filtres ou ouvrez une caisse depuis le POS.</p>
+                    <p className="text-sm font-medium text-fg">Aucune session</p>
+                    <p className="mt-1 text-xs text-fg-muted">Affinez les filtres ou ouvrez une caisse depuis le POS.</p>
                   </td>
                 </tr>
               ) : (
@@ -161,7 +160,7 @@ export function CashSessionsListPage() {
         </div>
 
         {listQuery.data ? (
-          <div className="border-t border-slate-200 px-4 py-3">
+          <div className="border-t border-line px-4 py-3">
             <Pagination
               page={listQuery.data.page}
               totalPages={listQuery.data.totalPages}
@@ -181,41 +180,41 @@ function CashSessionTableRow({ session }: { session: CashSessionListItem }) {
   const closed = session.closedAt ? formatSessionDateTime(session.closedAt) : null;
 
   return (
-    <tr className="border-b border-slate-100 transition hover:bg-slate-50/80">
+    <tr className="border-b border-line transition hover:bg-wash">
       <td className="px-4 py-3">
         <Link
           to={`/admin/cash-sessions/${session.id}`}
-          className="font-mono text-xs font-semibold text-slate-900 hover:underline"
+          className="font-mono text-xs font-semibold text-fg-strong hover:underline"
           title={session.id}
         >
           #{session.id.slice(0, 8).toUpperCase()}
         </Link>
       </td>
-      <td className="px-4 py-3 text-slate-800">
+      <td className="px-4 py-3 text-fg-strong">
         <span className="font-medium">{session.store.code}</span>
-        <span className="text-slate-500"> · {session.store.name}</span>
-        <p className="mt-0.5 text-xs text-slate-500">
+        <span className="text-fg-muted"> · {session.store.name}</span>
+        <p className="mt-0.5 text-xs text-fg-muted">
           {session.cashRegister.code} — {session.cashRegister.name}
         </p>
       </td>
-      <td className="px-4 py-3 text-slate-700">{session.openedByName}</td>
-      <td className="px-4 py-3 text-right font-mono tabular-nums text-slate-900">{session.salesCount}</td>
-      <td className="px-4 py-3 text-right font-mono text-xs tabular-nums text-slate-700">
+      <td className="px-4 py-3 text-fg">{session.openedByName}</td>
+      <td className="px-4 py-3 text-right tabular-nums text-fg-strong">{session.salesCount}</td>
+      <td className="px-4 py-3 text-right text-xs tabular-nums text-fg">
         <span className="block">{formatUsd(session.openingFloatUsd)}</span>
-        <span className="block text-slate-500">{formatCdf(session.openingFloatCdf)}</span>
+        <span className="block text-fg-muted">{formatCdf(session.openingFloatCdf)}</span>
       </td>
       <td className="px-4 py-3">
-        <p className="font-medium text-slate-800">{opened.day}</p>
-        <p className="font-mono text-xs tabular-nums text-slate-500">{opened.time}</p>
+        <p className="font-medium text-fg-strong">{opened.day}</p>
+        <p className="text-xs tabular-nums text-fg-muted">{opened.time}</p>
       </td>
       <td className="px-4 py-3">
         {closed ? (
           <>
-            <p className="font-medium text-slate-800">{closed.day}</p>
-            <p className="font-mono text-xs tabular-nums text-slate-500">{closed.time}</p>
+            <p className="font-medium text-fg-strong">{closed.day}</p>
+            <p className="text-xs tabular-nums text-fg-muted">{closed.time}</p>
           </>
         ) : (
-          <span className="text-xs text-slate-400">—</span>
+          <span className="text-xs text-fg-subtle">—</span>
         )}
       </td>
       <td className="px-4 py-3">
@@ -227,7 +226,7 @@ function CashSessionTableRow({ session }: { session: CashSessionListItem }) {
       <td className="px-4 py-3 text-right">
         <Link
           to={`/admin/cash-sessions/${session.id}`}
-          className="inline-flex items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
+          className="inline-flex items-center rounded-control border border-line bg-surface px-2.5 py-1 text-xs font-semibold text-fg transition hover:border-line-strong hover:bg-wash"
         >
           Situation
         </Link>
@@ -247,13 +246,13 @@ function formatSessionDateTime(iso: string): { day: string; time: string } {
 function Kpi(props: { label: string; value: string; hint: string; emphasize?: boolean }) {
   return (
     <article
-      className={`rounded-2xl border p-4 shadow-sm ${
-        props.emphasize ? "border-emerald-200 bg-emerald-50/60" : "border-slate-200 bg-white"
+      className={`rounded-panel border p-4 ${
+        props.emphasize ? "border-success/25 bg-success-soft" : "border-line bg-surface"
       }`}
     >
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500">{props.label}</p>
-      <p className="mt-1 text-2xl font-bold tabular-nums tracking-tight text-slate-900">{props.value}</p>
-      <p className="mt-0.5 text-xs text-slate-500">{props.hint}</p>
+      <p className="text-xs font-semibold text-fg-muted">{props.label}</p>
+      <p className="mt-1 text-2xl font-bold tabular-nums tracking-tight text-fg-strong">{props.value}</p>
+      <p className="mt-0.5 text-xs text-fg-muted">{props.hint}</p>
     </article>
   );
 }

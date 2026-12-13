@@ -37,11 +37,11 @@ export function PosOpenSessionPanel({ register, canOpen, busy, onOpen }: PosOpen
 
   return (
     <section className={`mx-auto max-w-xl ${posPanelClassName}`}>
-      <header className="border-b border-emerald-100 bg-gradient-to-br from-emerald-50 via-white to-white px-6 py-5">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-emerald-800">Démarrage</p>
-        <h2 className="mt-1 text-xl font-bold tracking-tight text-slate-900">Ouverture de session</h2>
-        <p className="mt-2 text-sm leading-relaxed text-slate-600">
-          Déclarez le fond de caisse pour <span className="font-medium text-slate-900">{register.store.name}</span> (
+      <header className="border-b border-success/25 bg-gradient-to-br from-emerald-50 via-white to-white px-6 py-5">
+        <p className="text-xs font-semibold text-success">Démarrage</p>
+        <h2 className="mt-1 text-xl font-bold tracking-tight text-fg-strong">Ouverture de session</h2>
+        <p className="mt-2 text-sm leading-relaxed text-fg-muted">
+          Déclarez le fond de caisse pour <span className="font-medium text-fg-strong">{register.store.name}</span> (
           {register.code}) avant la première vente. Vous pouvez lier une remise de fond issue du coffre.
         </p>
       </header>
@@ -63,9 +63,9 @@ export function PosOpenSessionPanel({ register, canOpen, busy, onOpen }: PosOpen
       >
         {(floatsQuery.data?.items.length ?? 0) > 0 ? (
           <label className="block">
-            <span className="text-xs font-medium text-slate-700">Remise de fond coffre (optionnel)</span>
+            <span className="text-xs font-medium text-fg">Remise de fond coffre (optionnel)</span>
             <select
-              className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm shadow-sm outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+              className="mt-1.5 w-full rounded-control border border-line-strong px-3 py-2.5 text-sm outline-none focus:border-ink focus:ring-2 focus:ring-focus/20"
               value={floatMovementId}
               onChange={(event) => setFloatMovementId(event.target.value)}
             >
@@ -81,7 +81,7 @@ export function PosOpenSessionPanel({ register, canOpen, busy, onOpen }: PosOpen
         ) : null}
         <div className="grid grid-cols-2 gap-4">
           <label className="block">
-            <span className="text-xs font-medium text-slate-700">Fond initial USD</span>
+            <span className="text-xs font-medium text-fg">Fond initial USD</span>
             <input
               name="floatUsd"
               type="number"
@@ -90,11 +90,11 @@ export function PosOpenSessionPanel({ register, canOpen, busy, onOpen }: PosOpen
               value={floatUsd}
               onChange={(event) => setFloatUsd(event.target.value)}
               readOnly={Boolean(floatMovementId)}
-              className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-mono text-sm shadow-sm outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 read-only:bg-slate-50"
+              className="mt-1.5 w-full rounded-control border border-line-strong px-3 py-2.5 font-mono text-sm outline-none focus:border-ink focus:ring-2 focus:ring-focus/20 read-only:bg-sunken"
             />
           </label>
           <label className="block">
-            <span className="text-xs font-medium text-slate-700">Fond initial CDF</span>
+            <span className="text-xs font-medium text-fg">Fond initial CDF</span>
             <input
               name="floatCdf"
               type="number"
@@ -103,14 +103,14 @@ export function PosOpenSessionPanel({ register, canOpen, busy, onOpen }: PosOpen
               value={floatCdf}
               onChange={(event) => setFloatCdf(event.target.value)}
               readOnly={Boolean(floatMovementId)}
-              className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-mono text-sm shadow-sm outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 read-only:bg-slate-50"
+              className="mt-1.5 w-full rounded-control border border-line-strong px-3 py-2.5 font-mono text-sm outline-none focus:border-ink focus:ring-2 focus:ring-focus/20 read-only:bg-sunken"
             />
           </label>
         </div>
         <Button type="submit" className="w-full py-2.5" disabled={!canOpen || busy}>
           {busy ? "Ouverture…" : "Ouvrir la session de caisse"}
         </Button>
-        {!canOpen ? <p className="text-center text-xs text-slate-500">Permission cash.session requise.</p> : null}
+        {!canOpen ? <p className="text-center text-xs text-fg-muted">Permission cash.session requise.</p> : null}
       </form>
     </section>
   );

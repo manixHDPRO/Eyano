@@ -23,13 +23,13 @@ export function AdminRailNav({ groups, onNavigate }: MenuVariantProps) {
   }, [pathname]);
 
   return (
-    <div className="flex h-full min-h-0">
+    <div className="ey-nav-plain flex h-full min-h-0">
       <div className="flex w-[4.75rem] shrink-0 flex-col items-center gap-1 overflow-y-auto px-1.5 py-3">
         {groups.map((group) => {
           const active = group.id === selectedId;
           const only = group.items.length === 1 ? group.items[0] : null;
           const className = `relative flex w-full flex-col items-center gap-1 rounded-control px-1 py-2 text-[0.6875rem] leading-tight font-semibold transition-colors ${
-            active ? "bg-selected text-fg-strong" : "text-fg-muted hover:bg-wash hover:text-fg-strong"
+            active ? "bg-nav-active text-nav-strong" : "text-nav-fg hover:bg-nav-hover hover:text-nav-strong"
           }`;
           const inner = (
             <>
@@ -84,7 +84,7 @@ export function AdminTopNav({ groups }: { groups: AdminNavGroup[] }) {
   }, [pathname]);
 
   return (
-    <div className="border-b border-line bg-surface">
+    <div className="ey-nav-plain border-b border-line bg-surface">
       <div className="flex gap-1 overflow-x-auto px-4 py-2 lg:px-8">
         {groups.map((group) => {
           const active = group.id === selectedId;

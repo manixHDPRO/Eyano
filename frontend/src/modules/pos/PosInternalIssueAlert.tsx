@@ -36,26 +36,26 @@ export function PosInternalIssueAlert({
   }
 
   return (
-    <section className="rounded-xl border border-amber-200 bg-amber-50/90 p-4 text-xs text-amber-950 shadow-sm">
+    <section className="rounded-panel border border-warn/25 bg-warn-soft p-4 text-xs text-warn">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="font-semibold text-amber-900">
+          <p className="font-semibold text-warn">
             {items.length === 1
               ? "Une sortie interne attend votre confirmation en caisse"
               : `${items.length} sorties internes attendent une confirmation en caisse`}
           </p>
-          <ul className="mt-2 space-y-1 text-amber-900/90">
+          <ul className="mt-2 space-y-1 text-warn">
             {items.map((item) => (
               <li key={item.id}>
                 <span className="font-medium">{item.title}</span>
-                <span className="text-amber-800/80"> — {item.body}</span>
+                <span className="text-warn"> — {item.body}</span>
               </li>
             ))}
           </ul>
         </div>
         <Link
           to="/pos/confirm-internal-issues"
-          className="inline-flex shrink-0 items-center justify-center rounded-lg bg-amber-800 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-900"
+          className="inline-flex shrink-0 items-center justify-center rounded-control bg-ink px-4 py-2 text-xs font-semibold text-on-ink hover:bg-ink-hover"
         >
           Confirmer les sorties
         </Link>

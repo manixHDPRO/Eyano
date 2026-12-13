@@ -176,44 +176,44 @@ export function StoreEditorPage() {
   }
 
   if (storeQuery.isLoading) {
-    return <p className="py-16 text-center text-sm text-slate-500">Ouverture de la fiche…</p>;
+    return <p className="py-16 text-center text-sm text-fg-muted">Ouverture de la fiche…</p>;
   }
 
   return (
-    <div className="space-y-5">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <div>
-        <Link to="/admin/stores" className="text-sm text-slate-500 transition hover:text-slate-800">
+        <Link to="/admin/stores" className="text-sm text-fg-muted transition hover:text-fg-strong">
           ← Retour aux boutiques
         </Link>
       </div>
 
-      <header className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <header className="flex flex-col gap-4 rounded-panel border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-start gap-3 sm:items-center">
           <span
-            className={`grid size-12 shrink-0 place-items-center rounded-xl font-mono text-xs font-semibold tracking-wide ${
+            className={`grid size-12 shrink-0 place-items-center rounded-panel font-mono text-xs font-semibold tracking-wide ${
               status === "INACTIVE"
-                ? "border border-slate-200 bg-slate-100 text-slate-500"
-                : "border border-slate-800/10 bg-slate-900 text-white"
+                ? "border border-line bg-sunken text-fg-muted"
+                : "border border-line bg-ink text-on-ink"
             }`}
             aria-hidden
           >
             {storeMonogram(code || storeQuery.data?.code || "BTQ")}
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">Fiche boutique</p>
-            <h1 className="mt-0.5 truncate text-xl font-bold tracking-tight text-slate-900">
+            <p className="text-xs font-medium text-fg-muted">Fiche boutique</p>
+            <h1 className="font-wide text-[1.75rem] leading-tight font-[650] tracking-[-0.01em] text-fg-strong sm:text-[2rem] mt-0.5 truncate">
               {name || storeQuery.data?.name || "Boutique"}
             </h1>
-            <p className="mt-1 truncate text-sm text-slate-500">
+            <p className="mt-1 truncate text-sm text-fg-muted">
               {metaLine || "Identité, ticket de caisse et terminaux POS."}
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] text-slate-600">
+              <span className="rounded-control border border-line bg-sunken px-2 py-0.5 font-mono text-xs text-fg-muted">
                 {code || storeQuery.data?.code || "—"}
               </span>
               <StatusBadge label={referentialStatusLabel(status)} tone={referentialStatusTone(status)} compact />
               {storeQuery.data ? (
-                <span className="text-[11px] text-slate-400">
+                <span className="text-xs text-fg-subtle">
                   {storeQuery.data.cashRegisterCount} caisse
                   {storeQuery.data.cashRegisterCount > 1 ? "s" : ""} · {storeQuery.data.staffCount} agent
                   {storeQuery.data.staffCount > 1 ? "s" : ""}
@@ -320,7 +320,7 @@ export function StoreEditorPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-line bg-surface px-4 py-3">
           <Link to="/admin/stores" className={ghostLinkClassName}>
             Annuler
           </Link>
@@ -331,9 +331,9 @@ export function StoreEditorPage() {
       </form>
 
       {storeQuery.data && canDeleteStore ? (
-        <section className="rounded-2xl border border-rose-200 bg-rose-50/40 p-5 shadow-sm">
-          <h2 className="text-sm font-semibold text-rose-900">Suppression définitive</h2>
-          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-rose-800/90">
+        <section className="rounded-panel border border-danger/25 bg-danger-soft p-5">
+          <h2 className="text-sm font-semibold text-danger">Suppression définitive</h2>
+          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-danger">
             La boutique ne doit avoir aucune vente, session de caisse, transfert, dépense, inventaire, mouvement de
             stock ni recouvrement — sinon désactivez-la plutôt que de la supprimer.
           </p>
@@ -424,33 +424,33 @@ function CashRegistersPanel({
   onToggleStatus: (register: CashRegisterSummary) => void;
 }) {
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div className="border-b border-slate-200 px-5 py-4">
-        <h2 className="text-sm font-semibold text-slate-900">Caisses de la boutique</h2>
-        <p className="mt-1 text-xs text-slate-500">
+    <section className="overflow-hidden rounded-panel border border-line bg-surface">
+      <div className="border-b border-line px-5 py-4">
+        <h2 className="text-sm font-semibold text-fg-strong">Caisses de la boutique</h2>
+        <p className="mt-1 text-xs text-fg-muted">
           Une seule caisse par défaut. Le code est unique dans cette boutique.
         </p>
       </div>
 
       {registers.length === 0 ? (
-        <p className="px-5 py-10 text-center text-sm text-slate-500">Aucune caisse — ajoutez le premier terminal.</p>
+        <p className="px-5 py-10 text-center text-sm text-fg-muted">Aucune caisse — ajoutez le premier terminal.</p>
       ) : (
-        <ul className="divide-y divide-slate-100">
+        <ul className="divide-y divide-line">
           {registers.map((register) => {
             const inactive = register.status === "INACTIVE";
             return (
               <li
                 key={register.id}
                 className={`flex flex-col gap-3 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between ${
-                  inactive ? "bg-slate-50/50" : ""
+                  inactive ? "bg-sunken" : ""
                 }`}
               >
                 <div className="flex min-w-0 items-start gap-3 sm:items-center">
                   <span
-                    className={`grid size-10 shrink-0 place-items-center rounded-xl font-mono text-[10px] font-semibold ${
+                    className={`grid size-10 shrink-0 place-items-center rounded-panel font-mono text-[0.6875rem] font-semibold ${
                       register.isDefault
-                        ? "bg-slate-900 text-white"
-                        : "border border-slate-200 bg-slate-50 text-slate-600"
+                        ? "bg-ink text-on-ink"
+                        : "border border-line bg-sunken text-fg-muted"
                     }`}
                     aria-hidden
                   >
@@ -458,9 +458,9 @@ function CashRegistersPanel({
                   </span>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-[11px] text-slate-500">{register.code}</span>
+                      <span className="font-mono text-xs text-fg-muted">{register.code}</span>
                       {register.isDefault ? (
-                        <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-600">
+                        <span className="rounded-full border border-line bg-sunken px-2 py-0.5 text-[0.6875rem] font-medium text-fg-muted">
                           Par défaut
                         </span>
                       ) : null}
@@ -470,7 +470,7 @@ function CashRegistersPanel({
                         compact
                       />
                     </div>
-                    <p className={`mt-1 text-sm font-semibold ${inactive ? "text-slate-500" : "text-slate-900"}`}>
+                    <p className={`mt-1 text-sm font-semibold ${inactive ? "text-fg-muted" : "text-fg-strong"}`}>
                       {register.name}
                     </p>
                   </div>
@@ -504,7 +504,7 @@ function CashRegistersPanel({
       )}
 
       <form
-        className="grid gap-3 border-t border-dashed border-slate-200 bg-slate-50/60 px-5 py-4 sm:grid-cols-[8rem_minmax(0,1fr)_auto] sm:items-end"
+        className="grid gap-3 border-t border-dashed border-line bg-sunken px-5 py-4 sm:grid-cols-[8rem_minmax(0,1fr)_auto] sm:items-end"
         onSubmit={(event) => {
           event.preventDefault();
           onAdd();
@@ -530,7 +530,7 @@ function CashRegistersPanel({
           />
         </FormField>
         <div className="flex flex-wrap items-center gap-3 pb-0.5">
-          <label className="flex items-center gap-2 text-sm text-slate-600">
+          <label className="flex items-center gap-2 text-sm text-fg-muted">
             <input
               type="checkbox"
               checked={registerDefault}

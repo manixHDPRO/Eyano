@@ -79,9 +79,8 @@ export function ExpensesListPage() {
   const summary = summaryQuery.data;
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <PageHeader
-        eyebrow="Finance"
         title="Dépenses"
         description="Journal des charges par site (boutique ou entrepôt), en USD ou CDF. Les dépenses prélevées sur le tiroir réduisent le solde théorique de la session ouverte."
         actions={
@@ -134,8 +133,8 @@ export function ExpensesListPage() {
 
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 bg-slate-50/80 px-4 py-4">
+      <section className="overflow-hidden rounded-panel border border-line bg-surface">
+        <div className="border-b border-line bg-sunken px-4 py-4">
           <div className="grid gap-3 lg:grid-cols-12 lg:items-end">
             <label className="lg:col-span-3">
               <span className={filterLabelClassName}>Recherche</span>
@@ -250,8 +249,8 @@ export function ExpensesListPage() {
                 }}
                 className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                   drawerFilter === value
-                    ? "bg-slate-900 text-white"
-                    : "border border-slate-200 bg-white text-slate-600 hover:border-slate-400"
+                    ? "bg-ink text-on-ink"
+                    : "border border-line bg-surface text-fg-muted hover:border-fg-subtle"
                 }`}
               >
                 {label}
@@ -261,9 +260,9 @@ export function ExpensesListPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[880px] border-collapse text-left text-xs">
+          <table className="ey-table min-w-[880px]">
             <thead>
-              <tr className="border-b border-slate-200 bg-white text-slate-500">
+              <tr className="border-b border-line bg-surface text-fg-muted">
                 <th className="px-4 py-3 font-medium">Référence</th>
                 <th className="px-4 py-3 font-medium">Date</th>
                 <th className="px-4 py-3 font-medium">Site</th>
@@ -276,16 +275,16 @@ export function ExpensesListPage() {
                 <th className="px-4 py-3 font-medium">Justificatif</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {listQuery.isLoading ? (
                 <tr>
-                  <td colSpan={10} className="px-4 py-10 text-center text-slate-500">
+                  <td colSpan={10} className="px-4 py-10 text-center text-fg-muted">
                     Chargement du journal…
                   </td>
                 </tr>
               ) : items.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="px-4 py-10 text-center text-slate-500">
+                  <td colSpan={10} className="px-4 py-10 text-center text-fg-muted">
                     Aucune dépense pour ces filtres.
                   </td>
                 </tr>
@@ -297,7 +296,7 @@ export function ExpensesListPage() {
         </div>
 
         {listQuery.data ? (
-          <div className="border-t border-slate-200 px-4 py-3">
+          <div className="border-t border-line px-4 py-3">
             <Pagination
               page={listQuery.data.page}
               totalPages={listQuery.data.totalPages}
@@ -316,9 +315,9 @@ export function ExpensesListPage() {
 
 function ExpenseRow({ row }: { row: ExpenseListItem }) {
   return (
-    <tr className="hover:bg-slate-50/70">
-      <td className="px-4 py-3 font-mono font-semibold text-slate-900">{row.reference}</td>
-      <td className="px-4 py-3 text-slate-600">
+    <tr className="hover:bg-wash">
+      <td className="px-4 py-3 font-mono font-semibold text-fg-strong">{row.reference}</td>
+      <td className="px-4 py-3 text-fg-muted">
         {new Date(row.spentAt).toLocaleString("fr-FR", {
           day: "2-digit",
           month: "short",
@@ -327,32 +326,32 @@ function ExpenseRow({ row }: { row: ExpenseListItem }) {
           minute: "2-digit",
         })}
       </td>
-      <td className="max-w-[12rem] truncate px-4 py-3 text-slate-700" title={expenseSiteLabel(row)}>
+      <td className="max-w-[12rem] truncate px-4 py-3 text-fg" title={expenseSiteLabel(row)}>
         {expenseSiteLabel(row)}
       </td>
-      <td className="px-4 py-3 text-slate-700">{expenseCategoryLabel(row.category)}</td>
-      <td className="px-4 py-3 text-right font-mono tabular-nums text-slate-900">
+      <td className="px-4 py-3 text-fg">{expenseCategoryLabel(row.category)}</td>
+      <td className="px-4 py-3 text-right tabular-nums text-fg-strong">
         {row.currency === "CDF" ? formatCdf(row.amount) : formatUsd(row.amount)}
       </td>
-      <td className="px-4 py-3 text-right font-mono tabular-nums text-slate-600">{formatUsd(row.amountUsdEquivalent)}</td>
+      <td className="px-4 py-3 text-right tabular-nums text-fg-muted">{formatUsd(row.amountUsdEquivalent)}</td>
       <td className="px-4 py-3">
         <StatusBadge label={expenseStatusLabel(row.status)} tone={expenseStatusTone(row.status)} compact />
       </td>
       <td className="px-4 py-3">
         {row.fromCashDrawer ? (
-          <span className="text-slate-700">
+          <span className="text-fg">
             {row.cashRegister ? `${row.cashRegister.code}` : "Tiroir"}
             {row.status === "PENDING_CASHIER_CONFIRMATION" ? (
-              <span className="text-amber-700"> · attente</span>
+              <span className="text-warn"> · attente</span>
             ) : null}
           </span>
         ) : (
           <StatusBadge label="Hors caisse" tone="neutral" compact />
         )}
       </td>
-      <td className="px-4 py-3 text-slate-600">{row.createdByName}</td>
+      <td className="px-4 py-3 text-fg-muted">{row.createdByName}</td>
       <td className="px-4 py-3">
-        {row.receiptUrl ? <ExpenseReceiptViewButton expenseId={row.id} /> : <span className="text-slate-400">—</span>}
+        {row.receiptUrl ? <ExpenseReceiptViewButton expenseId={row.id} /> : <span className="text-fg-subtle">—</span>}
       </td>
     </tr>
   );
@@ -383,11 +382,11 @@ function ExpenseReceiptViewButton({ expenseId }: { expenseId: string }) {
         type="button"
         disabled={busy}
         onClick={() => void openReceipt()}
-        className="font-medium text-slate-900 underline underline-offset-2 disabled:opacity-50"
+        className="font-medium text-fg-strong underline underline-offset-2 disabled:opacity-50"
       >
         {busy ? "Ouverture…" : "Voir"}
       </button>
-      {error ? <span className="text-[10px] text-red-600">{error}</span> : null}
+      {error ? <span className="text-[0.6875rem] text-danger">{error}</span> : null}
     </span>
   );
 }
@@ -404,10 +403,10 @@ function Kpi({
   emphasize?: boolean;
 }) {
   return (
-    <div className="dash-card rounded-2xl p-4">
-      <p className="text-[11px] font-medium uppercase tracking-wide dash-muted">{label}</p>
+    <div className="dash-card rounded-panel p-4">
+      <p className="text-xs font-medium dash-muted">{label}</p>
       <p className={`mt-1 font-mono text-xl tabular-nums dash-text ${emphasize ? "font-bold" : ""}`}>{value}</p>
-      <p className="mt-1 text-[11px] dash-muted">{hint}</p>
+      <p className="mt-1 text-xs dash-muted">{hint}</p>
     </div>
   );
 }

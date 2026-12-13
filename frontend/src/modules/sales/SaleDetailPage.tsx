@@ -61,22 +61,22 @@ export function SaleDetailPage() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="sale-detail-title"
-        className="relative flex max-h-[min(92vh,820px)] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl sm:rounded-2xl"
+        className="relative flex max-h-[min(92vh,820px)] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-float sm:rounded-panel"
       >
-        <header className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
+        <header className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
           <div className="min-w-0">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500">
+            <p className="text-xs font-semibold text-fg-muted">
               {sale?.store.name ?? "Vente"}
             </p>
-            <h2 id="sale-detail-title" className="mt-0.5 truncate text-xl font-bold tracking-tight text-slate-900">
+            <h2 id="sale-detail-title" className="mt-0.5 truncate text-xl font-bold tracking-tight text-fg-strong">
               {sale?.number ?? "Fiche vente"}
             </h2>
             {sale ? (
-              <p className="mt-1 text-xs text-slate-600">
+              <p className="mt-1 text-xs text-fg-muted">
                 {sale.cashier.firstName} {sale.cashier.lastName} · {new Date(sale.completedAt).toLocaleString("fr-FR")}
               </p>
             ) : (
-              <p className="mt-1 text-xs text-slate-500">Chargement…</p>
+              <p className="mt-1 text-xs text-fg-muted">Chargement…</p>
             )}
           </div>
           <div className="flex shrink-0 items-center gap-2">
@@ -84,7 +84,7 @@ export function SaleDetailPage() {
             <button
               type="button"
               onClick={close}
-              className="rounded-lg border border-slate-200 px-2.5 py-1 text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+              className="rounded-control border border-line px-2.5 py-1 text-sm text-fg-muted hover:bg-wash hover:text-fg-strong"
               aria-label="Fermer"
             >
               ×
@@ -98,41 +98,41 @@ export function SaleDetailPage() {
           {sale ? (
             <>
               <section className="grid gap-4 lg:grid-cols-2">
-                <article className="rounded-xl border border-slate-200 bg-white p-4">
-                  <h3 className="text-xs font-semibold uppercase tracking-widest text-slate-500">Lignes</h3>
+                <article className="rounded-panel border border-line bg-surface p-4">
+                  <h3 className="text-xs font-semibold text-fg-muted">Lignes</h3>
                   <ul className="mt-3 space-y-2">
                     {sale.items.map((line) => (
                       <li key={line.id} className="flex justify-between gap-2 text-sm">
-                        <span className="text-slate-900">
+                        <span className="text-fg-strong">
                           {line.reference} — {line.name} × {line.quantity}
                         </span>
-                        <span className="font-mono text-slate-600">{line.lineTotal.toFixed(2)}</span>
+                        <span className="font-mono text-fg-muted">{line.lineTotal.toFixed(2)}</span>
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-4 flex justify-between border-t border-slate-200 pt-3 text-sm font-semibold text-slate-900">
+                  <div className="mt-4 flex justify-between border-t border-line pt-3 text-sm font-semibold text-fg-strong">
                     <span>Total</span>
                     <span className="font-mono">{sale.total.toFixed(2)} USD</span>
                   </div>
                 </article>
 
-                <article className="rounded-xl border border-slate-200 bg-white p-4">
-                  <h3 className="text-xs font-semibold uppercase tracking-widest text-slate-500">Encaissements</h3>
+                <article className="rounded-panel border border-line bg-surface p-4">
+                  <h3 className="text-xs font-semibold text-fg-muted">Encaissements</h3>
                   <ul className="mt-3 space-y-2 text-sm">
                     {sale.payments.map((payment) => (
-                      <li key={payment.id} className="rounded-lg border border-slate-100 px-3 py-2">
+                      <li key={payment.id} className="rounded-control border border-line px-3 py-2">
                         <div className="flex justify-between gap-2">
-                          <span className="text-slate-800">
+                          <span className="text-fg-strong">
                             {PAYMENT_METHOD_LABELS[payment.method]} —{" "}
                             {payment.amount.toFixed(payment.currency === "USD" ? 2 : 0)} {payment.currency}
                           </span>
-                          <span className="font-mono text-slate-900">{payment.amountUsd.toFixed(2)} USD</span>
+                          <span className="font-mono text-fg-strong">{payment.amountUsd.toFixed(2)} USD</span>
                         </div>
                         {payment.providerReference ? (
-                          <p className="text-xs text-slate-500">Réf. {payment.providerReference}</p>
+                          <p className="text-xs text-fg-muted">Réf. {payment.providerReference}</p>
                         ) : null}
                         {payment.rateSnapshot ? (
-                          <p className="text-xs text-slate-500">Taux figé {payment.rateSnapshot.toLocaleString("fr-FR")}</p>
+                          <p className="text-xs text-fg-muted">Taux figé {payment.rateSnapshot.toLocaleString("fr-FR")}</p>
                         ) : null}
                       </li>
                     ))}
@@ -141,9 +141,9 @@ export function SaleDetailPage() {
               </section>
 
               {sale.status === "COMPLETED" && canVoid ? (
-                <section className="rounded-xl border border-red-200 bg-red-50 p-4">
-                  <h3 className="text-sm font-semibold text-red-800">Annuler la vente</h3>
-                  <p className="mt-1 text-xs text-red-900/80">Réintègre le stock boutique. Irréversible côté ticket.</p>
+                <section className="rounded-panel border border-danger/25 bg-danger-soft p-4">
+                  <h3 className="text-sm font-semibold text-danger">Annuler la vente</h3>
+                  <p className="mt-1 text-xs text-danger">Réintègre le stock boutique. Irréversible côté ticket.</p>
                   <div className="mt-3">
                     <FormField label="Motif">
                       <textarea

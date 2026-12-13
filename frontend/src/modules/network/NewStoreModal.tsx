@@ -59,12 +59,12 @@ export function NewStoreModal({ open, onClose }: NewStoreModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
       <div
-        className="w-full max-w-md space-y-4 rounded-xl border border-slate-200 bg-white p-6"
+        className="w-full max-w-md space-y-4 rounded-panel border border-line bg-surface p-6"
         role="dialog"
         aria-labelledby="new-store-title"
         aria-modal="true"
       >
-        <h3 id="new-store-title" className="text-lg font-semibold text-slate-900">
+        <h3 id="new-store-title" className="text-lg font-semibold text-fg-strong">
           Nouvelle boutique
         </h3>
 
@@ -72,7 +72,7 @@ export function NewStoreModal({ open, onClose }: NewStoreModalProps) {
 
         <form onSubmit={onSubmit} className="space-y-3 text-xs">
           <label className="block">
-            <span className="mb-1 block font-medium text-slate-700">Code boutique *</span>
+            <span className="mb-1 block font-medium text-fg">Code boutique *</span>
             <input
               type="text"
               required
@@ -84,7 +84,7 @@ export function NewStoreModal({ open, onClose }: NewStoreModalProps) {
             />
           </label>
           <label className="block">
-            <span className="mb-1 block font-medium text-slate-700">Nom de la boutique *</span>
+            <span className="mb-1 block font-medium text-fg">Nom de la boutique *</span>
             <input
               type="text"
               required
@@ -96,7 +96,7 @@ export function NewStoreModal({ open, onClose }: NewStoreModalProps) {
             />
           </label>
           <label className="block">
-            <span className="mb-1 block font-medium text-slate-700">Adresse *</span>
+            <span className="mb-1 block font-medium text-fg">Adresse *</span>
             <input
               type="text"
               required
@@ -106,7 +106,7 @@ export function NewStoreModal({ open, onClose }: NewStoreModalProps) {
             />
           </label>
           <label className="block">
-            <span className="mb-1 block font-medium text-slate-700">Téléphone *</span>
+            <span className="mb-1 block font-medium text-fg">Téléphone *</span>
             <input
               type="text"
               required
@@ -120,14 +120,14 @@ export function NewStoreModal({ open, onClose }: NewStoreModalProps) {
               type="button"
               disabled={createMutation.isPending}
               onClick={onClose}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+              className="rounded-control border border-line-strong px-4 py-2 text-xs font-medium text-fg hover:bg-wash disabled:opacity-60"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={createMutation.isPending}
-              className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:cursor-wait disabled:opacity-60"
+              className="rounded-control bg-ink px-4 py-2 text-xs font-semibold text-on-ink hover:bg-ink-hover disabled:cursor-wait disabled:opacity-60"
             >
               {createMutation.isPending ? "Création…" : "Créer la boutique"}
             </button>

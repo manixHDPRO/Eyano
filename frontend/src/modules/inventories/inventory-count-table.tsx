@@ -73,13 +73,13 @@ function InventoryCountRow({
   return (
     <tr className="text-fg-strong">
       <td className="py-2.5 pr-2 font-medium text-fg-strong">{line.productName}</td>
-      <td className="py-2.5 text-right font-mono tabular-nums text-fg-muted">{line.initialQty}</td>
-      <td className="py-2.5 text-right font-mono tabular-nums text-fg-muted">{inbound}</td>
-      <td className="py-2.5 text-right font-mono tabular-nums text-fg-muted">{outbound}</td>
-      <td className="py-2.5 text-right font-mono tabular-nums font-semibold">{theoretical}</td>
+      <td className="py-2.5 text-right tabular-nums text-fg-muted">{line.initialQty}</td>
+      <td className="py-2.5 text-right tabular-nums text-fg-muted">{inbound}</td>
+      <td className="py-2.5 text-right tabular-nums text-fg-muted">{outbound}</td>
+      <td className="py-2.5 text-right tabular-nums font-semibold">{theoretical}</td>
       <td className="py-2.5 text-right">
         {readOnly ? (
-          <span className="font-mono tabular-nums">{line.physicalQty ?? theoretical}</span>
+          <span className="tabular-nums">{line.physicalQty ?? theoretical}</span>
         ) : (
           <input
             type="number"

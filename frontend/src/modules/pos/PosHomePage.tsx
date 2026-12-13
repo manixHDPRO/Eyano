@@ -510,7 +510,7 @@ export function PosHomePage() {
             {canReceiveTransfers ? (
               <Link
                 to="/pos/receive-transfers?status=SHIPPED"
-                className={`${posToolbarButtonAccentClassName} border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100`}
+                className={`${posToolbarButtonAccentClassName} border-success/25 bg-success-soft text-success hover:bg-success-soft`}
               >
                 <TruckInIcon />
                 Transferts
@@ -519,7 +519,7 @@ export function PosHomePage() {
             {hasPermission(user, "cash.session") ? (
               <Link
                 to="/pos/confirm-expenses"
-                className={`${posToolbarButtonAccentClassName} border-amber-200 bg-amber-50 text-amber-950 hover:bg-amber-100`}
+                className={`${posToolbarButtonAccentClassName} border-warn/25 bg-warn-soft text-warn hover:bg-warn-soft`}
               >
                 Dépenses tiroir
               </Link>
@@ -534,7 +534,7 @@ export function PosHomePage() {
                   }
                   setShowCloseSession(true);
                 }}
-                className={`${posToolbarButtonAccentClassName} border-rose-200 bg-rose-50 text-rose-950 hover:bg-rose-100`}
+                className={`${posToolbarButtonAccentClassName} border-danger/25 bg-danger-soft text-danger hover:bg-danger-soft`}
               >
                 <LockIcon />
                 Clôturer
@@ -583,7 +583,7 @@ export function PosHomePage() {
           <section className="min-w-0 space-y-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <form onSubmit={handleScanSubmit} className="relative min-w-0">
-                <BarcodeIcon className="pointer-events-none absolute left-3 top-1/2 z-10 size-4 -translate-y-1/2 text-slate-400" />
+                <BarcodeIcon className="pointer-events-none absolute left-3 top-1/2 z-10 size-4 -translate-y-1/2 text-fg-subtle" />
                 <input
                   ref={scanRef}
                   type="text"
@@ -599,7 +599,7 @@ export function PosHomePage() {
                 </button>
               </form>
               <div className="relative min-w-0">
-                <SearchIcon className="pointer-events-none absolute left-3 top-1/2 z-10 size-4 -translate-y-1/2 text-slate-400" />
+                <SearchIcon className="pointer-events-none absolute left-3 top-1/2 z-10 size-4 -translate-y-1/2 text-fg-subtle" />
                 <input
                   type="search"
                   value={searchQuery}
@@ -612,13 +612,13 @@ export function PosHomePage() {
             </div>
 
             {catalogQuery.isLoading ? (
-              <p className="py-12 text-center text-sm text-slate-500">Chargement du catalogue boutique…</p>
+              <p className="py-12 text-center text-sm text-fg-muted">Chargement du catalogue boutique…</p>
             ) : catalogQuery.isError ? (
               <Alert tone="error">{formatApiErrorMessage(catalogQuery.error, "Catalogue indisponible.")}</Alert>
             ) : (
               <>
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-xs text-slate-500">{filteredCatalog.length} article(s)</p>
+                  <p className="text-xs text-fg-muted">{filteredCatalog.length} article(s)</p>
                   <PosDisplayToggle
                     mode={displayMode}
                     onChange={(mode) => {
@@ -635,14 +635,14 @@ export function PosHomePage() {
                   </div>
                 ) : null}
                 {displayMode === "liste" && filteredCatalog.length > 0 ? (
-                  <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                  <div className="overflow-hidden rounded-panel border border-line bg-surface">
                     {filteredCatalog.map((product) => (
                       <PosProductRow key={product.id} product={product} onAdd={() => addCatalogProduct(product)} />
                     ))}
                   </div>
                 ) : null}
                 {filteredCatalog.length === 0 ? (
-                  <p className="py-10 text-center text-sm text-slate-500">Aucun article pour ces filtres.</p>
+                  <p className="py-10 text-center text-sm text-fg-muted">Aucun article pour ces filtres.</p>
                 ) : null}
               </>
             )}
@@ -650,26 +650,26 @@ export function PosHomePage() {
 
           <aside className={posStickyAsideClassName}>
             <div className={`space-y-3 ${posPanelClassName}`}>
-              <div className={`${posPanelHeaderClassName} border-b border-slate-200`}>
+              <div className={`${posPanelHeaderClassName} border-b border-line`}>
                 <div className="flex items-center gap-1.5">
                   <BagIcon className="size-3.5" />
-                  <h2 className="text-sm font-semibold text-slate-900">Panier en cours</h2>
+                  <h2 className="text-sm font-semibold text-fg-strong">Panier en cours</h2>
                 </div>
-                <span className="font-mono text-[11px] text-slate-500">{cartCount} article(s)</span>
+                <span className="text-xs font-medium text-fg-muted tabular-nums">{cartCount} article(s)</span>
               </div>
               <div className={`space-y-3 ${posPanelBodyClassName} pt-3`}>
 
               {cart.length === 0 ? (
-                <p className="py-6 text-center text-[11px] leading-relaxed text-slate-400">
+                <p className="py-6 text-center text-xs leading-relaxed text-fg-subtle">
                   Scannez un code-barres ou cliquez sur un produit autorisé pour démarrer la vente.
                 </p>
               ) : (
                 <ul className="max-h-44 space-y-2 overflow-y-auto pr-0.5">
                   {cart.map((line) => (
-                    <li key={line.productId} className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3 last:border-0">
+                    <li key={line.productId} className="flex items-start justify-between gap-3 border-b border-line pb-3 last:border-0">
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-semibold text-slate-900">{line.name}</p>
-                        <p className="mt-0.5 font-mono text-[11px] text-slate-500">
+                        <p className="truncate text-xs font-semibold text-fg-strong">{line.name}</p>
+                        <p className="mt-0.5 text-xs text-fg-muted tabular-nums">
                           {formatUsd(line.finalUnitPrice)} / u.
                           {line.discountPercent > 0 ? ` (Remise −${line.discountPercent} %)` : ""}
                         </p>
@@ -678,13 +678,13 @@ export function PosHomePage() {
                         <QtyButton label="Moins" onClick={() => updateCartQty(line.productId, -1)}>
                           −
                         </QtyButton>
-                        <span className="w-6 text-center font-mono text-xs font-semibold tabular-nums">{line.quantity}</span>
+                        <span className="w-6 text-center text-xs font-semibold tabular-nums">{line.quantity}</span>
                         <QtyButton label="Plus" onClick={() => updateCartQty(line.productId, 1)}>
                           +
                         </QtyButton>
                         <button
                           type="button"
-                          className="p-1 text-slate-400 hover:text-red-600"
+                          className="p-1 text-fg-subtle hover:text-danger"
                           aria-label={`Retirer ${line.name}`}
                           onClick={() => updateCartQty(line.productId, -line.quantity)}
                         >
@@ -696,33 +696,33 @@ export function PosHomePage() {
                 </ul>
               )}
 
-              <div className="space-y-1 border-t border-slate-200 pt-2 text-[11px]">
-                <div className="flex justify-between text-slate-500">
+              <div className="space-y-1 border-t border-line pt-2 text-xs">
+                <div className="flex justify-between text-fg-muted">
                   <span>Sous-total initial</span>
-                  <span className="font-mono tabular-nums">{formatUsd(totals.subtotal)}</span>
+                  <span className="tabular-nums">{formatUsd(totals.subtotal)}</span>
                 </div>
-                <div className="flex justify-between text-slate-500">
+                <div className="flex justify-between text-fg-muted">
                   <span>Remises automatiques</span>
-                  <span className="font-mono tabular-nums">−{formatUsd(totals.discount)}</span>
+                  <span className="tabular-nums">−{formatUsd(totals.discount)}</span>
                 </div>
-                <div className="flex justify-between pt-0.5 text-sm font-bold text-slate-900">
+                <div className="flex justify-between pt-0.5 text-sm font-bold text-fg-strong">
                   <span>Total à payer</span>
-                  <span className="font-mono tabular-nums">{formatUsd(totals.total)}</span>
+                  <span className="tabular-nums">{formatUsd(totals.total)}</span>
                 </div>
-                <p className="text-right font-mono text-[11px] text-slate-500">
+                <p className="text-right text-xs text-fg-muted tabular-nums">
                   Équivalent {formatCdf(totalDisplayCdf)} CDF (taux du jour)
                 </p>
               </div>
 
               <div className="space-y-2 pt-1">
-                <p className="text-[11px] leading-relaxed text-slate-500">
+                <p className="text-xs leading-relaxed text-fg-muted">
                   Paiement mixte USD / CDF, espèces ou Mobile Money — taux figé à la validation.
                 </p>
                 <button
                   type="button"
                   disabled={!canSell || cart.length === 0 || saleMutation.isPending}
                   onClick={openEncaissement}
-                  className="w-full rounded-lg bg-emerald-700 py-2.5 text-[11px] font-semibold text-white shadow-sm hover:bg-emerald-800 disabled:opacity-40"
+                  className="w-full rounded-control bg-ink py-2.5 text-xs font-semibold text-on-ink hover:bg-ink-hover disabled:opacity-40"
                 >
                   {saleMutation.isPending ? "Validation en cours…" : "Encaisser & valider la vente"}
                 </button>
@@ -736,37 +736,37 @@ export function PosHomePage() {
               title={`Session #${sessionQuery.data.id.slice(0, 8).toUpperCase()}`}
             />
 
-            <section aria-label="Mes 5 dernières ventes validées" className={`${posPanelClassName} text-[11px] text-slate-800`}>
-              <div className={`${posPanelHeaderClassName} border-b border-slate-200`}>
+            <section aria-label="Mes 5 dernières ventes validées" className={`${posPanelClassName} text-xs text-fg-strong`}>
+              <div className={`${posPanelHeaderClassName} border-b border-line`}>
                 <div className="min-w-0">
-                  <h2 className="text-xs font-semibold tracking-tight text-slate-900">Mes 5 dernières ventes validées</h2>
-                  <p className="mt-0.5 truncate font-mono text-[10px] text-slate-500">
+                  <h2 className="text-xs font-semibold tracking-tight text-fg-strong">Mes 5 dernières ventes validées</h2>
+                  <p className="mt-0.5 truncate font-mono text-[0.6875rem] text-fg-muted">
                     {user ? cashierDisplayName(user.firstName, user.lastName) : "—"} · Vérification rapide
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowSalesModal(true)}
-                  className="whitespace-nowrap font-mono text-[11px] font-medium text-slate-700 underline underline-offset-4 hover:text-slate-950"
+                  className="whitespace-nowrap font-mono text-xs font-medium text-fg underline underline-offset-4 hover:text-fg-strong"
                 >
                   Détails
                 </button>
               </div>
               <div className={`${posPanelBodyClassName} space-y-2 pt-2`}>
               {mySales.length === 0 ? (
-                <p className="py-2 text-center font-mono text-[10px] text-slate-500">
+                <p className="py-2 text-center font-mono text-[0.6875rem] text-fg-muted">
                   Aucune vente validée par votre compte sur cette session de caisse.
                 </p>
               ) : (
-                <div className="max-h-36 divide-y divide-slate-200/70 overflow-y-auto">
+                <div className="max-h-36 divide-y divide-line overflow-y-auto">
                   {mySales.map((sale) => (
                     <div
                       key={sale.id}
-                      className="-mx-1 flex items-center justify-between gap-1.5 rounded px-1 py-1.5 transition hover:bg-slate-100/80"
+                      className="-mx-1 flex items-center justify-between gap-1.5 rounded px-1 py-1.5 transition hover:bg-wash"
                     >
                       <div className="min-w-0">
-                        <p className="truncate font-mono text-[11px] font-semibold text-slate-900">{sale.number}</p>
-                        <p className="font-mono text-[10px] tabular-nums text-slate-500">
+                        <p className="truncate font-mono text-xs font-semibold text-fg-strong">{sale.number}</p>
+                        <p className="text-[0.6875rem] tabular-nums text-fg-muted">
                           {new Date(sale.completedAt).toLocaleTimeString("fr-FR", {
                             hour: "2-digit",
                             minute: "2-digit",
@@ -776,14 +776,14 @@ export function PosHomePage() {
                         </p>
                       </div>
                       <div className="flex shrink-0 items-center gap-1">
-                        <span className="font-mono text-[11px] font-bold tabular-nums text-slate-950">
+                        <span className="text-xs font-bold tabular-nums text-fg-strong">
                           {formatSaleCollected(sale)}
                         </span>
                         <button
                           type="button"
                           title="Vérifier le ticket"
                           onClick={() => void reprintListSale(sale.id, setReceiptSale)}
-                          className="rounded border border-slate-300 bg-white p-1 text-slate-700 transition hover:border-slate-900 hover:bg-slate-900 hover:text-white"
+                          className="rounded border border-line-strong bg-surface p-1 text-fg transition hover:border-ink hover:bg-ink hover:text-white"
                         >
                           <PrinterIcon className="size-3" />
                         </button>
@@ -799,15 +799,15 @@ export function PosHomePage() {
       ) : null}
 
       {sessionQuery.data && storeLabel ? (
-        <section className="rounded-xl border border-slate-200 bg-white p-5">
-          <h2 className="mb-3 text-base font-semibold text-slate-900">
+        <section className="rounded-panel border border-line bg-surface p-5">
+          <h2 className="mb-3 text-base font-semibold text-fg-strong">
             Historique des ventes — {storeLabel.name}
             {storeLabel.city ? ` — ${storeLabel.city}` : ""}
           </h2>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] border-collapse text-left text-xs">
+            <table className="ey-table min-w-[720px]">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-500">
+                <tr className="border-b border-line text-fg-muted">
                   <th className="py-2 font-medium">N° Ticket</th>
                   <th className="py-2 font-medium">Date</th>
                   <th className="py-2 font-medium">Caissier</th>
@@ -817,10 +817,10 @@ export function PosHomePage() {
                   <th className="py-2 text-right font-medium">Ticket</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {(storeHistoryQuery.data?.items ?? []).length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-6 text-center text-slate-500">
+                    <td colSpan={7} className="py-6 text-center text-fg-muted">
                       {storeHistoryQuery.isLoading
                         ? "Chargement…"
                         : "Aucune vente enregistrée sur cette session de caisse."}
@@ -828,25 +828,25 @@ export function PosHomePage() {
                   </tr>
                 ) : (
                   storeHistoryQuery.data?.items.map((sale) => (
-                    <tr key={sale.id} className="hover:bg-slate-50/70">
-                      <td className="py-2.5 font-mono font-semibold text-slate-900">{sale.number}</td>
-                      <td className="py-2.5 text-slate-500">
+                    <tr key={sale.id} className="hover:bg-wash">
+                      <td className="py-2.5 font-mono font-semibold text-fg-strong">{sale.number}</td>
+                      <td className="py-2.5 text-fg-muted">
                         {new Date(sale.completedAt).toLocaleString("fr-FR")}
                       </td>
-                      <td className="py-2.5 text-slate-700">{sale.cashierName}</td>
-                      <td className="py-2.5 text-slate-600">
+                      <td className="py-2.5 text-fg">{sale.cashierName}</td>
+                      <td className="py-2.5 text-fg-muted">
                         {formatSalePaymentLabel(sale)}
                         {sale.primaryPayment?.providerReference ? ` · ${sale.primaryPayment.providerReference}` : ""}
                       </td>
-                      <td className="py-2.5 text-right font-mono tabular-nums text-slate-900">{formatUsd(sale.total)}</td>
-                      <td className="py-2.5 text-right font-mono font-semibold tabular-nums text-slate-900">
+                      <td className="py-2.5 text-right tabular-nums text-fg-strong">{formatUsd(sale.total)}</td>
+                      <td className="py-2.5 text-right font-semibold tabular-nums text-fg-strong">
                         {formatSaleCollected(sale)}
                       </td>
                       <td className="py-2.5 text-right">
                         <button
                           type="button"
                           onClick={() => void reprintListSale(sale.id, setReceiptSale)}
-                          className="inline-flex items-center gap-1 rounded border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
+                          className="inline-flex items-center gap-1 rounded border border-line px-2.5 py-1 text-xs font-medium text-fg hover:bg-wash"
                         >
                           <PrinterIcon className="size-3" />
                           Ticket
@@ -859,7 +859,7 @@ export function PosHomePage() {
             </table>
           </div>
           {storeHistoryQuery.data ? (
-            <div className="mt-4 border-t border-slate-100 pt-3">
+            <div className="mt-4 border-t border-line pt-3">
               <Pagination
                 page={storeHistoryQuery.data.page}
                 totalPages={storeHistoryQuery.data.totalPages}
@@ -893,7 +893,7 @@ function PosDisplayToggle({
   onChange: (mode: PosDisplayMode) => void;
 }) {
   return (
-    <div role="radiogroup" aria-label="Mode d'affichage du catalogue" className="flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+    <div role="radiogroup" aria-label="Mode d'affichage du catalogue" className="flex rounded-control border border-line bg-sunken p-0.5">
       {POS_DISPLAY_MODES.map((id) => {
         const selected = mode === id;
         const label = displayModeLabel(id);
@@ -904,8 +904,8 @@ function PosDisplayToggle({
             role="radio"
             aria-checked={selected}
             onClick={() => onChange(id)}
-            className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
-              selected ? "bg-slate-900 text-white" : "text-slate-600 hover:text-slate-900"
+            className={`rounded-control px-3 py-1.5 text-xs font-semibold ${
+              selected ? "bg-ink text-on-ink" : "text-fg-muted hover:text-fg-strong"
             }`}
           >
             {label}
@@ -935,30 +935,30 @@ function PosProductRow({ product, onAdd }: { product: PosCatalogItem; onAdd: () 
     <button
       type="button"
       onClick={onAdd}
-      className={`flex w-full items-center gap-3 border-b border-slate-100 px-3 py-2 text-left last:border-b-0 ${
-        blocked ? "opacity-70 hover:bg-red-50" : "hover:bg-slate-50"
+      className={`flex w-full items-center gap-3 border-b border-line px-3 py-2 text-left last:border-b-0 ${
+        blocked ? "opacity-70 hover:bg-danger-soft" : "hover:bg-wash"
       }`}
     >
-      <div className="size-12 shrink-0 overflow-hidden rounded-md bg-slate-100">
+      <div className="size-12 shrink-0 overflow-hidden rounded-control bg-sunken">
         <ProductPhoto url={product.photoUrl} name={product.name} />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-slate-900">{product.name}</p>
-        <p className="truncate font-mono text-[11px] text-slate-500">
+        <p className="truncate text-sm font-semibold text-fg-strong">{product.name}</p>
+        <p className="truncate font-mono text-xs text-fg-muted">
           {product.reference}
           {product.barcode ? ` · ${product.barcode}` : ""}
         </p>
       </div>
-      <div className="hidden shrink-0 text-right font-mono text-[11px] sm:block">
+      <div className="hidden shrink-0 text-right font-mono text-xs sm:block">
         {!product.isAuthorized ? (
-          <span className="font-semibold text-red-700">Bloqué</span>
+          <span className="font-semibold text-danger">Bloqué</span>
         ) : product.stock <= 0 ? (
-          <span className="font-semibold text-red-700">Rupture</span>
+          <span className="font-semibold text-danger">Rupture</span>
         ) : (
-          <span className="text-emerald-700">Stock {product.stock}</span>
+          <span className="text-success">Stock {product.stock}</span>
         )}
       </div>
-      <p className="shrink-0 font-mono text-sm font-bold tabular-nums text-slate-900">
+      <p className="shrink-0 text-sm font-bold tabular-nums text-fg-strong">
         {product.isAuthorized ? formatUsd(product.finalPrice) : "—"}
       </p>
     </button>
@@ -971,39 +971,39 @@ function PosProductCard({ product, onAdd }: { product: PosCatalogItem; onAdd: ()
     <button
       type="button"
       onClick={onAdd}
-      className={`flex h-full flex-col overflow-hidden rounded-lg border bg-white text-left shadow-sm transition ${
-        blocked ? "border-slate-200 opacity-75 hover:border-red-300" : "border-slate-200 hover:border-slate-900"
+      className={`flex h-full flex-col overflow-hidden rounded-control border bg-surface text-left transition ${
+        blocked ? "border-line opacity-75 hover:border-danger/25" : "border-line hover:border-ink"
       }`}
     >
-      <div className="relative h-24 w-full shrink-0 overflow-hidden bg-slate-100 sm:h-[6.5rem]">
+      <div className="relative h-24 w-full shrink-0 overflow-hidden bg-sunken sm:h-[6.5rem]">
         <ProductPhoto url={product.photoUrl} name={product.name} />
       </div>
       <div className="flex min-h-0 flex-1 flex-col justify-between gap-1.5 p-2.5">
         <div className="min-w-0">
-          <p className="truncate font-mono text-[10px] text-slate-400">
+          <p className="truncate font-mono text-[0.6875rem] text-fg-subtle">
             {product.reference}
             {product.barcode ? ` · ${product.barcode}` : ""}
           </p>
-          <p className="mt-0.5 line-clamp-2 text-xs font-semibold leading-snug text-slate-900">{product.name}</p>
+          <p className="mt-0.5 line-clamp-2 text-xs font-semibold leading-snug text-fg-strong">{product.name}</p>
         </div>
-        <div className="flex items-end justify-between gap-1 border-t border-slate-100 pt-1.5">
+        <div className="flex items-end justify-between gap-1 border-t border-line pt-1.5">
           <div className="min-w-0">
             {product.discountPercent > 0 ? (
-              <p className="truncate font-mono text-[10px] text-slate-400 line-through">
+              <p className="truncate font-mono text-[0.6875rem] text-fg-subtle line-through">
                 {formatUsd(product.officialPrice)} (−{product.discountPercent} %)
               </p>
             ) : null}
-            <p className="font-mono text-xs font-bold tabular-nums text-slate-900">
+            <p className="text-xs font-bold tabular-nums text-fg-strong">
               {product.isAuthorized ? formatUsd(product.finalPrice) : "Non autorisé"}
             </p>
           </div>
-          <div className="shrink-0 text-right font-mono text-[10px] tabular-nums leading-tight">
+          <div className="shrink-0 text-right text-[0.6875rem] tabular-nums leading-tight">
             {!product.isAuthorized ? (
-              <span className="font-semibold text-red-700">Bloqué</span>
+              <span className="font-semibold text-danger">Bloqué</span>
             ) : product.stock <= 0 ? (
-              <span className="font-semibold text-red-700">Rupture (0)</span>
+              <span className="font-semibold text-danger">Rupture (0)</span>
             ) : (
-              <span className="font-medium text-emerald-700">Stock : {product.stock}</span>
+              <span className="font-medium text-success">Stock : {product.stock}</span>
             )}
           </div>
         </div>
@@ -1027,33 +1027,33 @@ function RecentSalesModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="pos-recent-sales-title"
-        className="max-h-[80vh] w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
+        className="max-h-[80vh] w-full max-w-md overflow-hidden rounded-panel border border-line bg-surface shadow-float"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-          <h2 id="pos-recent-sales-title" className="text-sm font-semibold text-slate-900">
+        <div className="flex items-center justify-between border-b border-line px-4 py-3">
+          <h2 id="pos-recent-sales-title" className="text-sm font-semibold text-fg-strong">
             Mes 5 dernières ventes
           </h2>
-          <button type="button" onClick={onClose} className="text-slate-500 hover:text-slate-800" aria-label="Fermer">
+          <button type="button" onClick={onClose} className="text-fg-muted hover:text-fg-strong" aria-label="Fermer">
             ×
           </button>
         </div>
-        <ul className="max-h-[60vh] divide-y divide-slate-100 overflow-y-auto">
+        <ul className="max-h-[60vh] divide-y divide-line overflow-y-auto">
           {sales.length === 0 ? (
-            <li className="px-4 py-8 text-center text-xs text-slate-500">Aucune vente sur cette session de caisse.</li>
+            <li className="px-4 py-8 text-center text-xs text-fg-muted">Aucune vente sur cette session de caisse.</li>
           ) : (
             sales.map((sale) => (
               <li key={sale.id} className="flex items-center justify-between gap-2 px-4 py-3 text-xs">
                 <div>
-                  <p className="font-mono font-semibold text-slate-900">{sale.number}</p>
-                  <p className="text-slate-500">
+                  <p className="font-mono font-semibold text-fg-strong">{sale.number}</p>
+                  <p className="text-fg-muted">
                     {new Date(sale.completedAt).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })} ·{" "}
                     {formatUsd(sale.total)}
                   </p>
                 </div>
                 <button
                   type="button"
-                  className="font-medium text-slate-700 underline"
+                  className="font-medium text-fg underline"
                   onClick={async () => {
                     const detail = await fetchSale(sale.id);
                     onReprint(detail);
@@ -1085,7 +1085,7 @@ function QtyButton({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="rounded border border-slate-200 px-1.5 py-0.5 text-xs hover:bg-slate-100"
+      className="rounded border border-line px-1.5 py-0.5 text-xs hover:bg-wash"
     >
       {children}
     </button>
@@ -1170,7 +1170,7 @@ function TruckInIcon() {
   );
 }
 
-function BagIcon({ className = "size-4 text-slate-700" }: { className?: string }) {
+function BagIcon({ className = "size-4 text-fg" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden>
       <path d="M6 8h12l-1 13H7L6 8z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />

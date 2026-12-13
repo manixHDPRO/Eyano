@@ -65,9 +65,8 @@ export function PaymentsListPage() {
   const summary = summaryQuery.data;
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <PageHeader
-        eyebrow="Finance"
         title="Encaissements"
         description="Registre des lignes de paiement figées (USD / CDF, taux snapshot sur chaque ligne CDF). Lecture seule — la saisie se fait sur la caisse /pos."
         actions={
@@ -112,8 +111,8 @@ export function PaymentsListPage() {
 
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 bg-slate-50/80 px-4 py-4">
+      <section className="overflow-hidden rounded-panel border border-line bg-surface">
+        <div className="border-b border-line bg-sunken px-4 py-4">
           <div className="grid gap-3 lg:grid-cols-12 lg:items-end">
             <label className="lg:col-span-3">
               <span className={filterLabelClassName}>Recherche</span>
@@ -219,9 +218,9 @@ export function PaymentsListPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[880px] border-collapse text-left text-xs">
+          <table className="ey-table min-w-[880px]">
             <thead>
-              <tr className="border-b border-slate-200 text-[11px] font-medium uppercase tracking-wide text-slate-500">
+              <tr className="border-b border-line text-xs font-medium text-fg-muted">
                 <th className="px-4 py-3">Date encaissement</th>
                 <th className="px-4 py-3">Vente</th>
                 <th className="px-4 py-3">Boutique · caissier</th>
@@ -231,16 +230,16 @@ export function PaymentsListPage() {
                 <th className="px-4 py-3">Taux figé</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {listQuery.isLoading ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-slate-500">
+                  <td colSpan={7} className="px-4 py-10 text-center text-fg-muted">
                     Chargement des encaissements…
                   </td>
                 </tr>
               ) : items.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-slate-500">
+                  <td colSpan={7} className="px-4 py-10 text-center text-fg-muted">
                     Aucune ligne de paiement pour ces filtres.
                   </td>
                 </tr>
@@ -252,7 +251,7 @@ export function PaymentsListPage() {
         </div>
 
         {listQuery.data ? (
-          <div className="border-t border-slate-200 px-4 py-3">
+          <div className="border-t border-line px-4 py-3">
             <Pagination
               page={listQuery.data.page}
               totalPages={listQuery.data.totalPages}
@@ -272,49 +271,49 @@ function PaymentRow({ row }: { row: PaymentListItem }) {
   const methodTone = paymentMethodTone(row.method);
 
   return (
-    <tr className="transition hover:bg-slate-50/80">
+    <tr className="transition hover:bg-wash">
       <td className="px-4 py-3 align-top">
-        <p className="font-mono tabular-nums text-slate-900">
+        <p className="tabular-nums text-fg-strong">
           {paid.toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" })}
         </p>
-        <p className="font-mono text-[11px] tabular-nums text-slate-500">
+        <p className="text-xs tabular-nums text-fg-muted">
           {paid.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
         </p>
       </td>
       <td className="px-4 py-3 align-top">
-        <Link to={`/admin/sales/${row.sale.id}`} className="font-mono text-sm font-semibold text-slate-900 hover:underline">
+        <Link to={`/admin/sales/${row.sale.id}`} className="font-mono text-sm font-semibold text-fg-strong hover:underline">
           {row.sale.number}
         </Link>
         <span className="mt-1 inline-flex">
           <StatusBadge label={saleStatusLabel(row.sale.status)} tone={saleStatusTone(row.sale.status)} />
         </span>
         {row.providerReference ? (
-          <p className="mt-1 max-w-[12rem] truncate font-mono text-[10px] text-slate-500" title={row.providerReference}>
+          <p className="mt-1 max-w-[12rem] truncate font-mono text-[0.6875rem] text-fg-muted" title={row.providerReference}>
             Réf. {row.providerReference}
           </p>
         ) : null}
       </td>
-      <td className="px-4 py-3 align-top text-slate-700">
+      <td className="px-4 py-3 align-top text-fg">
         <p className="font-medium">{row.store.code}</p>
-        <p className="text-[11px] text-slate-500">{row.store.name}</p>
-        <p className="mt-0.5 text-[11px] text-slate-500">{row.cashierName}</p>
+        <p className="text-xs text-fg-muted">{row.store.name}</p>
+        <p className="mt-0.5 text-xs text-fg-muted">{row.cashierName}</p>
       </td>
       <td className="px-4 py-3 align-top">
         <span
-          className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold ${methodTone}`}
+          className={`inline-flex rounded-control px-2 py-0.5 text-xs font-semibold ${methodTone}`}
         >
           {PAYMENT_METHOD_LABELS[row.method]}
         </span>
-        <p className="mt-1 font-mono text-[10px] text-slate-500">{row.currency}</p>
+        <p className="mt-1 font-mono text-[0.6875rem] text-fg-muted">{row.currency}</p>
       </td>
-      <td className="px-4 py-3 align-top text-right font-mono tabular-nums text-slate-900">
+      <td className="px-4 py-3 align-top text-right tabular-nums text-fg-strong">
         {row.currency === "USD" ? formatUsd(row.amount) : formatCdf(row.amount)}
-        <span className="ml-1 text-[10px] text-slate-500">{row.currency}</span>
+        <span className="ml-1 text-[0.6875rem] text-fg-muted">{row.currency}</span>
       </td>
-      <td className="px-4 py-3 align-top text-right font-mono text-sm font-semibold tabular-nums text-slate-900">
+      <td className="px-4 py-3 align-top text-right text-sm font-semibold tabular-nums text-fg-strong">
         {formatUsd(row.amountUsd)}
       </td>
-      <td className="px-4 py-3 align-top font-mono text-[11px] text-slate-600">
+      <td className="px-4 py-3 align-top font-mono text-xs text-fg-muted">
         {row.rateSnapshot != null ? `${row.rateSnapshot.toLocaleString("fr-FR")} CDF` : "—"}
       </td>
     </tr>
@@ -324,13 +323,13 @@ function PaymentRow({ row }: { row: PaymentListItem }) {
 function paymentMethodTone(method: PaymentMethod): string {
   switch (method) {
     case "CASH":
-      return "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200";
+      return "bg-success-soft text-success ring-1 ring-success/25";
     case "MPESA":
-      return "bg-red-50 text-red-900 ring-1 ring-red-200";
+      return "bg-danger-soft text-danger ring-1 ring-danger/25";
     case "ORANGE_MONEY":
-      return "bg-orange-50 text-orange-900 ring-1 ring-orange-200";
+      return "bg-warn-soft text-warn ring-1 ring-warn/25";
     case "AIRTEL_MONEY":
-      return "bg-sky-50 text-sky-900 ring-1 ring-sky-200";
+      return "bg-info-soft text-info ring-1 ring-info/25";
     default: {
       const _exhaustive: never = method;
       return _exhaustive;
@@ -341,17 +340,17 @@ function paymentMethodTone(method: PaymentMethod): string {
 function Kpi(props: { label: string; value: string; hint: string; emphasize?: boolean }) {
   return (
     <article
-      className={`rounded-2xl border p-4 ${
-        props.emphasize ? "border-slate-300 bg-slate-900 text-white" : "border-slate-200 bg-white"
+      className={`rounded-panel border p-4 ${
+        props.emphasize ? "border-line-strong bg-ink text-on-ink" : "border-line bg-surface"
       }`}
     >
-      <p className={`text-[10px] font-semibold uppercase tracking-widest ${props.emphasize ? "text-slate-400" : "text-slate-500"}`}>
+      <p className={`text-xs font-semibold ${props.emphasize ? "text-fg-subtle" : "text-fg-muted"}`}>
         {props.label}
       </p>
-      <p className={`mt-1 text-lg font-semibold tabular-nums ${props.emphasize ? "text-white" : "text-slate-900"}`}>
+      <p className={`mt-1 text-lg font-semibold tabular-nums ${props.emphasize ? "text-white" : "text-fg-strong"}`}>
         {props.value}
       </p>
-      <p className={`text-xs ${props.emphasize ? "text-slate-400" : "text-slate-500"}`}>{props.hint}</p>
+      <p className={`text-xs ${props.emphasize ? "text-fg-subtle" : "text-fg-muted"}`}>{props.hint}</p>
     </article>
   );
 }
