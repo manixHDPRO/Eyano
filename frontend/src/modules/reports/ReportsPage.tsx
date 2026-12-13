@@ -14,9 +14,11 @@ import {
   YAxis,
 } from "recharts";
 import { StatusBadge } from "../../components/StatusBadge";
-import { ghostLinkClassName, linkButtonClassName } from "../../components/ui/Button";
+import { Button, ghostLinkClassName } from "../../components/ui/Button";
+import { Menu } from "../../components/ui/Menu";
+import { useTheme } from "../theme/ThemeProvider";
 import { Alert } from "../../components/ui/Alert";
-import { filterInputClassName, filterLabelClassName } from "../../components/ui/form-styles";
+import { fieldClassName, filterInputClassName, filterLabelClassName } from "../../components/ui/form-styles";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { formatApiErrorMessage } from "../../lib/api/errors";
 import {
@@ -51,6 +53,7 @@ import {
 } from "./reports-display";
 
 export function ReportsPage() {
+  const { theme: chartTheme } = useTheme();
   const { user } = useAuth();
   const { pushToast } = useToast();
   const [period, setPeriod] = useState<ReportsPeriodPreset>("30d");
@@ -161,69 +164,72 @@ export function ReportsPage() {
           description="Synthèses commerciales, valorisation des stocks et écarts de caisse. Les chiffres respectent votre périmètre boutique et la période sélectionnée."
           actions={
             <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                className={ghostLinkClassName}
-                onClick={() => overviewQuery.refetch()}
-                disabled={overviewQuery.isFetching}
-              >
+              <Button variant="quiet" onClick={() => void overviewQuery.refetch()} loading={overviewQuery.isFetching}>
                 {overviewQuery.isFetching ? "Actualisation…" : "Actualiser"}
-              </button>
-              <button
-                type="button"
-                className={ghostLinkClassName}
-                disabled={!data || exportPending !== null}
-                onClick={() => void runExport("sales", () => downloadReportsSalesExcel(exportParams))}
-              >
-                {exportPending === "sales" ? "Excel…" : "Excel ventes"}
-              </button>
-              <button
-                type="button"
-                className={ghostLinkClassName}
-                disabled={!data?.stock || exportPending !== null}
-                onClick={() => void runExport("stocks", () => downloadReportsStocksExcel(exportParams))}
-              >
-                {exportPending === "stocks" ? "Excel…" : "Excel stocks"}
-              </button>
-              <button
-                type="button"
-                className={ghostLinkClassName}
-                disabled={!data || exportPending !== null}
-                onClick={() => void runExport("pdf", () => downloadReportsOverviewPdf(exportParams))}
-              >
-                {exportPending === "pdf" ? "PDF…" : "PDF synthèse"}
-              </button>
-              <button
-                type="button"
-                className={ghostLinkClassName}
-                disabled={!data}
-                onClick={() => data && exportSalesCsv(data)}
-              >
-                CSV ventes
-              </button>
-              <button
-                type="button"
-                className={ghostLinkClassName}
-                disabled={!data?.stock}
-                onClick={() => data?.stock && exportStockCsv(data)}
-              >
-                CSV stocks
-              </button>
-              <button type="button" className={linkButtonClassName} disabled={!data} onClick={() => window.print()}>
+              </Button>
+              <Menu
+                label="Exporter"
+                sections={[
+                  {
+                    title: "Ventes",
+                    items: [
+                      {
+                        label: "Excel des ventes",
+                        hint: ".xlsx",
+                        disabled: !data || exportPending !== null,
+                        busy: exportPending === "sales",
+                        onSelect: () => void runExport("sales", () => downloadReportsSalesExcel(exportParams)),
+                      },
+                      { label: "CSV des ventes", hint: ".csv", disabled: !data, onSelect: () => data && exportSalesCsv(data) },
+                    ],
+                  },
+                  {
+                    title: "Stocks",
+                    items: [
+                      {
+                        label: "Excel des stocks",
+                        hint: ".xlsx",
+                        disabled: !data?.stock || exportPending !== null,
+                        busy: exportPending === "stocks",
+                        onSelect: () => void runExport("stocks", () => downloadReportsStocksExcel(exportParams)),
+                      },
+                      {
+                        label: "CSV des stocks",
+                        hint: ".csv",
+                        disabled: !data?.stock,
+                        onSelect: () => data?.stock && exportStockCsv(data),
+                      },
+                    ],
+                  },
+                  {
+                    title: "Synthèse",
+                    items: [
+                      {
+                        label: "PDF de synthèse",
+                        hint: ".pdf",
+                        disabled: !data || exportPending !== null,
+                        busy: exportPending === "pdf",
+                        onSelect: () => void runExport("pdf", () => downloadReportsOverviewPdf(exportParams)),
+                      },
+                    ],
+                  },
+                ]}
+              />
+              <Button disabled={!data} onClick={() => window.print()}>
                 Imprimer
-              </button>
+              </Button>
             </div>
           }
         />
 
-        <div className="mt-6 flex flex-wrap items-end gap-4 rounded-panel border border-line bg-surface p-4">
+        <div className="mt-6 flex flex-wrap items-end gap-4 rounded-panel border border-line bg-surface px-5 py-4">
           <div>
-            <label className={filterLabelClassName} htmlFor="reports-period">
+            <label className={`${filterLabelClassName} block`} htmlFor="reports-period">
               Période
             </label>
             <select
               id="reports-period"
-              className={filterInputClassName}
+              className={`${fieldClassName} mt-1.5 min-w-48`}
               value={period}
               onChange={(event) => setPeriod(event.target.value as ReportsPeriodPreset)}
             >
@@ -236,12 +242,12 @@ export function ReportsPage() {
           </div>
           {storeOptions.length > 0 ? (
             <div>
-              <label className={filterLabelClassName} htmlFor="reports-store">
+              <label className={`${filterLabelClassName} block`} htmlFor="reports-store">
                 Boutique
               </label>
               <select
                 id="reports-store"
-                className={filterInputClassName}
+                className={`${fieldClassName} mt-1.5 min-w-56`}
                 value={storeId}
                 onChange={(event) => setStoreId(event.target.value)}
               >
@@ -255,7 +261,7 @@ export function ReportsPage() {
             </div>
           ) : null}
           {data ? (
-            <div className="ml-auto text-right text-xs text-fg-muted">
+            <div className="ml-auto text-right text-[0.8125rem] text-fg-muted">
               <p>
                 Période : <span className="font-medium text-fg">{formatReportsPeriodLabel(period)}</span>
               </p>
@@ -377,16 +383,16 @@ export function ReportsPage() {
                 ) : (
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={data.byStore} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                      <CartesianGrid stroke={chartTheme.grid} vertical={false} />
                       <XAxis dataKey="name" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
                       <YAxis tick={{ fontSize: 11 }} axisLine={false} tickLine={false} width={48} />
                       <Tooltip
                         formatter={(value) => formatUsd(Number(value ?? 0))}
-                        contentStyle={{ borderRadius: 12, border: "1px solid #e2e8f0", fontSize: 12 }}
+                        contentStyle={{ borderRadius: 10, border: `1px solid ${chartTheme.tooltipBorder}`, background: chartTheme.tooltipBg, color: chartTheme.tooltipText, fontSize: 13 }}
                       />
                       <Legend wrapperStyle={{ fontSize: 12 }} />
-                      <Bar dataKey="revenueUsd" name="CA USD" fill="#0f172a" radius={[4, 4, 0, 0]} />
-                      <Bar dataKey="expensesUsd" name="Dépenses USD" fill="#d97706" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="revenueUsd" name="CA USD" fill={chartTheme.chartRevenue} radius={[4, 4, 0, 0]} maxBarSize={40} />
+                      <Bar dataKey="expensesUsd" name="Dépenses USD" fill={chartTheme.chartStock} radius={[4, 4, 0, 0]} maxBarSize={40} />
                     </BarChart>
                   </ResponsiveContainer>
                 )}
@@ -405,7 +411,7 @@ export function ReportsPage() {
                         <p className="font-semibold text-fg-strong">{row.label}</p>
                         <p className="text-xs text-fg-muted">{row.count} ligne(s)</p>
                       </div>
-                      <p className="font-mono font-semibold tabular-nums text-fg-strong">{formatUsd(row.totalUsd)}</p>
+                      <p className="font-semibold tabular-nums text-fg-strong">{formatUsd(row.totalUsd)}</p>
                     </li>
                   ))
                 )}
@@ -451,9 +457,9 @@ export function ReportsPage() {
                       <tr key={row.productId}>
                         <td className="px-4 py-2.5 font-mono text-fg-muted">{row.reference}</td>
                         <td className="px-4 py-2.5 font-medium text-fg-strong">{row.name}</td>
-                        <td className="px-4 py-2.5 text-right font-mono tabular-nums">{row.qtySold}</td>
-                        <td className="px-4 py-2.5 text-right font-mono tabular-nums">{formatUsd(row.revenueUsd)}</td>
-                        <td className="px-4 py-2.5 text-right font-mono tabular-nums text-success">
+                        <td className="px-4 py-2.5 text-right tabular-nums">{row.qtySold}</td>
+                        <td className="px-4 py-2.5 text-right tabular-nums">{formatUsd(row.revenueUsd)}</td>
+                        <td className="px-4 py-2.5 text-right tabular-nums text-success">
                           {formatUsd(row.marginUsd)}
                         </td>
                       </tr>
@@ -525,11 +531,11 @@ export function ReportsPage() {
                           <td className="px-4 py-2.5 font-mono text-fg-muted">{row.reference}</td>
                           <td className="px-4 py-2.5 font-medium text-fg-strong">{row.name}</td>
                           {data.stock!.showWarehouse ? (
-                            <td className="px-4 py-2.5 text-right font-mono tabular-nums">{row.warehouseQty}</td>
+                            <td className="px-4 py-2.5 text-right tabular-nums">{row.warehouseQty}</td>
                           ) : null}
-                          <td className="px-4 py-2.5 text-right font-mono tabular-nums">{row.storesQty}</td>
-                          <td className="px-4 py-2.5 text-right font-mono font-semibold tabular-nums">{row.totalQty}</td>
-                          <td className="px-4 py-2.5 text-right font-mono tabular-nums">{formatUsd(row.valuationUsd)}</td>
+                          <td className="px-4 py-2.5 text-right tabular-nums">{row.storesQty}</td>
+                          <td className="px-4 py-2.5 text-right font-semibold tabular-nums">{row.totalQty}</td>
+                          <td className="px-4 py-2.5 text-right tabular-nums">{formatUsd(row.valuationUsd)}</td>
                         </tr>
                       ))
                     )}
@@ -582,7 +588,7 @@ export function ReportsPage() {
                               new Date(row.closedAt),
                             )}
                           </td>
-                          <td className="px-4 py-2.5 text-right font-mono tabular-nums">
+                          <td className="px-4 py-2.5 text-right tabular-nums">
                             <VarianceBadge usd={row.varianceUsd} cdf={row.varianceCdf} />
                           </td>
                         </tr>
@@ -629,7 +635,7 @@ export function ReportsPage() {
                         <p className="truncate text-xs text-fg-muted">{row.storeName}</p>
                       </div>
                       <div className="shrink-0 text-right">
-                        <p className="font-mono font-semibold tabular-nums text-fg-strong">{formatUsd(row.totalUsd)}</p>
+                        <p className="font-semibold tabular-nums text-fg-strong">{formatUsd(row.totalUsd)}</p>
                         <p className="text-xs text-fg-muted">
                           {new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short" }).format(
                             new Date(row.completedAt),
