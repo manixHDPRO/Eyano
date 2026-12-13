@@ -3,8 +3,19 @@
  * Toutes les variantes partagent la même base (couleurs, bordure, focus, états) ;
  * seules la taille et la densité changent.
  */
-const fieldBase =
-  "w-full rounded-control border border-line-strong bg-surface text-fg placeholder:text-fg-subtle outline-none transition-[border-color,box-shadow] hover:border-fg-subtle focus:border-ink focus:ring-3 focus:ring-focus/20 aria-[invalid=true]:border-danger aria-[invalid=true]:focus:ring-danger/20 disabled:cursor-not-allowed disabled:bg-sunken disabled:opacity-70 read-only:bg-sunken";
+const fieldSkin =
+  "rounded-control border border-line-strong bg-surface text-fg placeholder:text-fg-subtle outline-none transition-[border-color,box-shadow] hover:border-fg-subtle focus:border-ink focus:ring-3 focus:ring-focus/20 aria-[invalid=true]:border-danger aria-[invalid=true]:focus:ring-danger/20 disabled:cursor-not-allowed disabled:bg-sunken disabled:opacity-70 read-only:bg-sunken";
+
+const fieldBase = `w-full ${fieldSkin}`;
+
+/**
+ * Champ sans largeur ni marge, pour les barres d'outils et les cellules de tableau :
+ * la largeur est fixée par l'appelant (w-24, flex-1…), sans conflit avec `w-full`.
+ */
+export const fieldClassName = `h-10 px-3 text-sm ${fieldSkin}`;
+
+/** Variante haute (44 px) pour les saisies tactiles en caisse ou en réception. */
+export const touchFieldClassName = `h-11 px-3 text-sm ${fieldSkin}`;
 
 /** Champ standard des formulaires (40 px, 14 px). */
 export const inputClassName = `mt-1.5 h-10 px-3 text-sm ${fieldBase}`;

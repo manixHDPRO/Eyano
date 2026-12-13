@@ -21,9 +21,9 @@ import type { CountDraft } from "./inventory-count-table";
 import { inventorySessionDateLines, inventoryStatusLabel, locationLabel } from "./inventory-status";
 
 const hdGhostBtn =
-  "px-3 py-1.5 text-xs font-medium border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50";
+  "px-3 py-1.5 text-xs font-medium border border-line-strong rounded-control hover:bg-wash disabled:opacity-50";
 const hdPrimaryBtn =
-  "px-3.5 py-1.5 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 disabled:opacity-50";
+  "px-3.5 py-1.5 text-xs font-semibold text-on-ink bg-ink rounded-control hover:bg-ink-hover disabled:opacity-50";
 
 export function InventorySessionPanel({
   sessionId,
@@ -97,13 +97,13 @@ export function InventorySessionPanel({
 
   if (detailQuery.isLoading) {
     return (
-      <div className="py-12 text-center text-xs text-slate-500">Chargement de la session…</div>
+      <div className="py-12 text-center text-xs text-fg-muted">Chargement de la session…</div>
     );
   }
 
   if (detailQuery.isError || !detail) {
     return (
-      <div className="py-12 text-center text-xs text-red-600">
+      <div className="py-12 text-center text-xs text-danger">
         {formatApiErrorMessage(detailQuery.error, "Session introuvable.")}
       </div>
     );
@@ -114,13 +114,13 @@ export function InventorySessionPanel({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col justify-between gap-2 border-b border-slate-100 pb-3 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-2 border-b border-line pb-3 sm:flex-row sm:items-center">
         <div>
-          <h3 className="text-base font-semibold text-slate-900">
+          <h3 className="text-[1.0625rem] font-[650] text-fg-strong">
             {detail.reference} · {locationLabel(detail)}
           </h3>
-          <p className="text-xs text-slate-500">Statut : {inventoryStatusLabel(detail.status)}</p>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="text-xs text-fg-muted">Statut : {inventoryStatusLabel(detail.status)}</p>
+          <p className="mt-0.5 text-xs text-fg-muted">
             Début : {startLabel ?? "—"} · Fin :{" "}
             {endLabel ?? (detail.status === "DRAFT" || !startLabel ? "—" : "en cours")}
           </p>
@@ -193,7 +193,7 @@ export function InventorySessionPanel({
         <p className="pt-2 text-center">
           <button
             type="button"
-            className="text-xs text-slate-400 underline hover:text-slate-600"
+            className="text-xs text-fg-subtle underline hover:text-fg"
             disabled={busy}
             onClick={async () => {
               const ok = await confirm({

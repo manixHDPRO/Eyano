@@ -1,9 +1,9 @@
 import type { InventoryLine } from "../../lib/api/types";
 
 const countedInputClass =
-  "w-16 rounded border border-slate-300 px-2 py-1 text-right font-mono disabled:bg-slate-100";
+  "h-9 w-20 rounded-control border border-line-strong bg-surface px-2 text-right tabular-nums text-fg outline-none transition-[border-color,box-shadow] focus:border-ink focus:ring-3 focus:ring-focus/20 disabled:bg-sunken";
 const justificationInputClass =
-  "w-full min-w-[140px] rounded border border-slate-300 px-2 py-1 disabled:bg-slate-100";
+  "h-9 w-full min-w-[140px] rounded-control border border-line-strong bg-surface px-2.5 text-[0.8125rem] text-fg outline-none transition-[border-color,box-shadow] focus:border-ink focus:ring-3 focus:ring-focus/20 disabled:bg-sunken";
 
 export type CountDraft = Record<string, { physicalQty: string; justification: string }>;
 
@@ -20,9 +20,9 @@ export function InventoryCountTable({
 }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-left text-xs border-collapse">
+      <table className="ey-table">
         <thead>
-          <tr className="border-b border-slate-200 text-slate-500">
+          <tr className="border-b border-line text-fg-muted">
             <th className="py-2 pr-2 font-medium">Produit</th>
             <th className="py-2 font-medium text-right">Initial</th>
             <th className="py-2 font-medium text-right">Entrées</th>
@@ -33,7 +33,7 @@ export function InventoryCountTable({
             <th className="py-2 pl-3 font-medium">Justification</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-line">
           {lines.map((line) => (
             <InventoryCountRow
               key={line.id}
@@ -71,11 +71,11 @@ function InventoryCountRow({
   const outbound = line.salesQty + line.transfersOutQty + line.internalIssuesQty;
 
   return (
-    <tr className="text-slate-900">
-      <td className="py-2.5 pr-2 font-medium text-slate-900">{line.productName}</td>
-      <td className="py-2.5 text-right font-mono tabular-nums text-slate-500">{line.initialQty}</td>
-      <td className="py-2.5 text-right font-mono tabular-nums text-slate-500">{inbound}</td>
-      <td className="py-2.5 text-right font-mono tabular-nums text-slate-500">{outbound}</td>
+    <tr className="text-fg-strong">
+      <td className="py-2.5 pr-2 font-medium text-fg-strong">{line.productName}</td>
+      <td className="py-2.5 text-right font-mono tabular-nums text-fg-muted">{line.initialQty}</td>
+      <td className="py-2.5 text-right font-mono tabular-nums text-fg-muted">{inbound}</td>
+      <td className="py-2.5 text-right font-mono tabular-nums text-fg-muted">{outbound}</td>
       <td className="py-2.5 text-right font-mono tabular-nums font-semibold">{theoretical}</td>
       <td className="py-2.5 text-right">
         {readOnly ? (
@@ -95,14 +95,14 @@ function InventoryCountRow({
       </td>
       <td
         className={`py-2.5 text-right font-mono tabular-nums font-bold ${
-          variance !== 0 ? "text-red-700" : "text-slate-500"
+          variance !== 0 ? "text-danger" : "text-fg-muted"
         }`}
       >
         {variance > 0 ? `+${variance}` : variance}
       </td>
       <td className="py-2.5 pl-3">
         {readOnly ? (
-          <span className="text-slate-500">{line.justification ?? "—"}</span>
+          <span className="text-fg-muted">{line.justification ?? "—"}</span>
         ) : (
           <input
             type="text"

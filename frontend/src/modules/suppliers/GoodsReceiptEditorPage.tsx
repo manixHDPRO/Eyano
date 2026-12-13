@@ -206,9 +206,8 @@ export function GoodsReceiptEditorPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <PageHeader
-        eyebrow="Stocks"
         title={title}
         description="Saisissez le coût d’achat de chaque ligne : il est conservé sur le mouvement, sans modifier le tarif catalogue."
         actions={
@@ -228,7 +227,7 @@ export function GoodsReceiptEditorPage() {
       ) : null}
 
       <section className="grid gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-1 space-y-4 rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="lg:col-span-1 space-y-4 rounded-panel border border-line bg-surface p-4">
           <FormField label="Fournisseur" htmlFor="receipt-supplier">
             <select
               id="receipt-supplier"
@@ -275,7 +274,7 @@ export function GoodsReceiptEditorPage() {
           </FormField>
         </div>
 
-        <div className="lg:col-span-2 space-y-4 rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="lg:col-span-2 space-y-4 rounded-panel border border-line bg-surface p-4">
           {isDraft ? (
             <div>
               <FormField label="Ajouter un produit" htmlFor="receipt-product-search" hint="Recherchez par référence ou nom (min. 2 caractères)">
@@ -288,18 +287,18 @@ export function GoodsReceiptEditorPage() {
                 />
               </FormField>
               {productsQuery.data?.items.length ? (
-                <ul className="mt-2 rounded-lg border border-slate-200 bg-white text-sm">
+                <ul className="mt-2 rounded-control border border-line bg-surface text-sm">
                   {productsQuery.data.items.map((product) => (
                     <li key={product.id}>
                       <button
                         type="button"
-                        className="flex w-full justify-between gap-2 px-3 py-2 text-left hover:bg-slate-100"
+                        className="flex w-full justify-between gap-2 px-3 py-2 text-left hover:bg-wash"
                         onClick={() => addProduct(product.id, product.reference, product.name, product.purchasePrice)}
                       >
                         <span>
-                          <span className="font-mono text-slate-400">{product.reference}</span> — {product.name}
+                          <span className="font-mono text-fg-subtle">{product.reference}</span> — {product.name}
                         </span>
-                        <span className="text-slate-500">{product.purchasePrice} USD</span>
+                        <span className="text-fg-muted">{product.purchasePrice} USD</span>
                       </button>
                     </li>
                   ))}
@@ -308,9 +307,9 @@ export function GoodsReceiptEditorPage() {
             </div>
           ) : null}
 
-          <table className="w-full text-sm">
+          <table className="ey-table">
             <thead>
-              <tr className="text-left text-xs uppercase tracking-wide text-slate-500">
+              <tr>
                 <th className="pb-2">Produit</th>
                 <th className="pb-2 w-24">Qté</th>
                 <th className="pb-2 w-28">Coût USD</th>
@@ -319,9 +318,9 @@ export function GoodsReceiptEditorPage() {
             </thead>
             <tbody>
               {pagedLines.map((line) => (
-                <tr key={line.productId} className="border-t border-slate-100">
+                <tr key={line.productId} className="border-t border-line">
                   <td className="py-2">
-                    <span className="font-mono text-xs text-slate-400">{line.productReference}</span>
+                    <span className="font-mono text-xs text-fg-subtle">{line.productReference}</span>
                     <div>{line.productName ?? line.productId}</div>
                   </td>
                   <td className="py-2">
@@ -355,7 +354,7 @@ export function GoodsReceiptEditorPage() {
                     <td className="py-2 text-right">
                       <button
                         type="button"
-                        className="text-xs text-red-400 hover:underline"
+                        className="rounded-control px-2 py-1 text-[0.8125rem] font-semibold text-danger hover:bg-danger-soft"
                         onClick={() => removeLine(line.productId)}
                       >
                         Retirer
@@ -377,7 +376,7 @@ export function GoodsReceiptEditorPage() {
               />
             </div>
           ) : null}
-          {lines.length === 0 ? <p className="text-sm text-slate-500">Ajoutez au moins une ligne produit.</p> : null}
+          {lines.length === 0 ? <p className="text-sm text-fg-muted">Ajoutez au moins une ligne produit.</p> : null}
         </div>
       </section>
 

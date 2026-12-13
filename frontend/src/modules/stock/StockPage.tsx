@@ -3,7 +3,9 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { StatusBadge } from "../../components/StatusBadge";
 import { Alert } from "../../components/ui/Alert";
-import { Button, linkButtonClassName } from "../../components/ui/Button";
+import { Button, ghostLinkClassName } from "../../components/ui/Button";
+import { EmptyState } from "../../components/ui/EmptyState";
+import { Metric, MetricStrip } from "../../components/ui/Money";
 import { FormField, inputClassName, textareaClassName } from "../../components/ui/FormField";
 import { filterInputClassName, filterLabelClassName } from "../../components/ui/form-styles";
 import { PageHeader } from "../../components/ui/PageHeader";
@@ -132,24 +134,23 @@ export function StockPage() {
   const summary = summaryQuery.data;
   const kpiCards = useMemo(
     () => [
-      { label: "Lignes de solde", value: summary?.totalLevels ?? "—", tone: "neutral" as const },
-      { label: "Confortables", value: summary?.ok ?? "—", tone: "success" as const },
-      { label: "Sous seuil", value: summary?.low ?? "—", tone: "warning" as const },
-      { label: "Ruptures", value: summary?.stockout ?? "—", tone: "warning" as const },
+      { label: "Lignes de solde", value: summary?.totalLevels ?? "—", tone: "default" as const, hint: "Articles suivis par lieu" },
+      { label: "Confortables", value: summary?.ok ?? "—", tone: "success" as const, hint: "Au-dessus du seuil d’alerte" },
+      { label: "Sous le seuil", value: summary?.low ?? "—", tone: "warn" as const, hint: "À réapprovisionner" },
+      { label: "Ruptures", value: summary?.stockout ?? "—", tone: "danger" as const, hint: "Stock disponible nul" },
     ],
     [summary],
   );
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <PageHeader
-        eyebrow="Stocks"
-        title="Soldes & mouvements"
+        title="Soldes et mouvements"
         description="Consultez les soldes par lieu et l’historique des mouvements (grand livre). Alertes seuil et rupture."
         actions={
           <div className="flex flex-wrap gap-2">
             {canAdjust ? (
-              <Button type="button" onClick={() => setAdjustOpen((open) => !open)}>
+              <Button type="button" variant={adjustOpen ? "secondary" : "primary"} onClick={() => setAdjustOpen((open) => !open)}>
                 {adjustOpen ? "Fermer l’ajustement" : "Ajustement manuel"}
               </Button>
             ) : null}
@@ -163,37 +164,29 @@ export function StockPage() {
                 Réconciliation
               </Button>
             ) : null}
-            <Link to="/admin/central-warehouse" className={linkButtonClassName}>
+            <Link to="/admin/central-warehouse" className={ghostLinkClassName}>
               Entrepôt central
             </Link>
           </div>
         }
       />
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <MetricStrip label="Synthèse des soldes">
         {kpiCards.map((kpi) => (
-          <article
+          <Metric
             key={kpi.label}
-            className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
-          >
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{kpi.label}</p>
-            <p className="mt-2 text-3xl font-semibold tabular-nums text-slate-900">{kpi.value}</p>
-            {kpi.tone !== "neutral" ? (
-              <StatusBadge
-                label={kpi.tone === "success" ? "Sain" : "Surveillance"}
-                tone={kpi.tone === "success" ? "success" : "warning"}
-              />
-            ) : (
-              <p className="mt-2 text-xs text-slate-500">Temps réel API</p>
-            )}
-          </article>
+            label={kpi.label}
+            value={typeof kpi.value === "number" ? kpi.value.toLocaleString("fr-FR") : kpi.value}
+            tone={kpi.value === 0 ? "default" : kpi.tone}
+            hint={kpi.hint}
+          />
         ))}
-      </section>
+      </MetricStrip>
 
       {adjustOpen && canAdjust ? (
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="text-lg font-semibold text-slate-900">Ajustement manuel</h2>
-          <p className="mt-1 text-sm text-slate-400">
+        <section className="rounded-panel border border-line bg-surface p-5">
+          <h2 className="text-[1.0625rem] font-[650] text-fg-strong">Ajustement manuel</h2>
+          <p className="mt-1 text-sm text-fg-muted">
             Réservé à <span className="font-mono text-xs">stock.adjust</span> — trace audit + mouvement{" "}
             <span className="font-mono text-xs">MANUAL_ADJUSTMENT</span>.
           </p>
@@ -234,17 +227,17 @@ export function StockPage() {
                 />
               </FormField>
               {adjustProductLabel ? (
-                <p className="text-sm text-emerald-700">
+                <p className="text-sm text-success">
                   Sélectionné : <span className="font-mono">{adjustProductLabel}</span>
                 </p>
               ) : null}
               {adjustProductsQuery.data?.items.length ? (
-                <ul className="rounded-lg border border-slate-200 bg-white text-sm">
+                <ul className="rounded-control border border-line bg-surface text-sm">
                   {adjustProductsQuery.data.items.map((product) => (
                     <li key={product.id}>
                       <button
                         type="button"
-                        className="flex w-full justify-between gap-2 px-3 py-2 text-left hover:bg-slate-100"
+                        className="flex w-full justify-between gap-2 px-3 py-2 text-left hover:bg-wash"
                         onClick={() => {
                           setAdjustProductId(product.id);
                           setAdjustProductLabel(`${product.reference} — ${product.name}`);
@@ -252,7 +245,7 @@ export function StockPage() {
                         }}
                       >
                         <span>
-                          <span className="font-mono text-slate-400">{product.reference}</span> — {product.name}
+                          <span className="font-mono text-fg-subtle">{product.reference}</span> — {product.name}
                         </span>
                       </button>
                     </li>
@@ -339,16 +332,16 @@ export function StockPage() {
 
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
 
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3">
+      <section className="overflow-hidden rounded-panel border border-line bg-surface">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">
+            <h2 className="text-[1.0625rem] font-[650] text-fg-strong">
               {tab === "levels" ? "Soldes par lieu" : "Historique des mouvements"}
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-fg-muted">
               {tab === "levels"
                 ? "Quantités disponibles, réservées et alertes par entrepôt ou boutique."
-                : "Grand livre des entrées et sorties — filtres par lieu, type et article."}
+                : "Grand livre des entrées et sorties, filtrable par lieu, type et article."}
             </p>
           </div>
           <div className="eyano-segmented" role="tablist" aria-label="Vue stocks">
@@ -502,40 +495,75 @@ export function StockPage() {
         </div>
 
         {tab === "levels" ? (
-          <ul className="mt-4 divide-y divide-slate-100 border-t border-slate-100 pt-2">
-            {(levelsQuery.data?.items ?? []).map((row) => (
-              <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                <div className="min-w-0 space-y-0.5">
-                  <p className="text-xs leading-snug text-slate-900">
-                    <Link
-                      to={`/admin/products/${row.product.id}`}
-                      className="font-mono font-semibold hover:underline"
-                    >
-                      {row.product.reference}
-                    </Link>{" "}
-                    <span className="text-slate-500">— {row.product.name}</span>
-                  </p>
-                  <p className="text-[11px] leading-snug text-slate-500">
-                    {locationLabel(row)} · dispo {row.quantityAvailable} / {row.quantityOnHand} (réserve{" "}
-                    {row.quantityReserved}) · seuil {row.effectiveThreshold}
-                  </p>
-                </div>
-                <StatusBadge
-                  compact
-                  label={stockAlertLabel(row.alertStatus)}
-                  tone={stockAlertTone(row.alertStatus)}
-                />
-              </li>
-            ))}
+          <div className="-mx-4 mt-4 overflow-x-auto border-t border-line">
             {(levelsQuery.data?.items.length ?? 0) === 0 && !levelsQuery.isLoading ? (
-              <li className="py-10 text-center text-sm text-slate-500">Aucun solde pour ce filtre.</li>
-            ) : null}
-          </ul>
+              <EmptyState title="Aucun solde pour ce filtre." description="Élargissez la recherche ou changez de lieu." compact />
+            ) : (
+              <table className="ey-table min-w-[760px]">
+                <thead>
+                  <tr>
+                    <th scope="col">Article</th>
+                    <th scope="col">Lieu</th>
+                    <th scope="col" className="is-num">
+                      Disponible
+                    </th>
+                    <th scope="col" className="is-num">
+                      En main
+                    </th>
+                    <th scope="col" className="is-num">
+                      Réservé
+                    </th>
+                    <th scope="col" className="is-num">
+                      Seuil
+                    </th>
+                    <th scope="col">État</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(levelsQuery.data?.items ?? []).map((row) => (
+                    <tr key={row.id}>
+                      <td>
+                        <Link
+                          to={`/admin/products/${row.product.id}`}
+                          className="block max-w-[20rem] truncate font-semibold text-fg-strong hover:underline"
+                        >
+                          {row.product.name}
+                        </Link>
+                        <span className="font-mono text-[0.6875rem] text-fg-muted">{row.product.reference}</span>
+                      </td>
+                      <td className="text-fg-muted">{locationLabel(row)}</td>
+                      <td
+                        className={`is-num font-semibold ${
+                          row.alertStatus === "STOCKOUT"
+                            ? "text-danger"
+                            : row.alertStatus === "LOW"
+                              ? "text-warn"
+                              : "text-fg-strong"
+                        }`}
+                      >
+                        {row.quantityAvailable}
+                      </td>
+                      <td className="is-num">{row.quantityOnHand}</td>
+                      <td className="is-num text-fg-muted">{row.quantityReserved}</td>
+                      <td className="is-num text-fg-muted">{row.effectiveThreshold}</td>
+                      <td>
+                        <StatusBadge
+                          compact
+                          label={stockAlertLabel(row.alertStatus)}
+                          tone={stockAlertTone(row.alertStatus)}
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
         ) : (
-          <div className="mt-4 overflow-x-auto border-t border-slate-100 pt-2">
-            <table className="w-full border-collapse text-left text-xs">
+          <div className="-mx-4 mt-4 overflow-x-auto border-t border-line">
+            <table className="ey-table min-w-[820px]">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-slate-500">
+                <tr className="border-b border-line bg-sunken text-fg-muted">
                   <th className="px-3 py-2.5 font-medium">Date</th>
                   <th className="px-3 py-2.5 font-medium">Produit</th>
                   <th className="px-3 py-2.5 font-medium">Lieu</th>
@@ -544,28 +572,28 @@ export function StockPage() {
                   <th className="px-3 py-2.5 font-medium">Auteur / note</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {(movementsQuery.data?.items ?? []).map((row) => {
                   const signed = row.direction === "IN" ? row.quantity : -row.quantity;
                   return (
-                    <tr key={row.id} className="text-slate-700">
-                      <td className="whitespace-nowrap px-3 py-2.5 font-mono text-slate-500">
+                    <tr key={row.id} className="text-fg">
+                      <td className="whitespace-nowrap px-3 py-2.5 text-fg-muted tabular-nums">
                         {new Date(row.occurredAt).toLocaleString("fr-FR")}
                       </td>
                       <td className="px-3 py-2.5">
-                        <span className="font-mono text-slate-500">{row.product.reference}</span>
-                        <span className="ml-1 font-medium text-slate-900">{row.product.name}</span>
+                        <span className="font-mono text-fg-muted">{row.product.reference}</span>
+                        <span className="ml-1 font-medium text-fg-strong">{row.product.name}</span>
                       </td>
-                      <td className="px-3 py-2.5 text-slate-600">{locationLabel(row)}</td>
-                      <td className="px-3 py-2.5 text-slate-600">{movementTypeLabel(row.movementType)}</td>
+                      <td className="px-3 py-2.5 text-fg-muted">{locationLabel(row)}</td>
+                      <td className="px-3 py-2.5 text-fg-muted">{movementTypeLabel(row.movementType)}</td>
                       <td
                         className={`px-3 py-2.5 text-right font-mono font-semibold tabular-nums ${
-                          signed >= 0 ? "text-emerald-700" : "text-red-700"
+                          signed >= 0 ? "text-success" : "text-danger"
                         }`}
                       >
                         {signed > 0 ? `+${signed}` : signed}
                       </td>
-                      <td className="max-w-xs px-3 py-2.5 text-slate-500">
+                      <td className="max-w-xs px-3 py-2.5 text-fg-muted">
                         {row.createdBy.firstName} {row.createdBy.lastName}
                         {row.note ? ` · ${row.note}` : ""}
                       </td>
@@ -575,13 +603,13 @@ export function StockPage() {
               </tbody>
             </table>
             {(movementsQuery.data?.items.length ?? 0) === 0 && !movementsQuery.isLoading ? (
-              <p className="py-10 text-center text-sm text-slate-500">Aucun mouvement pour ce filtre.</p>
+              <EmptyState title="Aucun mouvement pour ce filtre." compact />
             ) : null}
           </div>
         )}
 
         {activeQuery.data ? (
-          <div className="mt-4">
+          <div className="-mx-4 -mb-4 mt-0 border-t border-line px-4 py-3">
             <Pagination
               page={activeQuery.data.page}
               totalPages={activeQuery.data.totalPages}

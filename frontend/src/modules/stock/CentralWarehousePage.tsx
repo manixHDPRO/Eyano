@@ -1,9 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
+import { StatusBadge } from "../../components/StatusBadge";
 import { Alert } from "../../components/ui/Alert";
-import { modalFieldClassName } from "../../components/ui/form-styles";
+import { Button } from "../../components/ui/Button";
+import { EmptyState } from "../../components/ui/EmptyState";
+import { FormField } from "../../components/ui/FormField";
+import { inputClassName } from "../../components/ui/form-styles";
+import { Modal, ModalFooter } from "../../components/ui/Modal";
+import { Metric, MetricStrip } from "../../components/ui/Money";
 import { PageHeader } from "../../components/ui/PageHeader";
+import { Table, TablePanel, Td, Th } from "../../components/ui/Table";
+import { formatUsdAmount } from "../../lib/money/format-amount";
 import { useToast } from "../../components/ui/Toast";
 import {
   fetchCentralWarehouseDashboard,
@@ -126,104 +134,66 @@ export function CentralWarehousePage() {
   const data = dashboardQuery.data;
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <PageHeader
-        eyebrow="Stocks"
         title="Entrepôt central"
         description="Approvisionnement central, valorisation et état du stock à l’entrepôt."
         actions={
-          <div className="flex flex-wrap items-center gap-2">
+          <>
             {canAdjust ? (
-              <button
-                type="button"
-                onClick={() => setShowAdjustModal(true)}
-                className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
-              >
-                Ajustement autorisé
-              </button>
+              <Button variant="secondary" onClick={() => setShowAdjustModal(true)}>
+                Ajuster un stock
+              </Button>
             ) : null}
             {canReceive ? (
-              <button
-                type="button"
-                onClick={() => setShowReceiveModal(true)}
-                className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-              >
-                Réception fournisseur
-              </button>
+              <Button onClick={() => setShowReceiveModal(true)}>Réception fournisseur</Button>
             ) : null}
-          </div>
+          </>
         }
       />
 
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
 
       {dashboardQuery.isLoading ? (
-        <div className="h-64 animate-pulse rounded-xl border border-slate-200 bg-white" />
+        <div className="flex flex-col gap-6" aria-busy="true">
+          <div className="ey-skeleton h-28 rounded-panel" />
+          <div className="ey-skeleton h-80 rounded-panel" />
+        </div>
       ) : data ? (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <article className="rounded-xl border border-slate-200 bg-white p-5">
-              <p className="text-xs font-medium text-slate-500">Stock total entrepôt</p>
-              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
-                {data.totalUnits.toLocaleString("fr-FR")} unités
-              </p>
-            </article>
-            <article className="rounded-xl border border-slate-200 bg-white p-5">
-              <p className="text-xs font-medium text-slate-500">Valorisation au prix d’achat</p>
-              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
-                {formatUsd(data.totalValuationUsd)}
-              </p>
-            </article>
-            <article className="rounded-xl border border-slate-200 bg-white p-5">
-              <p className="text-xs font-medium text-slate-500">Références sous seuil</p>
-              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-amber-700">
-                {data.lowStockCount} produit(s)
-              </p>
-            </article>
-          </div>
+          <MetricStrip label="Synthèse de l’entrepôt">
+            <Metric
+              label="Stock total"
+              value={
+                <>
+                  {data.totalUnits.toLocaleString("fr-FR")} <span className="text-sm font-semibold text-fg-muted">u.</span>
+                </>
+              }
+              hint={data.warehouse.name}
+            />
+            <Metric
+              label="Valorisation au prix d’achat"
+              value={
+                <>
+                  {formatUsdAmount(data.totalValuationUsd)}{" "}
+                  <span className="text-sm font-semibold text-fg-muted">USD</span>
+                </>
+              }
+              hint="Quantités × coût unitaire"
+            />
+            <Metric
+              label="Références sous le seuil"
+              value={data.lowStockCount.toLocaleString("fr-FR")}
+              tone={data.lowStockCount > 0 ? "warn" : "default"}
+              hint={data.lowStockCount > 0 ? "À réapprovisionner" : "Aucune alerte"}
+            />
+          </MetricStrip>
 
-          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-            <header className="border-b border-slate-200 px-5 py-3.5 text-sm font-semibold text-slate-900">
-              État du stock — {data.warehouse.name}
-            </header>
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left text-xs">
-                <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-slate-500">
-                    <th className="px-4 py-2.5 font-medium">Référence</th>
-                    <th className="px-4 py-2.5 font-medium">Désignation</th>
-                    <th className="px-4 py-2.5 text-right font-medium">Coût unitaire</th>
-                    <th className="px-4 py-2.5 text-right font-medium">Quantité</th>
-                    <th className="px-4 py-2.5 text-right font-medium">Valorisation</th>
-                    <th className="px-4 py-2.5 text-right font-medium">Statut</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {pagedStockRows.map((row) => (
-                    <tr key={row.productId} className="hover:bg-slate-50/70">
-                      <td className="px-4 py-2.5 font-mono text-slate-600">{row.reference}</td>
-                      <td className="px-4 py-2.5 font-medium text-slate-900">{row.name}</td>
-                      <td className="px-4 py-2.5 text-right font-mono tabular-nums">{formatUsd(row.purchasePriceUsd)}</td>
-                      <td className="px-4 py-2.5 text-right font-mono font-bold tabular-nums text-slate-900">
-                        {row.quantity}
-                      </td>
-                      <td className="px-4 py-2.5 text-right font-mono tabular-nums">{formatUsd(row.valuationUsd)}</td>
-                      <td className="px-4 py-2.5 text-right">
-                        {row.isStockout ? (
-                          <span className="font-semibold text-red-700">Rupture</span>
-                        ) : row.isLowStock ? (
-                          <span className="font-medium text-amber-700">Alerte (≤ {row.alertThreshold})</span>
-                        ) : (
-                          <span className="text-emerald-700">Nominal</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {stockRows.length > 0 ? (
-              <div className="border-t border-slate-200 px-4 py-3">
+          <TablePanel
+            title="État du stock"
+            description={data.warehouse.name}
+            footer={
+              stockRows.length > 0 ? (
                 <Pagination
                   page={stockPage}
                   totalPages={stockTotalPages}
@@ -231,156 +201,189 @@ export function CentralWarehousePage() {
                   onPageChange={setStockPage}
                   itemLabel="références"
                 />
-              </div>
-            ) : null}
-          </section>
+              ) : null
+            }
+          >
+            {stockRows.length === 0 ? (
+              <EmptyState title="Aucune référence en stock à l’entrepôt." compact />
+            ) : (
+              <Table minWidth="760px">
+                <thead>
+                  <tr>
+                    <Th>Article</Th>
+                    <Th numeric>Coût unitaire</Th>
+                    <Th numeric>Quantité</Th>
+                    <Th numeric>Valorisation</Th>
+                    <Th>État</Th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pagedStockRows.map((row) => (
+                    <tr key={row.productId}>
+                      <Td>
+                        <span className="block font-semibold text-fg-strong">{row.name}</span>
+                        <span className="font-mono text-[0.6875rem] text-fg-muted">{row.reference}</span>
+                      </Td>
+                      <Td numeric>{formatUsd(row.purchasePriceUsd)}</Td>
+                      <Td
+                        numeric
+                        className={`font-semibold ${row.isStockout ? "text-danger" : row.isLowStock ? "text-warn" : "text-fg-strong"}`}
+                      >
+                        {row.quantity.toLocaleString("fr-FR")}
+                      </Td>
+                      <Td numeric className="font-semibold text-fg-strong">
+                        {formatUsd(row.valuationUsd)}
+                      </Td>
+                      <Td>
+                        {row.isStockout ? (
+                          <StatusBadge compact tone="danger" label="Rupture" />
+                        ) : row.isLowStock ? (
+                          <StatusBadge compact tone="warning" label={`Seuil ${row.alertThreshold}`} />
+                        ) : (
+                          <StatusBadge compact tone="success" label="Normal" />
+                        )}
+                      </Td>
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+            )}
+          </TablePanel>
         </>
       ) : null}
 
       {showReceiveModal ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-5">
-            <h3 className="text-base font-semibold text-slate-900">Réception marchandise entrepôt</h3>
-            <form onSubmit={onReceiveSubmit} className="mt-4 space-y-2.5 text-xs">
-              <label className="block">
-                <span className="mb-1 block font-medium text-slate-700">Produit *</span>
-                <select
-                  required
-                  value={receiveForm.productId}
-                  onChange={(event) => setReceiveForm({ ...receiveForm, productId: event.target.value })}
-                  className={modalFieldClassName}
-                >
-                  {stockRows.map((row) => (
-                    <option key={row.productId} value={row.productId}>
-                      {row.reference} — {row.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="block">
-                <span className="mb-1 block font-medium text-slate-700">Fournisseur *</span>
-                <select
-                  required
-                  value={receiveForm.supplierId}
-                  onChange={(event) => setReceiveForm({ ...receiveForm, supplierId: event.target.value })}
-                  className={modalFieldClassName}
-                >
-                  {suppliers.map((supplier) => (
-                    <option key={supplier.id} value={supplier.id}>
-                      {supplier.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="block">
-                <span className="mb-1 block font-medium text-slate-700">Quantité reçue *</span>
-                <input
-                  type="number"
-                  min={1}
-                  required
-                  value={receiveForm.quantity}
-                  onChange={(event) => setReceiveForm({ ...receiveForm, quantity: event.target.value })}
-                  className={`${modalFieldClassName} font-mono tabular-nums`}
-                />
-              </label>
-              <label className="block">
-                <span className="mb-1 block font-medium text-slate-700">Bon de livraison / Notes</span>
-                <input
-                  type="text"
-                  value={receiveForm.notes}
-                  onChange={(event) => setReceiveForm({ ...receiveForm, notes: event.target.value })}
-                  className={modalFieldClassName}
-                />
-              </label>
-              <div className="flex justify-end gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setShowReceiveModal(false)}
-                  className="rounded-lg border border-slate-300 px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                >
-                  Annuler
-                </button>
-                <button
-                  type="submit"
-                  disabled={receiveMutation.isPending}
-                  className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
-                >
-                  {receiveMutation.isPending ? "…" : "Valider l’entrée"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <Modal
+          title="Réception de marchandise"
+          description="Entrée en stock à l’entrepôt central depuis un fournisseur."
+          onClose={() => setShowReceiveModal(false)}
+          busy={receiveMutation.isPending}
+        >
+          <form onSubmit={onReceiveSubmit} className="flex flex-col gap-4">
+            <FormField label="Produit" htmlFor="cw-receive-product">
+              <select
+                id="cw-receive-product"
+                required
+                value={receiveForm.productId}
+                onChange={(event) => setReceiveForm({ ...receiveForm, productId: event.target.value })}
+                className={inputClassName}
+              >
+                {stockRows.map((row) => (
+                  <option key={row.productId} value={row.productId}>
+                    {row.reference} — {row.name}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+            <FormField label="Fournisseur" htmlFor="cw-receive-supplier">
+              <select
+                id="cw-receive-supplier"
+                required
+                value={receiveForm.supplierId}
+                onChange={(event) => setReceiveForm({ ...receiveForm, supplierId: event.target.value })}
+                className={inputClassName}
+              >
+                {suppliers.map((supplier) => (
+                  <option key={supplier.id} value={supplier.id}>
+                    {supplier.name}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+            <FormField label="Quantité reçue" htmlFor="cw-receive-qty">
+              <input
+                id="cw-receive-qty"
+                type="number"
+                min={1}
+                required
+                value={receiveForm.quantity}
+                onChange={(event) => setReceiveForm({ ...receiveForm, quantity: event.target.value })}
+                className={`${inputClassName} tabular-nums`}
+              />
+            </FormField>
+            <FormField label="Bon de livraison ou notes" htmlFor="cw-receive-notes" optional>
+              <input
+                id="cw-receive-notes"
+                type="text"
+                value={receiveForm.notes}
+                onChange={(event) => setReceiveForm({ ...receiveForm, notes: event.target.value })}
+                className={inputClassName}
+              />
+            </FormField>
+            <ModalFooter>
+              <Button variant="secondary" onClick={() => setShowReceiveModal(false)} disabled={receiveMutation.isPending}>
+                Annuler
+              </Button>
+              <Button type="submit" loading={receiveMutation.isPending}>
+                Valider l’entrée en stock
+              </Button>
+            </ModalFooter>
+          </form>
+        </Modal>
       ) : null}
 
       {showAdjustModal ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-5">
-            <h3 className="text-base font-semibold text-slate-900">Ajustement stock entrepôt</h3>
-            <form onSubmit={onAdjustSubmit} className="mt-4 space-y-2.5 text-xs">
-              <label className="block">
-                <span className="mb-1 block font-medium text-slate-700">Produit *</span>
-                <select
-                  required
-                  value={adjustForm.productId}
-                  onChange={(event) => {
-                    const productId = event.target.value;
-                    setAdjustForm({
-                      ...adjustForm,
-                      productId,
-                      newQuantity: String(quantityByProduct.get(productId) ?? 0),
-                    });
-                  }}
-                  className={modalFieldClassName}
-                >
-                  {stockRows.map((row) => (
-                    <option key={row.productId} value={row.productId}>
-                      {row.reference} — {row.name} (actuel : {row.quantity})
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="block">
-                <span className="mb-1 block font-medium text-slate-700">Nouvelle quantité réelle *</span>
-                <input
-                  type="number"
-                  min={0}
-                  required
-                  value={adjustForm.newQuantity}
-                  onChange={(event) => setAdjustForm({ ...adjustForm, newQuantity: event.target.value })}
-                  className={`${modalFieldClassName} font-mono tabular-nums`}
-                />
-              </label>
-              <label className="block">
-                <span className="mb-1 block font-medium text-slate-700">Motif obligatoire *</span>
-                <input
-                  type="text"
-                  required
-                  value={adjustForm.notes}
-                  onChange={(event) => setAdjustForm({ ...adjustForm, notes: event.target.value })}
-                  placeholder="Justification administrative"
-                  className={modalFieldClassName}
-                />
-              </label>
-              <div className="flex justify-end gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setShowAdjustModal(false)}
-                  className="rounded-lg border border-slate-300 px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                >
-                  Annuler
-                </button>
-                <button
-                  type="submit"
-                  disabled={adjustMutation.isPending}
-                  className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
-                >
-                  {adjustMutation.isPending ? "…" : "Enregistrer l’ajustement"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <Modal
+          title="Ajuster le stock de l’entrepôt"
+          description="Saisissez la quantité réellement comptée. L’écart est tracé dans le grand livre."
+          onClose={() => setShowAdjustModal(false)}
+          busy={adjustMutation.isPending}
+        >
+          <form onSubmit={onAdjustSubmit} className="flex flex-col gap-4">
+            <FormField label="Produit" htmlFor="cw-adjust-product">
+              <select
+                id="cw-adjust-product"
+                required
+                value={adjustForm.productId}
+                onChange={(event) => {
+                  const productId = event.target.value;
+                  setAdjustForm({
+                    ...adjustForm,
+                    productId,
+                    newQuantity: String(quantityByProduct.get(productId) ?? 0),
+                  });
+                }}
+                className={inputClassName}
+              >
+                {stockRows.map((row) => (
+                  <option key={row.productId} value={row.productId}>
+                    {row.reference} — {row.name} (actuel : {row.quantity})
+                  </option>
+                ))}
+              </select>
+            </FormField>
+            <FormField label="Nouvelle quantité réelle" htmlFor="cw-adjust-qty">
+              <input
+                id="cw-adjust-qty"
+                type="number"
+                min={0}
+                required
+                value={adjustForm.newQuantity}
+                onChange={(event) => setAdjustForm({ ...adjustForm, newQuantity: event.target.value })}
+                className={`${inputClassName} tabular-nums`}
+              />
+            </FormField>
+            <FormField label="Motif" htmlFor="cw-adjust-notes" hint="Obligatoire : il apparaît dans le journal d’audit.">
+              <input
+                id="cw-adjust-notes"
+                type="text"
+                required
+                value={adjustForm.notes}
+                onChange={(event) => setAdjustForm({ ...adjustForm, notes: event.target.value })}
+                placeholder="Justification administrative"
+                className={inputClassName}
+              />
+            </FormField>
+            <ModalFooter>
+              <Button variant="secondary" onClick={() => setShowAdjustModal(false)} disabled={adjustMutation.isPending}>
+                Annuler
+              </Button>
+              <Button type="submit" loading={adjustMutation.isPending}>
+                Enregistrer l’ajustement
+              </Button>
+            </ModalFooter>
+          </form>
+        </Modal>
       ) : null}
     </div>
   );

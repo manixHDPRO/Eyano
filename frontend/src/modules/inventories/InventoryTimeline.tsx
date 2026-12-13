@@ -30,26 +30,26 @@ export function InventoryTimeline({ status }: InventoryTimelineProps) {
         return (
           <li
             key={step}
-            className={`relative overflow-hidden rounded-2xl border px-3 py-3 ${
+            className={`relative overflow-hidden rounded-panel border px-3 py-3 ${
               state === "current"
-                ? "border-slate-300 bg-slate-100"
+                ? "border-ink bg-selected"
                 : state === "done"
-                  ? "border-emerald-400/20 bg-emerald-400/5"
-                  : "border-slate-200 bg-slate-50"
+                  ? "border-success/25 bg-success-soft"
+                  : "border-line bg-surface"
             }`}
           >
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+            <p className="text-xs font-semibold text-fg-muted">
               {String(index + 1).padStart(2, "0")}
             </p>
             <p
               className={`mt-1 text-sm font-semibold ${
                 state === "current"
-                  ? "text-slate-600"
+                  ? "text-fg-strong"
                   : state === "done"
-                    ? "text-emerald-200"
+                    ? "text-success"
                     : state === "skipped"
-                      ? "text-slate-600 line-through"
-                      : "text-slate-400"
+                      ? "text-fg-muted line-through"
+                      : "text-fg-subtle"
               }`}
             >
               {inventoryStatusLabel(step)}

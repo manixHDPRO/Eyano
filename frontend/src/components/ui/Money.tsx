@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Children, type ReactNode } from "react";
 import { formatCdfAmount, formatUsdAmount } from "../../lib/money/format-amount";
 
 /**
@@ -107,12 +107,22 @@ export function Metric({ label, value, hint, tone = "default", icon }: MetricPro
 }
 
 /** Bande d'indicateurs séparés par des filets, au lieu d'une grille de cartes identiques. */
+const stripColumns: Record<number, string> = {
+  1: "",
+  2: "sm:grid-cols-2",
+  3: "sm:grid-cols-3",
+  4: "sm:grid-cols-2 xl:grid-cols-4",
+};
+
 export function MetricStrip({ children, label }: { children: ReactNode; label?: string }) {
+  const count = Children.toArray(children).filter(Boolean).length;
   // Les filets sont le fond (bg-line) visible dans l'espace de 1 px entre les cellules.
   return (
     <section
       aria-label={label}
-      className="grid grid-cols-1 gap-px overflow-hidden rounded-panel border border-line bg-line sm:grid-cols-2 xl:grid-cols-4 [&>*]:bg-surface"
+      className={`grid grid-cols-1 gap-px overflow-hidden rounded-panel border border-line bg-line [&>*]:bg-surface ${
+        stripColumns[count] ?? "sm:grid-cols-2 xl:grid-cols-4"
+      }`}
     >
       {children}
     </section>

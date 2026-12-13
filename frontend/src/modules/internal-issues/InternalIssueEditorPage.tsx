@@ -164,9 +164,8 @@ export function InternalIssueEditorPage() {
   const selectedCatalogProduct = catalogQuery.data?.items.find((row) => row.productId === selectedProductId);
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <PageHeader
-        eyebrow="Stocks"
         title={isNew ? "Nouvelle sortie interne" : detail?.reference ?? "Sortie interne"}
         description={
           isNew
@@ -190,19 +189,19 @@ export function InternalIssueEditorPage() {
 
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge label={internalIssueStatusLabel(detail.status)} tone={internalIssueStatusTone(detail.status)} />
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-fg-muted">
               Demandée par {personName(detail.requestedBy)} · {new Date(detail.createdAt).toLocaleString("fr-FR")}
             </span>
             {detail.reviewedBy ? (
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-fg-muted">
                 Traitée par {personName(detail.reviewedBy)}
                 {detail.reviewedAt ? ` · ${new Date(detail.reviewedAt).toLocaleString("fr-FR")}` : ""}
               </span>
             ) : null}
           </div>
 
-          <section className="rounded-2xl border border-slate-200 bg-[var(--color-eyano-panel)]/35 p-5">
-            <h2 className="text-sm font-semibold text-slate-900">Ligne de sortie</h2>
+          <section className="rounded-panel border border-line bg-[var(--color-eyano-panel)]/35 p-5">
+            <h2 className="text-[1.0625rem] font-[650] text-fg-strong">Ligne de sortie</h2>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
               <InfoTile label="Produit" value={`${detail.productReference} — ${detail.productName}`} />
               <InfoTile label="Quantité" value={String(detail.quantity)} emphasis />
@@ -260,7 +259,7 @@ export function InternalIssueEditorPage() {
       ) : null}
 
       {isNew ? (
-        <section className="space-y-5 rounded-2xl border border-slate-200 bg-[var(--color-eyano-panel)]/35 p-5">
+        <section className="space-y-5 rounded-panel border border-line bg-[var(--color-eyano-panel)]/35 p-5">
           <FormField label="Lieu de sortie" htmlFor="internal-issue-location">
             <select
               id="internal-issue-location"
@@ -308,16 +307,16 @@ export function InternalIssueEditorPage() {
                         <button
                           type="button"
                           onClick={() => setSelectedProductId(row.productId)}
-                          className={`w-full rounded-xl border px-3 py-3 text-left transition ${
+                          className={`w-full rounded-panel border px-3 py-3 text-left transition ${
                             active
-                              ? "border-[var(--color-eyano-accent)]/60 bg-slate-100"
-                              : "border-slate-200 bg-white hover:border-slate-300"
+                              ? "border-[var(--color-eyano-accent)]/60 bg-sunken"
+                              : "border-line bg-surface hover:border-line-strong"
                           }`}
                         >
-                          <p className="text-sm font-medium text-slate-900">
+                          <p className="text-sm font-medium text-fg-strong">
                             {row.reference} — {row.name}
                           </p>
-                          <p className="mt-1 text-xs text-slate-400">
+                          <p className="mt-1 text-xs text-fg-subtle">
                             Disponible {row.quantityAvailable} (physique {row.quantityOnHand}
                             {row.quantityReserved ? `, réservé ${row.quantityReserved}` : ""})
                           </p>
@@ -331,7 +330,7 @@ export function InternalIssueEditorPage() {
               ) : null}
 
               {selectedCatalogProduct ? (
-                <p className="text-xs text-emerald-300">
+                <p className="text-xs font-medium text-success">
                   Sélection : {selectedCatalogProduct.reference} — max conseillé {selectedCatalogProduct.quantityAvailable}{" "}
                   unité(s)
                 </p>
@@ -414,9 +413,9 @@ function InfoTile({
   span?: boolean;
 }) {
   return (
-    <div className={`rounded-xl border border-slate-200 bg-white px-3 py-3 ${span ? "md:col-span-2" : ""}`}>
-      <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{label}</p>
-      <p className={`mt-1 text-sm ${emphasis ? "text-2xl font-semibold tabular-nums text-slate-900" : "text-slate-700"}`}>
+    <div className={`rounded-panel border border-line bg-surface px-3 py-3 ${span ? "md:col-span-2" : ""}`}>
+      <p className="text-xs font-semibold text-fg-muted">{label}</p>
+      <p className={`mt-1 text-sm ${emphasis ? "text-2xl font-semibold tabular-nums text-fg-strong" : "text-fg"}`}>
         {value}
       </p>
     </div>
@@ -456,12 +455,12 @@ function ActionBar(props: {
   }
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-black/25 p-4">
-      <h2 className="text-sm font-semibold text-slate-900">Actions</h2>
+    <section className="rounded-panel border border-line bg-surface p-5">
+      <h2 className="text-[1.0625rem] font-[650] text-fg-strong">Actions</h2>
 
       {props.editableDraft ? (
-        <div className="mt-4 space-y-4 border-b border-slate-200 pb-4">
-          <p className="text-xs text-slate-400">Modifiez le brouillon avant soumission.</p>
+        <div className="mt-4 space-y-4 border-b border-line pb-4">
+          <p className="text-xs text-fg-subtle">Modifiez le brouillon avant soumission.</p>
           <div className="grid gap-4 md:grid-cols-2">
             <FormField label="Quantité" htmlFor="edit-qty">
               <input
@@ -515,7 +514,7 @@ function ActionBar(props: {
 
       {props.detail.status === "PENDING" && props.canValidate ? (
         <div className="mt-4 space-y-3">
-          <p className="text-xs text-amber-200/90">
+          <p className="rounded-control bg-warn-soft px-3 py-2 text-xs text-warn">
             Le stock reste intact jusqu’à votre décision. En cas d’approbation, la quantité sera déduite immédiatement.
           </p>
           <FormField label="Note d’approbation (optionnelle)" htmlFor="review-note">

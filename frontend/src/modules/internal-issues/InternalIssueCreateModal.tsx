@@ -1,4 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Button } from "../../components/ui/Button";
+import { FormField } from "../../components/ui/FormField";
+import { inputClassName } from "../../components/ui/form-styles";
+import { Modal, ModalFooter } from "../../components/ui/Modal";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { useToast } from "../../components/ui/Toast";
 import { formatApiErrorMessage } from "../../lib/api/errors";
@@ -134,65 +138,59 @@ export function InternalIssueCreateModal({ open, onClose }: InternalIssueCreateM
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-      <div className="w-full max-w-md space-y-4 rounded-xl border border-slate-200 bg-white p-6">
-        <h3 className="text-lg font-semibold text-slate-900">Demande de sortie interne</h3>
-        <form onSubmit={handleSubmit} className="space-y-3 text-xs">
-          <div>
-            <label className="mb-1 block font-medium text-slate-700" htmlFor="issue-location">
-              Établissement *
-            </label>
-            <select
-              id="issue-location"
-              value={locationKey}
-              onChange={(event) => {
-                setLocationKey(event.target.value);
-                setProductId("");
-              }}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2"
-            >
-              {(locationsQuery.data?.items ?? []).map((option) => (
-                <option key={locationKeyFromOption(option)} value={locationKeyFromOption(option)}>
-                  {option.scopeType === "WAREHOUSE"
-                    ? `Entrepôt central — ${option.warehouse?.name}`
-                    : option.store?.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          {catalogQuery.isError ? (
-            <p className="text-xs text-red-700">
-              {formatApiErrorMessage(catalogQuery.error, "Impossible de charger les produits.")}
-            </p>
-          ) : null}
-          <div>
-            <label className="mb-1 block font-medium text-slate-700" htmlFor="issue-product">
-              Produit *
-            </label>
-            <select
-              id="issue-product"
-              value={productId}
-              onChange={(event) => setProductId(event.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2"
-              required
-              disabled={catalogQuery.isLoading || (catalogQuery.data?.items.length ?? 0) === 0}
-            >
-              {catalogQuery.isLoading ? (
-                <option value="">Chargement des produits…</option>
-              ) : (catalogQuery.data?.items.length ?? 0) === 0 ? (
-                <option value="">Aucun produit avec stock sur ce site</option>
-              ) : null}
-              {(catalogQuery.data?.items ?? []).map((product) => (
-                <option key={product.productId} value={product.productId}>
-                  {product.reference} — {product.name} (dispo. {product.quantityAvailable})
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="mb-1 block font-medium text-slate-700" htmlFor="issue-qty">
-              Quantité *
-            </label>
+    <Modal
+      title="Demander une sortie interne"
+      description="La demande est transmise pour validation centrale. Le stock n’est déduit qu’après approbation."
+      onClose={onClose}
+      busy={submitMutation.isPending}
+    >
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <FormField label="Établissement" htmlFor="issue-location">
+          <select
+            id="issue-location"
+            value={locationKey}
+            onChange={(event) => {
+              setLocationKey(event.target.value);
+              setProductId("");
+            }}
+            className={inputClassName}
+          >
+            {(locationsQuery.data?.items ?? []).map((option) => (
+              <option key={locationKeyFromOption(option)} value={locationKeyFromOption(option)}>
+                {option.scopeType === "WAREHOUSE"
+                  ? `Entrepôt central — ${option.warehouse?.name}`
+                  : option.store?.name}
+              </option>
+            ))}
+          </select>
+        </FormField>
+        <FormField
+          label="Article"
+          htmlFor="issue-product"
+          error={catalogQuery.isError ? formatApiErrorMessage(catalogQuery.error, "Impossible de charger les produits.") : null}
+        >
+          <select
+            id="issue-product"
+            value={productId}
+            onChange={(event) => setProductId(event.target.value)}
+            className={inputClassName}
+            required
+            disabled={catalogQuery.isLoading || (catalogQuery.data?.items.length ?? 0) === 0}
+          >
+            {catalogQuery.isLoading ? (
+              <option value="">Chargement des produits…</option>
+            ) : (catalogQuery.data?.items.length ?? 0) === 0 ? (
+              <option value="">Aucun produit avec stock sur ce site</option>
+            ) : null}
+            {(catalogQuery.data?.items ?? []).map((product) => (
+              <option key={product.productId} value={product.productId}>
+                {product.reference} — {product.name} (disponible : {product.quantityAvailable})
+              </option>
+            ))}
+          </select>
+        </FormField>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Quantité" htmlFor="issue-qty">
             <input
               id="issue-qty"
               type="number"
@@ -200,18 +198,15 @@ export function InternalIssueCreateModal({ open, onClose }: InternalIssueCreateM
               required
               value={quantity}
               onChange={(event) => setQuantity(event.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono"
+              className={`${inputClassName} tabular-nums`}
             />
-          </div>
-          <div>
-            <label className="mb-1 block font-medium text-slate-700" htmlFor="issue-reason">
-              Motif *
-            </label>
+          </FormField>
+          <FormField label="Motif" htmlFor="issue-reason">
             <select
               id="issue-reason"
               value={reasonCode}
               onChange={(event) => setReasonCode(event.target.value as InternalIssueReason)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2"
+              className={inputClassName}
             >
               {REASONS.map((reason) => (
                 <option key={reason.value} value={reason.value}>
@@ -219,37 +214,26 @@ export function InternalIssueCreateModal({ open, onClose }: InternalIssueCreateM
                 </option>
               ))}
             </select>
-          </div>
-          <div>
-            <label className="mb-1 block font-medium text-slate-700" htmlFor="issue-detail">
-              Précisions
-            </label>
-            <input
-              id="issue-detail"
-              type="text"
-              value={reasonDetail}
-              onChange={(event) => setReasonDetail(event.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2"
-            />
-          </div>
-          <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-lg border border-slate-300 px-4 py-2"
-            >
-              Annuler
-            </button>
-            <button
-              type="submit"
-              disabled={submitMutation.isPending}
-              className="rounded-lg bg-slate-900 px-4 py-2 font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
-            >
-              Transmettre
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+          </FormField>
+        </div>
+        <FormField label="Précisions" htmlFor="issue-detail" optional>
+          <input
+            id="issue-detail"
+            type="text"
+            value={reasonDetail}
+            onChange={(event) => setReasonDetail(event.target.value)}
+            className={inputClassName}
+          />
+        </FormField>
+        <ModalFooter>
+          <Button variant="secondary" onClick={onClose} disabled={submitMutation.isPending}>
+            Annuler
+          </Button>
+          <Button type="submit" loading={submitMutation.isPending}>
+            Transmettre la demande
+          </Button>
+        </ModalFooter>
+      </form>
+    </Modal>
   );
 }

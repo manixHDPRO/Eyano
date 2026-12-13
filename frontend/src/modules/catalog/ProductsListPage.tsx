@@ -6,7 +6,7 @@ import { Alert } from "../../components/ui/Alert";
 import { Button } from "../../components/ui/Button";
 import { buttonClassName } from "../../components/ui/button-styles";
 import { EmptyState } from "../../components/ui/EmptyState";
-import { inputClassName } from "../../components/ui/form-styles";
+import { fieldClassName } from "../../components/ui/form-styles";
 import { Metric, MetricStrip } from "../../components/ui/Money";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { Pagination } from "../../components/ui/Pagination";
@@ -244,7 +244,7 @@ export function ProductsListPage() {
                 setCheckedIds([]);
               }}
               placeholder="Référence, code-barres ou désignation"
-              className={`${inputClassName} mt-0 pl-9`}
+              className={`${fieldClassName} w-full pl-9`}
               id="catalogue-produits"
             />
           </label>
@@ -253,7 +253,7 @@ export function ProductsListPage() {
             <select
               value={categoryId}
               onChange={(event) => setCategoryFilter(event.target.value)}
-              className={`${inputClassName} mt-0 min-w-0`}
+              className={`${fieldClassName} w-full min-w-0`}
             >
               <option value="">Toutes</option>
               {categoryOptions.map((option) => (

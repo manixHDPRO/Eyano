@@ -3,7 +3,12 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { renderNavIcon } from "../../components/admin/AdminNavIcons";
 import { Pagination } from "../../components/ui/Pagination";
+import { StatusBadge } from "../../components/StatusBadge";
 import { Alert } from "../../components/ui/Alert";
+import { Button } from "../../components/ui/Button";
+import { EmptyState } from "../../components/ui/EmptyState";
+import { fieldClassName } from "../../components/ui/form-styles";
+import { PageHeader } from "../../components/ui/PageHeader";
 import { useToast } from "../../components/ui/Toast";
 import { formatApiErrorMessage } from "../../lib/api/errors";
 import {
@@ -16,7 +21,7 @@ import type { InventoryListItem, InventoryLocationOption, InventoryScopeType } f
 import { hasPermission } from "../../lib/auth/permissions";
 import { useAuth } from "../auth/AuthProvider";
 import { InventorySessionPanel } from "./InventorySessionPanel";
-import { inventorySessionDateLines, inventoryStatusLabel, locationLabel } from "./inventory-status";
+import { inventorySessionDateLines, inventoryStatusLabel, inventoryStatusTone, locationLabel } from "./inventory-status";
 
 function locationKeyFromOption(option: InventoryLocationOption): string {
   if (option.scopeType === "WAREHOUSE" && option.warehouse) {
@@ -112,32 +117,29 @@ export function InventoriesListPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Inventaires administratifs</h1>
-          <p className="mt-0.5 text-sm text-slate-500">
-            Rapprochement stock théorique vs comptage physique avec justification obligatoire sur chaque écart.
-          </p>
-        </div>
-      </div>
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
+      <PageHeader
+        title="Inventaires"
+        description="Rapprochement du stock théorique et du comptage physique, avec justification obligatoire de chaque écart."
+      />
 
       {canConduct ? (
-        <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 rounded-panel border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <span className="text-slate-700">{renderNavIcon("inventories", "size-5")}</span>
+            <span className="grid size-10 shrink-0 place-items-center rounded-panel bg-sunken text-fg-strong">
+              {renderNavIcon("inventories", "inline-flex size-5 items-center justify-center")}
+            </span>
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">
-                Ouvrir une nouvelle session d&apos;inventaire administratif
-              </h2>
-              <p className="text-xs text-slate-500">Réservé au personnel administratif autorisé.</p>
+              <h2 className="text-[0.9375rem] font-semibold text-fg-strong">Ouvrir une session d&apos;inventaire</h2>
+              <p className="text-[0.8125rem] text-fg-muted">Choisissez le lieu à compter. Réservé au personnel autorisé.</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <select
               value={locationKey}
               onChange={(event) => setLocationKey(event.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+              aria-label="Lieu à inventorier"
+              className={`${fieldClassName} min-w-56`}
             >
               {(locationsQuery.data?.items ?? []).map((option) => (
                 <option key={locationKeyFromOption(option)} value={locationKeyFromOption(option)}>
@@ -147,14 +149,9 @@ export function InventoriesListPage() {
                 </option>
               ))}
             </select>
-            <button
-              type="button"
-              disabled={!locationKey || openMutation.isPending}
-              onClick={() => openMutation.mutate()}
-              className="whitespace-nowrap rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
-            >
-              Ouvrir inventaire
-            </button>
+            <Button disabled={!locationKey} loading={openMutation.isPending} onClick={() => openMutation.mutate()}>
+              Ouvrir l’inventaire
+            </Button>
           </div>
         </div>
       ) : null}
@@ -162,12 +159,12 @@ export function InventoriesListPage() {
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-4 lg:col-span-4">
-          <h3 className="mb-2 text-sm font-semibold text-slate-900">Sessions d&apos;inventaire</h3>
+        <div className="flex flex-col gap-2 self-start rounded-panel border border-line bg-surface p-4 lg:col-span-4">
+          <h2 className="mb-1 text-[1.0625rem] font-[650] text-fg-strong">Sessions</h2>
           {listQuery.isLoading ? (
-            <p className="py-6 text-center text-xs text-slate-500">Chargement…</p>
+            [1, 2, 3].map((key) => <div key={key} className="ey-skeleton h-16" />)
           ) : sessions.length === 0 ? (
-            <p className="py-6 text-center text-xs text-slate-500">Aucune session ouverte.</p>
+            <EmptyState title="Aucune session d’inventaire." compact />
           ) : (
             sessions.map((session) => {
               const { start: startLabel, end: endLabel } = inventorySessionDateLines(session);
@@ -176,19 +173,20 @@ export function InventoriesListPage() {
                 key={session.id}
                 type="button"
                 onClick={() => selectSession(session)}
-                className={`w-full rounded-lg border p-3 text-left text-xs transition-colors ${
+                aria-current={selectedId === session.id ? "true" : undefined}
+                className={`ey-press w-full rounded-control border p-3 text-left text-[0.8125rem] transition-colors ${
                   selectedId === session.id
-                    ? "border-slate-900 bg-slate-50"
-                    : "border-slate-200 hover:bg-slate-50"
+                    ? "border-ink bg-selected"
+                    : "border-line hover:bg-wash"
                 }`}
               >
-                <div className="flex justify-between font-semibold text-slate-900">
-                  <span className="font-mono">{session.reference}</span>
-                  <span>{inventoryStatusLabel(session.status)}</span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono font-semibold text-fg-strong">{session.reference}</span>
+                  <StatusBadge compact label={inventoryStatusLabel(session.status)} tone={inventoryStatusTone(session.status)} />
                 </div>
-                <div className="mt-0.5 text-slate-500">{locationLabel(session)}</div>
+                <div className="mt-1 text-fg-muted">{locationLabel(session)}</div>
                 {startLabel ? (
-                  <p className="mt-1 text-[10px] text-slate-400">
+                  <p className="mt-1 text-[0.6875rem] text-fg-subtle">
                     Début {startLabel}
                     {endLabel ? ` · Fin ${endLabel}` : ""}
                   </p>
@@ -198,7 +196,7 @@ export function InventoriesListPage() {
             })
           )}
           {listQuery.data ? (
-            <div className="border-t border-slate-200 pt-3">
+            <div className="border-t border-line pt-3">
               <Pagination
                 page={listQuery.data.page}
                 totalPages={listQuery.data.totalPages}
@@ -210,11 +208,12 @@ export function InventoriesListPage() {
           ) : null}
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-8">
+        <div className="rounded-panel border border-line bg-surface p-5 lg:col-span-8">
           {!selectedId ? (
-            <div className="py-12 text-center text-xs text-slate-500">
-              Sélectionnez une session d&apos;inventaire à gauche pour saisir le comptage physique.
-            </div>
+            <EmptyState
+              title="Aucune session sélectionnée"
+              description="Choisissez une session dans la liste pour saisir le comptage physique."
+            />
           ) : (
             <InventorySessionPanel
               sessionId={selectedId}
