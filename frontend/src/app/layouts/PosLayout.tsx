@@ -96,33 +96,38 @@ export function PosLayout() {
             : "Notifications";
 
   return (
-    <div className="flex min-h-dvh flex-col bg-gradient-to-b from-slate-100 to-slate-50 text-slate-900">
-      <header className="sticky top-0 z-30 shrink-0 border-b border-slate-200 bg-white">
-        <div className="flex h-16 items-center justify-between gap-3 px-4 md:px-6">
+    <div className="flex min-h-dvh flex-col bg-page text-fg">
+      <header className="sticky top-0 z-30 shrink-0 border-b border-line bg-surface">
+        <div className="flex h-15 items-center justify-between gap-3 px-3 sm:px-4 md:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <EyanoLogo compact onLight />
-            <div className="hidden min-w-0 sm:block">
-              <p className="text-[10px] font-semibold tracking-[0.2em] text-[#f47a12] uppercase">Eyano</p>
-              <p className="truncate text-sm font-semibold text-slate-900">Caisse &amp; ventes</p>
-            </div>
+            <Link to="/pos" className="w-28 shrink-0" aria-label="Accueil caisse">
+              <EyanoLogo compact />
+            </Link>
+            <span className="hidden h-6 w-px bg-line sm:block" aria-hidden />
+            <p className="hidden truncate font-wide text-base font-[650] text-fg-strong sm:block">Caisse et ventes</p>
           </div>
-          <div className="flex min-w-0 items-center gap-2">
-            <div className="hidden items-center gap-3 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 md:flex">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <div className="hidden items-center gap-3 xl:flex">
               <ThemePicker compact />
-              <span className="h-4 w-px bg-slate-200" aria-hidden />
-              <p className="font-mono text-xs tabular-nums text-slate-600">1 USD = {formatCdfPerUsd(enc)} CDF</p>
+              <span className="h-5 w-px bg-line" aria-hidden />
             </div>
+            <p
+              className="hidden rounded-control border border-line px-2.5 py-1.5 text-[0.8125rem] text-fg-muted tabular-nums md:block"
+              title="Taux d’encaissement en vigueur"
+            >
+              1 USD = <strong className="font-semibold text-fg-strong">{formatCdfPerUsd(enc)}</strong> CDF
+            </p>
             <Link
               to={bellHref}
-              className="relative grid size-9 place-items-center rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50"
-              aria-label={bellTitle}
+              className="ey-press relative grid size-10 place-items-center rounded-control border border-line bg-surface text-fg-muted hover:bg-wash hover:text-fg-strong"
+              aria-label={bellCount > 0 ? `${bellTitle} : ${bellCount}` : bellTitle}
               title={bellTitle}
             >
               <BellIcon />
               {bellCount > 0 ? (
                 <span
-                  className={`absolute -top-1 -right-1 flex min-h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white ${
-                    internalIssueAlertCount > 0 && transferAlertCount === 0 ? "bg-amber-700" : "bg-emerald-700"
+                  className={`absolute -top-1.5 -right-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[0.6875rem] font-bold text-white tabular-nums ring-2 ring-surface ${
+                    internalIssueAlertCount > 0 && transferAlertCount === 0 ? "bg-[#a86a12]" : "bg-[#1e6b44]"
                   }`}
                 >
                   {bellCount > 9 ? "9+" : bellCount}
@@ -140,7 +145,7 @@ export function PosLayout() {
 
 function BellIcon() {
   return (
-    <svg className="size-4" viewBox="0 0 24 24" fill="none" aria-hidden>
+    <svg className="size-[18px]" viewBox="0 0 24 24" fill="none" aria-hidden>
       <path
         d="M6 10a6 6 0 1112 0c0 5 2 5 2 5H4s2 0 2-5"
         stroke="currentColor"

@@ -37,7 +37,7 @@ export function AdministrationSubtabs() {
           end={item.end}
           className={({ isActive }) => tabClass(isActive)}
         >
-          {renderNavIcon(item.id, "inline-flex size-3.5 shrink-0 items-center justify-center")}
+          {renderNavIcon(item.id, "inline-flex size-4 shrink-0 items-center justify-center")}
           <span>{item.label}</span>
         </NavLink>
       ))}

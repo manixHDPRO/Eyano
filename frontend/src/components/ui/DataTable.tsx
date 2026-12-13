@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { EmptyState } from "./EmptyState";
+import { TableSkeletonRows } from "./Table";
 
 export type DataTableColumn<T> = {
   id: string;
@@ -6,6 +8,8 @@ export type DataTableColumn<T> = {
   cell: (row: T) => ReactNode;
   headerClassName?: string;
   cellClassName?: string;
+  /** Aligne la colonne à droite (montants, quantités). */
+  numeric?: boolean;
 };
 
 type DataTableProps<T> = {
@@ -15,6 +19,9 @@ type DataTableProps<T> = {
   loading?: boolean;
   loadingLabel?: string;
   emptyMessage?: string;
+  /** Action proposée quand la liste est vide. */
+  emptyAction?: ReactNode;
+  minWidth?: string;
 };
 
 export function DataTable<T>({
@@ -24,14 +31,20 @@ export function DataTable<T>({
   loading = false,
   loadingLabel = "Chargement…",
   emptyMessage = "Aucun élément à afficher.",
+  emptyAction,
+  minWidth,
 }: DataTableProps<T>) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-      <table className="min-w-full text-left text-sm text-slate-900">
-        <thead className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
+    <div className="overflow-x-auto rounded-panel border border-line bg-surface">
+      <table className="ey-table" style={minWidth ? { minWidth } : undefined} aria-busy={loading || undefined}>
+        <thead>
           <tr>
             {columns.map((column) => (
-              <th key={column.id} className={`px-4 py-3 font-medium ${column.headerClassName ?? ""}`}>
+              <th
+                key={column.id}
+                scope="col"
+                className={`${column.numeric ? "is-num" : ""} ${column.headerClassName ?? ""}`}
+              >
                 {column.header}
               </th>
             ))}
@@ -39,22 +52,23 @@ export function DataTable<T>({
         </thead>
         <tbody>
           {loading ? (
-            <tr>
-              <td colSpan={columns.length} className="px-4 py-10 text-center text-slate-500">
-                {loadingLabel}
-              </td>
-            </tr>
+            <>
+              <tr className="sr-only">
+                <td colSpan={columns.length}>{loadingLabel}</td>
+              </tr>
+              <TableSkeletonRows columns={columns.length} />
+            </>
           ) : !rows || rows.length === 0 ? (
             <tr>
-              <td colSpan={columns.length} className="px-4 py-10 text-center text-slate-500">
-                {emptyMessage}
+              <td colSpan={columns.length}>
+                <EmptyState title={emptyMessage} action={emptyAction} compact />
               </td>
             </tr>
           ) : (
             rows.map((row) => (
-              <tr key={getRowKey(row)} className="border-b border-slate-100 transition hover:bg-slate-50">
+              <tr key={getRowKey(row)}>
                 {columns.map((column) => (
-                  <td key={column.id} className={`px-4 py-3 ${column.cellClassName ?? ""}`}>
+                  <td key={column.id} className={`${column.numeric ? "is-num" : ""} ${column.cellClassName ?? ""}`}>
                     {column.cell(row)}
                   </td>
                 ))}

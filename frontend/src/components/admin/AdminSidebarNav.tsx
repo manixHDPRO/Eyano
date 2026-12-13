@@ -18,15 +18,17 @@ type AdminSidebarNavProps = {
 function Chevron({ open }: { open: boolean }) {
   return (
     <svg
-      className={`size-3.5 shrink-0 text-slate-500 transition-transform duration-200 ${open ? "rotate-180" : "rotate-0"}`}
+      className={`size-3.5 shrink-0 text-fg-subtle transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-90" : "rotate-0"}`}
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden
     >
-      <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
+
+const nestedListClass = "ml-[1.1875rem] flex flex-col gap-px border-l border-line py-0.5 pl-2.5";
 
 function CollapsibleNavGroup({
   group,
@@ -48,42 +50,46 @@ function CollapsibleNavGroup({
       return <AdminNavItemLink item={group.items[0]!} onNavigate={onNavigate} />;
     }
     return (
-      <div className="space-y-0.5">
-        <p className="flex items-center gap-1.5 px-1.5 pb-0 text-[9px] font-semibold uppercase tracking-widest text-slate-600">
+      <div>
+        <p className="flex h-9 items-center gap-2.5 px-2.5 text-sm font-medium text-fg-muted">
           <AdminNavGroupIcon groupId={group.id} active={activeInGroup} />
-          <span>{group.label}</span>
+          <span className="truncate">{group.label}</span>
         </p>
-        <div className="ml-9 border-l border-slate-200 py-0.5 pl-2.5">
+        <div className={nestedListClass}>
           <AdminNavItemLink item={group.items[0]!} onNavigate={onNavigate} nested />
         </div>
       </div>
     );
   }
 
+  const panelId = `nav-group-${group.id}`;
+
   return (
-    <section className="rounded-xl border border-transparent transition-colors has-[:focus-visible]:border-slate-200">
+    <section>
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={expanded}
-        className={`flex w-full items-center justify-between gap-1.5 rounded-lg px-1.5 py-1 text-left text-[10px] font-semibold uppercase tracking-widest transition-colors ${
-          activeInGroup && !expanded ? "text-slate-900" : "text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+        aria-controls={panelId}
+        className={`flex h-9 w-full items-center justify-between gap-2 rounded-control px-2.5 text-left text-sm transition-colors ${
+          activeInGroup || expanded
+            ? "font-semibold text-fg-strong hover:bg-wash"
+            : "font-medium text-fg-muted hover:bg-wash hover:text-fg-strong"
         }`}
       >
-        <span className="flex min-w-0 items-center gap-2">
-          <AdminNavGroupIcon groupId={group.id} active={activeInGroup} />
+        <span className="flex min-w-0 items-center gap-2.5">
+          <AdminNavGroupIcon groupId={group.id} active={activeInGroup || expanded} />
           <span className="truncate">{group.label}</span>
-          {activeInGroup ? (
-            <span className="size-1.5 shrink-0 rounded-full bg-slate-900" aria-hidden />
-          ) : null}
         </span>
+        {activeInGroup && !expanded ? <span className="size-1.5 shrink-0 rounded-full bg-signal" aria-hidden /> : null}
         <Chevron open={expanded} />
       </button>
       <div
-        className={`grid transition-[grid-template-rows] duration-200 ease-out ${expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+        id={panelId}
+        className={`grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none ${expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
       >
-        <div className="overflow-hidden">
-          <div className="mt-0.5 ml-8 flex flex-col gap-0 border-l border-slate-200 py-0 pl-2 pl-2.5 pb-0.5">
+        <div className="overflow-hidden" inert={!expanded}>
+          <div className={`${nestedListClass} mt-0.5 mb-1.5`}>
             {group.items.map((item) => (
               <AdminNavItemLink key={item.id} item={item} onNavigate={onNavigate} nested />
             ))}
@@ -122,7 +128,7 @@ export function AdminSidebarNav({ groups, onNavigate }: AdminSidebarNavProps) {
   }
 
   return (
-    <nav className="mt-1 flex flex-col gap-0.5">
+    <nav aria-label="Navigation principale" className="flex flex-col gap-0.5">
       {groups.map((group) => (
         <CollapsibleNavGroup
           key={group.id}

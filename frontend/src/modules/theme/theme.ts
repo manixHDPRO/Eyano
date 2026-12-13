@@ -21,14 +21,14 @@ const THEMES: Record<AppThemeId, AppTheme> = {
   clair: {
     id: "clair",
     label: "Clair",
-    swatch: "#f8fafc",
-    chartRevenue: "#0f172a",
-    chartStock: "#94a3b8",
-    grid: "#e2e8f0",
-    tick: "#64748b",
+    swatch: "#f4f5f8",
+    chartRevenue: "#0b1b4d",
+    chartStock: "#f47a12",
+    grid: "#e2e5ec",
+    tick: "#566079",
     tooltipBg: "#ffffff",
-    tooltipBorder: "#e2e8f0",
-    tooltipText: "#0f172a",
+    tooltipBorder: "#e2e5ec",
+    tooltipText: "#0b1b4d",
   },
   marine: {
     id: "marine",
@@ -120,7 +120,7 @@ export function applyThemeToDocument(themeId: AppThemeId) {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
     const color =
-      themeId === "marine" ? "#000d30" : themeId === "ardoise" ? "#0b1220" : themeId === "sable" ? "#f4efe6" : "#f8fafc";
+      themeId === "marine" ? "#000d30" : themeId === "ardoise" ? "#0b1220" : themeId === "sable" ? "#f4efe6" : "#f4f5f8";
     meta.setAttribute("content", color);
   }
 }

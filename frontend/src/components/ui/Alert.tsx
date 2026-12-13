@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-type AlertTone = "error" | "success" | "info";
+type AlertTone = "error" | "success" | "info" | "warning";
 
 type AlertProps = {
   tone: AlertTone;
@@ -9,14 +9,15 @@ type AlertProps = {
 };
 
 const toneClasses: Record<AlertTone, string> = {
-  error: "border-red-200 bg-red-50 text-red-700",
-  success: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  info: "border-slate-200 bg-slate-50 text-slate-700",
+  error: "border-danger/25 bg-danger-soft text-danger",
+  success: "border-success/25 bg-success-soft text-success",
+  info: "border-line bg-sunken text-fg",
+  warning: "border-warn/25 bg-warn-soft text-warn",
 };
 
 export function Alert({ tone, children, role = tone === "error" ? "alert" : "status" }: AlertProps) {
   return (
-    <p className={`rounded-lg border px-4 py-3 text-xs ${toneClasses[tone]}`} role={role}>
+    <p className={`rounded-control border px-4 py-3 text-[0.8125rem] leading-relaxed ${toneClasses[tone]}`} role={role}>
       {children}
     </p>
   );

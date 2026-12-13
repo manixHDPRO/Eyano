@@ -4,7 +4,7 @@ type IconProps = {
   className?: string;
 };
 
-function Svg({ children, className = "size-3.5 shrink-0" }: { children: ReactNode; className?: string }) {
+function Svg({ children, className = "size-4 shrink-0" }: { children: ReactNode; className?: string }) {
   return (
     <svg className={`block ${className}`} viewBox="0 0 24 24" fill="none" aria-hidden>
       {children}
@@ -265,13 +265,11 @@ type NavIconBadgeProps = {
 };
 
 export function NavIconBadge({ navId, active = false, size = "sm" }: NavIconBadgeProps) {
-  const box = size === "md" ? "size-7" : "size-6";
-  const tone = active
-    ? "border-slate-900 bg-slate-900 text-white"
-    : "border-slate-200 bg-slate-50 text-slate-500";
-
+  const box = size === "md" ? "size-6" : "size-5";
   return (
-    <span className={`grid ${box} shrink-0 place-items-center rounded-lg border ${tone}`}>
+    <span
+      className={`grid ${box} shrink-0 place-items-center transition-colors ${active ? "text-fg-strong" : "text-fg-muted"}`}
+    >
       {renderNavIcon(navId)}
     </span>
   );

@@ -106,18 +106,18 @@ export function AdminStockAlertsBell() {
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className="relative grid size-9 place-items-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+        className="ey-press relative grid size-10 place-items-center rounded-control border border-line bg-surface text-fg-muted hover:bg-wash hover:text-fg-strong"
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-controls={panelId}
-        aria-label="Alertes stock — ruptures et seuils"
+        aria-label={badgeCount > 0 ? `Alertes stock : ${badgeCount} à traiter` : "Alertes stock"}
         title="Alertes stock"
       >
         <BellIcon />
         {badgeCount > 0 ? (
           <span
-            className={`absolute -right-1 -top-1 flex min-h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white ${
-              hasStockout ? "bg-red-600" : "bg-amber-600"
+            className={`absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[0.6875rem] font-bold text-white ring-2 ring-surface tabular-nums ${
+              hasStockout ? "bg-[#b4322a]" : "bg-[#a86a12]"
             }`}
           >
             {badgeCount > 99 ? "99+" : badgeCount}
@@ -130,17 +130,17 @@ export function AdminStockAlertsBell() {
           id={panelId}
           role="dialog"
           aria-label="Alertes de stock"
-          className="absolute right-0 z-50 mt-2 w-[min(100vw-2rem,22rem)] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg shadow-slate-900/10"
+          className="eyano-dialog-panel absolute right-0 z-50 mt-2 w-[min(100vw-2rem,24rem)] overflow-hidden rounded-panel border border-line bg-surface shadow-float"
         >
-          <div className="border-b border-slate-100 px-4 py-3">
-            <p className="text-sm font-semibold text-slate-900">Alertes stock</p>
-            <p className="mt-0.5 text-xs text-slate-500">Ruptures et produits sous le seuil configuré</p>
+          <div className="border-b border-line px-4 py-3">
+            <p className="text-[0.9375rem] font-semibold text-fg-strong">Alertes stock</p>
+            <p className="mt-0.5 text-[0.8125rem] text-fg-muted">Ruptures et produits sous le seuil configuré</p>
           </div>
 
           <div className="max-h-[min(24rem,60vh)] overflow-y-auto overscroll-contain">
             {unreadNotifs.length > 0 ? (
-              <div className="border-b border-slate-100 px-3 py-2">
-                <p className="px-1 pb-2 text-[11px] font-medium uppercase tracking-wide text-slate-500">
+              <div className="border-b border-line px-3 py-2">
+                <p className="px-1 pb-2 text-xs font-semibold text-fg-muted">
                   Notifications non lues
                 </p>
                 <ul className="space-y-1">
@@ -149,10 +149,10 @@ export function AdminStockAlertsBell() {
                       <button
                         type="button"
                         onClick={() => void onMarkNotifRead(row.id)}
-                        className="w-full rounded-lg px-2 py-2 text-left text-xs hover:bg-slate-50"
+                        className="w-full rounded-control px-2 py-2 text-left text-[0.8125rem] hover:bg-wash"
                       >
-                        <p className="font-medium text-slate-900">{row.title}</p>
-                        <p className="mt-0.5 line-clamp-2 text-slate-600">{row.body}</p>
+                        <p className="font-semibold text-fg-strong">{row.title}</p>
+                        <p className="mt-0.5 line-clamp-2 text-fg-muted">{row.body}</p>
                       </button>
                     </li>
                   ))}
@@ -162,26 +162,26 @@ export function AdminStockAlertsBell() {
 
             {canStock ? (
               alertItems.length === 0 ? (
-                <p className="px-4 py-8 text-center text-xs text-slate-500">
+                <p className="px-4 py-8 text-center text-[0.8125rem] text-fg-muted">
                   Aucune rupture ni alerte de seuil sur votre périmètre.
                 </p>
               ) : (
-                <ul className="divide-y divide-slate-100">
+                <ul className="divide-y divide-line">
                   {alertItems.map((level) => (
                     <StockAlertRow key={level.id} level={level} />
                   ))}
                 </ul>
               )
             ) : (
-              <p className="px-4 py-6 text-xs text-slate-500">Consultez les notifications ci-dessus pour le détail stock.</p>
+              <p className="px-4 py-6 text-[0.8125rem] text-fg-muted">Consultez les notifications ci-dessus pour le détail stock.</p>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/80 px-4 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-sunken px-4 py-2.5">
             <Link
               to="/admin/notifications"
               onClick={() => setOpen(false)}
-              className="text-xs font-medium text-slate-700 underline underline-offset-4 hover:text-slate-900"
+              className="text-[0.8125rem] font-semibold text-fg-strong underline-offset-4 hover:underline"
             >
               Centre de notifications
             </Link>
@@ -189,7 +189,7 @@ export function AdminStockAlertsBell() {
               <Link
                 to="/admin/stock"
                 onClick={() => setOpen(false)}
-                className="text-xs text-slate-500 hover:text-slate-800"
+                className="text-[0.8125rem] font-medium text-fg-muted hover:text-fg-strong"
               >
                 Soldes stock
               </Link>
@@ -206,15 +206,15 @@ function StockAlertRow({ level }: { level: StockLevelItem }) {
     <li className="flex items-start gap-2 px-4 py-2.5">
       <AlertDot status={level.alertStatus} />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-xs font-medium text-slate-900">{level.product.name}</p>
-        <p className="font-mono text-[11px] text-slate-400">{level.product.reference}</p>
-        <p className="mt-0.5 text-[11px] text-slate-500">{locationLabel(level)}</p>
+        <p className="truncate text-[0.8125rem] font-semibold text-fg-strong">{level.product.name}</p>
+        <p className="font-mono text-[0.6875rem] text-fg-muted">{level.product.reference}</p>
+        <p className="mt-0.5 text-xs text-fg-muted">{locationLabel(level)}</p>
       </div>
       <div className="shrink-0 text-right">
         <StatusBadge label={stockAlertLabel(level.alertStatus)} tone={stockAlertTone(level.alertStatus)} compact />
-        <p className="mt-1 font-mono text-xs font-semibold tabular-nums text-slate-900">{level.quantityOnHand} u.</p>
+        <p className="mt-1 text-[0.8125rem] font-semibold tabular-nums text-fg-strong">{level.quantityOnHand} u.</p>
         {level.alertStatus === "LOW" ? (
-          <p className="text-[10px] text-slate-400">seuil {level.effectiveThreshold}</p>
+          <p className="text-[0.6875rem] text-fg-muted">seuil {level.effectiveThreshold}</p>
         ) : null}
       </div>
     </li>
@@ -224,7 +224,7 @@ function StockAlertRow({ level }: { level: StockLevelItem }) {
 function AlertDot({ status }: { status: StockLevelItem["alertStatus"] }) {
   return (
     <span
-      className={`mt-1 size-2 shrink-0 rounded-full ${status === "STOCKOUT" ? "bg-red-500" : "bg-amber-500"}`}
+      className={`mt-1 size-2 shrink-0 rounded-full ${status === "STOCKOUT" ? "bg-danger" : "bg-warn"}`}
       aria-hidden
     />
   );

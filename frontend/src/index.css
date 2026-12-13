@@ -1,32 +1,255 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   Design System Eyano « Registre »
+   --------------------------------------------------------------------------
+   1. Valeurs par thème : variables --ey-* posées sur <html data-theme>.
+   2. Utilitaires sémantiques Tailwind (@theme inline) : bg-surface, text-fg,
+      border-line, bg-ink, text-signal-fg, bg-danger-soft…
+      → tout nouveau composant utilise UNIQUEMENT ces utilitaires.
+   3. Les neutres slate-* sont re-teintés marine : les écrans pas encore
+      migrés adoptent la marque sans modification de leur code.
+   ========================================================================== */
+
 @theme {
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  /* Tokens alignés sur import-hd-eyano-app (slate professionnel) */
-  --color-eyano-ink: #0f172a;
+
+  /* Neutres teintés à l'encre du logo (remplace le slate Tailwind). */
+  --color-slate-50: #f4f5f8;
+  --color-slate-100: #eceef3;
+  --color-slate-200: #e2e5ec;
+  --color-slate-300: #cdd3df;
+  --color-slate-400: #a0a8ba;
+  --color-slate-500: #5a6479;
+  --color-slate-600: #475069;
+  --color-slate-700: #353f5a;
+  --color-slate-800: #1c2a5c;
+  --color-slate-900: #0b1b4d;
+  --color-slate-950: #06102f;
+
+  /* Arrondis hiérarchisés : contrôles < panneaux < modales. */
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --radius-dialog: 14px;
+
+  /* L'ombre est réservée à ce qui flotte (menus, modales, toasts). */
+  --shadow-raised: 0 1px 2px rgb(11 27 77 / 0.12);
+  --shadow-float: 0 12px 32px rgb(11 27 77 / 0.16);
+
+  /* Anciens tokens conservés pour compatibilité. */
+  --color-eyano-ink: #0b1b4d;
   --color-eyano-ink-soft: #ffffff;
   --color-eyano-panel: #ffffff;
-  --color-eyano-surface: #f8fafc;
-  --color-eyano-border: #e2e8f0;
-  --color-eyano-accent: #0f172a;
-  --color-eyano-accent-soft: #334155;
-  --color-eyano-accent-glow: #0f172a14;
-  --color-eyano-cyan: #64748b;
+  --color-eyano-surface: #f4f5f8;
+  --color-eyano-border: #e2e5ec;
+  --color-eyano-accent: #0b1b4d;
+  --color-eyano-accent-soft: #353f5a;
+  --color-eyano-accent-glow: #0b1b4d14;
+  --color-eyano-cyan: #5a6479;
   --color-eyano-cyan-glow: transparent;
-  --color-eyano-mint: #64748b;
-  --color-eyano-danger: #dc2626;
-  --color-eyano-muted: #64748b;
+  --color-eyano-mint: #5a6479;
+  --color-eyano-danger: #b4322a;
+  --color-eyano-muted: #5a6479;
+}
+
+@theme inline {
+  --color-page: var(--ey-page);
+  --color-surface: var(--ey-surface);
+  --color-sunken: var(--ey-sunken);
+  --color-wash: var(--ey-wash);
+  --color-selected: var(--ey-selected);
+  --color-line: var(--ey-line);
+  --color-line-strong: var(--ey-line-strong);
+  --color-fg: var(--ey-fg);
+  --color-fg-strong: var(--ey-fg-strong);
+  --color-fg-muted: var(--ey-fg-muted);
+  --color-fg-subtle: var(--ey-fg-subtle);
+  --color-ink: var(--ey-ink);
+  --color-ink-hover: var(--ey-ink-hover);
+  --color-on-ink: var(--ey-on-ink);
+  --color-signal: var(--ey-signal);
+  --color-signal-fg: var(--ey-signal-fg);
+  --color-on-signal: var(--ey-on-signal);
+  --color-focus: var(--ey-focus);
+  --color-success: var(--ey-success);
+  --color-success-soft: var(--ey-success-soft);
+  --color-warn: var(--ey-warn);
+  --color-warn-soft: var(--ey-warn-soft);
+  --color-danger: var(--ey-danger);
+  --color-danger-soft: var(--ey-danger-soft);
+  --color-info: var(--ey-info);
+  --color-info-soft: var(--ey-info-soft);
+}
+
+/* Thème Clair (par défaut) : papier froid, encre marine, signal orange. */
+html {
+  --ey-page: #f4f5f8;
+  --ey-surface: #ffffff;
+  --ey-sunken: #f7f8fa;
+  --ey-wash: #f1f3f8;
+  --ey-selected: #eaeef7;
+  --ey-line: #e2e5ec;
+  --ey-line-strong: #cdd3df;
+  --ey-fg: #1a2238;
+  --ey-fg-strong: #0b1b4d;
+  --ey-fg-muted: #566079;
+  --ey-fg-subtle: #8a93a8;
+  --ey-ink: #0b1b4d;
+  --ey-ink-hover: #1c2a5c;
+  --ey-on-ink: #ffffff;
+  --ey-signal: #f47a12;
+  --ey-signal-fg: #b4520a;
+  --ey-on-signal: #0b1b4d;
+  --ey-focus: #1f3a8a;
+  --ey-success: #1e6b44;
+  --ey-success-soft: #e7f4ec;
+  --ey-warn: #8a5a0b;
+  --ey-warn-soft: #fbf1de;
+  --ey-danger: #b4322a;
+  --ey-danger-soft: #fbe9e7;
+  --ey-info: #1f3a8a;
+  --ey-info-soft: #eaeef7;
+}
+
+html[data-theme="marine"] {
+  --ey-page: #000d30;
+  --ey-surface: #071633;
+  --ey-sunken: #0c1d42;
+  --ey-wash: rgb(255 255 255 / 0.06);
+  --ey-selected: rgb(244 122 18 / 0.16);
+  --ey-line: rgb(255 255 255 / 0.12);
+  --ey-line-strong: rgb(255 255 255 / 0.24);
+  --ey-fg: #e6ebf5;
+  --ey-fg-strong: #ffffff;
+  --ey-fg-muted: #a3b0c8;
+  --ey-fg-subtle: #7383a3;
+  --ey-ink: #f47a12;
+  --ey-ink-hover: #ff8b2b;
+  --ey-on-ink: #0b1b4d;
+  --ey-signal: #f47a12;
+  --ey-signal-fg: #ffa560;
+  --ey-on-signal: #0b1b4d;
+  --ey-focus: #fdba74;
+  --ey-success: #6ee7a0;
+  --ey-success-soft: rgb(110 231 160 / 0.14);
+  --ey-warn: #fcd34d;
+  --ey-warn-soft: rgb(252 211 77 / 0.14);
+  --ey-danger: #fca5a5;
+  --ey-danger-soft: rgb(252 165 165 / 0.14);
+  --ey-info: #93c5fd;
+  --ey-info-soft: rgb(147 197 253 / 0.14);
+}
+
+html[data-theme="ardoise"] {
+  --ey-page: #0b1220;
+  --ey-surface: #111827;
+  --ey-sunken: #172033;
+  --ey-wash: rgb(255 255 255 / 0.06);
+  --ey-selected: rgb(56 189 248 / 0.14);
+  --ey-line: rgb(148 163 184 / 0.22);
+  --ey-line-strong: rgb(148 163 184 / 0.38);
+  --ey-fg: #e2e8f0;
+  --ey-fg-strong: #f8fafc;
+  --ey-fg-muted: #9aa6b8;
+  --ey-fg-subtle: #6b7890;
+  --ey-ink: #38bdf8;
+  --ey-ink-hover: #5cc8f9;
+  --ey-on-ink: #082f49;
+  --ey-signal: #f47a12;
+  --ey-signal-fg: #fdba74;
+  --ey-on-signal: #0b1b4d;
+  --ey-focus: #7dd3fc;
+  --ey-success: #6ee7a0;
+  --ey-success-soft: rgb(110 231 160 / 0.14);
+  --ey-warn: #fcd34d;
+  --ey-warn-soft: rgb(252 211 77 / 0.14);
+  --ey-danger: #fca5a5;
+  --ey-danger-soft: rgb(252 165 165 / 0.14);
+  --ey-info: #7dd3fc;
+  --ey-info-soft: rgb(125 211 252 / 0.14);
+}
+
+html[data-theme="sable"] {
+  --ey-page: #f4efe6;
+  --ey-surface: #fffdf8;
+  --ey-sunken: #fbf6ee;
+  --ey-wash: rgb(194 65 12 / 0.06);
+  --ey-selected: #f6e7d4;
+  --ey-line: #e7d7c3;
+  --ey-line-strong: #d6c0a4;
+  --ey-fg: #3f2a1d;
+  --ey-fg-strong: #2e1d12;
+  --ey-fg-muted: #7a5c46;
+  --ey-fg-subtle: #a58a70;
+  --ey-ink: #c2410c;
+  --ey-ink-hover: #9a3412;
+  --ey-on-ink: #ffffff;
+  --ey-signal: #ea580c;
+  --ey-signal-fg: #c2410c;
+  --ey-on-signal: #2e1d12;
+  --ey-focus: #c2410c;
+  --ey-success: #1e6b44;
+  --ey-success-soft: #e7f4ec;
+  --ey-warn: #8a5a0b;
+  --ey-warn-soft: #fbf1de;
+  --ey-danger: #b4322a;
+  --ey-danger-soft: #fbe9e7;
+  --ey-info: #9a3412;
+  --ey-info-soft: #fbeadb;
+}
+
+/* Variables historiques (--eyano-*, --dash-*) : alias des tokens --ey-*. */
+html {
+  --eyano-page: var(--ey-page);
+  --eyano-card: var(--ey-surface);
+  --eyano-soft: var(--ey-sunken);
+  --eyano-line: var(--ey-line);
+  --eyano-text: var(--ey-fg);
+  --eyano-muted: var(--ey-fg-muted);
+  --eyano-faint: var(--ey-fg-subtle);
+  --eyano-accent: var(--ey-ink);
+  --eyano-hover: var(--ey-wash);
+  --dash-muted: var(--ey-fg-muted);
+  --dash-accent: var(--ey-ink);
+  --dash-border: var(--ey-line);
+  --dash-text: var(--ey-fg);
+}
+
+@utility font-wide {
+  font-stretch: 118%;
+}
+
+@utility font-wider {
+  font-stretch: 125%;
+}
+
+@utility sr-focusable {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  &:focus,
+  &:focus-visible {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+  }
 }
 
 @layer base {
   html {
     @apply antialiased;
+    font-optical-sizing: auto;
   }
 
   body {
-    @apply min-h-dvh bg-slate-50 font-sans text-slate-900;
+    @apply min-h-dvh bg-page font-sans text-fg;
   }
 
   #root {
@@ -41,10 +264,133 @@
     font-family: var(--font-display);
   }
 
-  .font-mono,
-  .tabular-nums {
+  .font-mono {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Chiffres alignés dans la police d'interface (le monospace reste pour les codes). */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(a, button, summary, [role="tab"], [role="radio"], [tabindex]):focus-visible {
+    outline: 2px solid var(--ey-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Composants partagés (classes, pour les écrans qui ne passent pas par React)
+   -------------------------------------------------------------------------- */
+
+/* Tableau de données : en-tête discret, lignes de 44 px, chiffres alignés. */
+.ey-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 0.8125rem;
+  color: var(--ey-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.ey-table > thead > tr > th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0.625rem 1rem;
+  background: var(--ey-sunken);
+  border-bottom: 1px solid var(--ey-line);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ey-fg-muted);
+  white-space: nowrap;
+}
+
+.ey-table > tbody > tr > :is(td, th) {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--ey-line);
+  vertical-align: middle;
+}
+
+.ey-table > tbody > tr:last-child > :is(td, th) {
+  border-bottom: 0;
+}
+
+.ey-table > tbody > tr {
+  transition: background-color 0.12s ease;
+}
+
+.ey-table > tbody > tr:hover {
+  background: var(--ey-wash);
+}
+
+.ey-table > tbody > tr[aria-selected="true"] {
+  background: var(--ey-selected);
+}
+
+.ey-table > tfoot > tr > :is(td, th) {
+  padding: 0.75rem 1rem;
+  background: var(--ey-sunken);
+  border-top: 1px solid var(--ey-line);
+  font-weight: 650;
+  color: var(--ey-fg-strong);
+}
+
+.ey-table :is(th, td).is-num {
+  text-align: right;
+}
+
+.ey-table > thead > tr > th:first-child,
+.ey-table > tbody > tr > :is(td, th):first-child,
+.ey-table > tfoot > tr > :is(td, th):first-child {
+  padding-left: 1.25rem;
+}
+
+.ey-table > thead > tr > th:last-child,
+.ey-table > tbody > tr > :is(td, th):last-child,
+.ey-table > tfoot > tr > :is(td, th):last-child {
+  padding-right: 1.25rem;
+}
+
+/* Squelette de chargement : un seul balayage discret. */
+.ey-skeleton {
+  border-radius: var(--radius-control);
+  background: linear-gradient(90deg, var(--ey-sunken) 0%, var(--ey-wash) 50%, var(--ey-sunken) 100%);
+  background-size: 200% 100%;
+  animation: ey-skeleton 1.4s ease-in-out infinite;
+}
+
+@keyframes ey-skeleton {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* Enfoncement léger au clic : confirme l'action sans distraire. */
+.ey-press {
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.08s ease;
+}
+
+.ey-press:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ey-skeleton {
+    animation: none;
+  }
+
+  .ey-press:active:not(:disabled) {
+    transform: none;
   }
 }
 
@@ -117,72 +463,21 @@
 
 .dash {
   --dash-bg: transparent;
-  --dash-card: #ffffff;
-  --dash-hero: #ffffff;
-  --dash-border: #e2e8f0;
-  --dash-text: #0f172a;
-  --dash-muted: #64748b;
-  --dash-faint: #94a3b8;
-  --dash-link: #334155;
-  --dash-hover: rgba(15, 23, 42, 0.04);
-  --dash-accent: #0f172a;
-  --dash-accent-text: #ffffff;
-  --dash-soft: #f8fafc;
-  --dash-danger: #b91c1c;
-  --dash-warn: #b45309;
+  --dash-card: var(--ey-surface);
+  --dash-hero: var(--ey-surface);
+  --dash-border: var(--ey-line);
+  --dash-text: var(--ey-fg);
+  --dash-muted: var(--ey-fg-muted);
+  --dash-faint: var(--ey-fg-subtle);
+  --dash-link: var(--ey-fg-strong);
+  --dash-hover: var(--ey-wash);
+  --dash-accent: var(--ey-ink);
+  --dash-accent-text: var(--ey-on-ink);
+  --dash-soft: var(--ey-sunken);
+  --dash-danger: var(--ey-danger);
+  --dash-warn: var(--ey-warn);
   color: var(--dash-text);
   background: var(--dash-bg);
-}
-
-.dash[data-theme="marine"] {
-  --dash-bg: #000d30;
-  --dash-card: #071633;
-  --dash-hero: linear-gradient(135deg, #12306e 0%, #071633 58%, #0a1d45 100%);
-  --dash-border: rgba(255, 255, 255, 0.1);
-  --dash-text: #f8fafc;
-  --dash-muted: #94a3b8;
-  --dash-faint: #64748b;
-  --dash-link: #fdba74;
-  --dash-hover: rgba(255, 255, 255, 0.05);
-  --dash-accent: #f47a12;
-  --dash-accent-text: #ffffff;
-  --dash-soft: rgba(255, 255, 255, 0.06);
-  --dash-danger: #fca5a5;
-  --dash-warn: #fcd34d;
-}
-
-.dash[data-theme="ardoise"] {
-  --dash-bg: #0b1220;
-  --dash-card: #111827;
-  --dash-hero: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-  --dash-border: rgba(148, 163, 184, 0.22);
-  --dash-text: #f1f5f9;
-  --dash-muted: #94a3b8;
-  --dash-faint: #64748b;
-  --dash-link: #7dd3fc;
-  --dash-hover: rgba(255, 255, 255, 0.05);
-  --dash-accent: #38bdf8;
-  --dash-accent-text: #082f49;
-  --dash-soft: rgba(255, 255, 255, 0.06);
-  --dash-danger: #fca5a5;
-  --dash-warn: #fcd34d;
-}
-
-.dash[data-theme="sable"] {
-  --dash-bg: #f4efe6;
-  --dash-card: #fffdf8;
-  --dash-hero: linear-gradient(135deg, #fffaf3 0%, #f6e7d4 100%);
-  --dash-border: #e7d7c3;
-  --dash-text: #3f2a1d;
-  --dash-muted: #8a6a52;
-  --dash-faint: #b08968;
-  --dash-link: #c2410c;
-  --dash-hover: rgba(194, 65, 12, 0.06);
-  --dash-accent: #ea580c;
-  --dash-accent-text: #ffffff;
-  --dash-soft: #fff7ed;
-  --dash-danger: #b91c1c;
-  --dash-warn: #b45309;
 }
 
 .dash-text {
@@ -212,14 +507,14 @@
 }
 
 .dash-card {
-  border-radius: 1rem;
+  border-radius: var(--radius-panel);
   border: 1px solid var(--dash-border);
   background: var(--dash-card);
   color: var(--dash-text);
 }
 
 .dash-hero {
-  border-radius: 1rem;
+  border-radius: var(--radius-panel);
   border: 1px solid var(--dash-border);
   background: var(--dash-hero);
   padding: 1.25rem 1.5rem;
@@ -239,7 +534,11 @@
 
 .dash-link {
   color: var(--dash-link);
-  font-weight: 500;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dash-link:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -249,7 +548,7 @@
 }
 
 .dash-btn {
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   border: 1px solid var(--dash-border);
   background: var(--dash-soft);
   color: var(--dash-text);
@@ -260,7 +559,7 @@
 }
 
 .dash-btn-primary {
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   background: var(--dash-accent);
   color: var(--dash-accent-text);
 }
@@ -292,70 +591,6 @@
 .dash-swatch[aria-checked="true"] {
   outline: 2px solid var(--dash-accent);
   outline-offset: 2px;
-}
-
-html {
-  --eyano-page: #f8fafc;
-  --eyano-card: #ffffff;
-  --eyano-soft: #f8fafc;
-  --eyano-line: #e2e8f0;
-  --eyano-text: #0f172a;
-  --eyano-muted: #64748b;
-  --eyano-faint: #94a3b8;
-  --eyano-accent: #0f172a;
-  --eyano-hover: rgba(15, 23, 42, 0.05);
-  --dash-muted: #64748b;
-  --dash-accent: #0f172a;
-  --dash-border: #e2e8f0;
-  --dash-text: #0f172a;
-}
-
-html[data-theme="marine"] {
-  --eyano-page: #000d30;
-  --eyano-card: #071633;
-  --eyano-soft: #0c1d42;
-  --eyano-line: rgba(255, 255, 255, 0.12);
-  --eyano-text: #f8fafc;
-  --eyano-muted: #94a3b8;
-  --eyano-faint: #64748b;
-  --eyano-accent: #f47a12;
-  --eyano-hover: rgba(255, 255, 255, 0.06);
-  --dash-muted: #94a3b8;
-  --dash-accent: #f47a12;
-  --dash-border: rgba(255, 255, 255, 0.12);
-  --dash-text: #f8fafc;
-}
-
-html[data-theme="ardoise"] {
-  --eyano-page: #0b1220;
-  --eyano-card: #111827;
-  --eyano-soft: #1e293b;
-  --eyano-line: rgba(148, 163, 184, 0.22);
-  --eyano-text: #f1f5f9;
-  --eyano-muted: #94a3b8;
-  --eyano-faint: #64748b;
-  --eyano-accent: #38bdf8;
-  --eyano-hover: rgba(255, 255, 255, 0.06);
-  --dash-muted: #94a3b8;
-  --dash-accent: #38bdf8;
-  --dash-border: rgba(148, 163, 184, 0.22);
-  --dash-text: #f1f5f9;
-}
-
-html[data-theme="sable"] {
-  --eyano-page: #f4efe6;
-  --eyano-card: #fffdf8;
-  --eyano-soft: #fff7ed;
-  --eyano-line: #e7d7c3;
-  --eyano-text: #3f2a1d;
-  --eyano-muted: #8a6a52;
-  --eyano-faint: #b08968;
-  --eyano-accent: #ea580c;
-  --eyano-hover: rgba(194, 65, 12, 0.06);
-  --dash-muted: #8a6a52;
-  --dash-accent: #ea580c;
-  --dash-border: #e7d7c3;
-  --dash-text: #3f2a1d;
 }
 
 html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-white,
@@ -458,18 +693,18 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .po
 .eyano-segmented {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.375rem;
-  padding: 0.375rem;
-  border-radius: 0.5rem;
-  background-color: var(--eyano-soft);
-  border: 1px solid var(--eyano-line);
+  gap: 0.125rem;
+  padding: 0.1875rem;
+  border-radius: calc(var(--radius-control) + 2px);
+  background-color: var(--ey-sunken);
+  border: 1px solid var(--ey-line);
 }
 
 .eyano-segmented__tab {
   border: none;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   padding: 0.375rem 0.75rem;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1.25rem;
   font-weight: 500;
   cursor: pointer;
@@ -482,8 +717,8 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .po
 .eyano-segmented__tab[aria-selected="true"] {
   font-weight: 600;
   background-color: var(--eyano-card);
-  color: var(--eyano-text);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  color: var(--ey-fg-strong);
+  box-shadow: var(--shadow-raised);
 }
 
 .eyano-segmented__tab[aria-selected="false"] {
@@ -2163,7 +2398,8 @@ html .admin-shell[data-menu="glace"] header.bg-white {
 }
 
 .dash[data-style="glace"] .dash-card,
-.dash[data-style="glace"] .dash-hero {
+.dash[data-style="glace"] .dash-hero,
+.dash[data-style="glace"] .ey-panel {
   background: color-mix(in srgb, var(--dash-card) 58%, transparent);
   border-color: color-mix(in srgb, white 55%, var(--dash-border));
   box-shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
@@ -2188,7 +2424,8 @@ html .admin-shell[data-menu="glace"] header.bg-white {
   .eyano-glass-panel,
   html .admin-shell[data-menu="glace"] header.bg-white,
   .dash[data-style="glace"] .dash-card,
-  .dash[data-style="glace"] .dash-hero {
+  .dash[data-style="glace"] .dash-hero,
+  .dash[data-style="glace"] .ey-panel {
     backdrop-filter: none;
     background: var(--eyano-card, var(--dash-card));
   }

@@ -1,36 +1,44 @@
-export const inputClassName =
-  "mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none ring-slate-900/10 transition focus:border-slate-400 focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60 read-only:bg-slate-50 read-only:opacity-80";
+/**
+ * Styles de champs du design system Eyano.
+ * Toutes les variantes partagent la même base (couleurs, bordure, focus, états) ;
+ * seules la taille et la densité changent.
+ */
+const fieldBase =
+  "w-full rounded-control border border-line-strong bg-surface text-fg placeholder:text-fg-subtle outline-none transition-[border-color,box-shadow] hover:border-fg-subtle focus:border-ink focus:ring-3 focus:ring-focus/20 aria-[invalid=true]:border-danger aria-[invalid=true]:focus:ring-danger/20 disabled:cursor-not-allowed disabled:bg-sunken disabled:opacity-70 read-only:bg-sunken";
 
-export const textareaClassName = `${inputClassName} min-h-24 resize-y leading-relaxed`;
+/** Champ standard des formulaires (40 px, 14 px). */
+export const inputClassName = `mt-1.5 h-10 px-3 text-sm ${fieldBase}`;
+
+export const textareaClassName = `mt-1.5 min-h-24 resize-y px-3 py-2.5 text-sm leading-relaxed ${fieldBase}`;
 
 /** Champs de fiches admin un peu plus denses (boutiques, etc.). */
-export const compactInputClassName =
-  "mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 outline-none ring-slate-900/10 transition focus:border-slate-400 focus:ring-1 focus:ring-slate-900/10 disabled:cursor-not-allowed disabled:opacity-60 read-only:bg-slate-50 read-only:opacity-80";
+export const compactInputClassName = `mt-1 h-9 px-2.5 text-[0.8125rem] ${fieldBase}`;
 
-export const compactTextareaClassName = `${compactInputClassName} min-h-[4.5rem] resize-y leading-relaxed`;
+export const compactTextareaClassName = `mt-1 min-h-[4.5rem] resize-y px-2.5 py-2 text-[0.8125rem] leading-relaxed ${fieldBase}`;
 
-export const labelClassName = "text-xs font-medium text-slate-500";
+export const labelClassName = "text-[0.8125rem] font-semibold text-fg";
 
-/** Champs compacts pour modales type HD-Eyano (entrepôt, transferts). */
-export const modalFieldClassName =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-slate-400 focus:ring-1 focus:ring-slate-900/10";
+/** Texte d'aide sous un champ. */
+export const hintClassName = "mt-1.5 text-xs text-fg-muted";
+
+/** Message d'erreur sous un champ. */
+export const errorTextClassName = "mt-1.5 text-xs font-medium text-danger";
+
+/** Champs compacts pour modales (entrepôt, transferts). */
+export const modalFieldClassName = `h-9 px-3 text-[0.8125rem] ${fieldBase}`;
 
 /** Filtres de listes (barre d’outils au-dessus des tableaux). */
-export const filterInputClassName =
-  "mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-slate-400 focus:ring-1 focus:ring-slate-900/10";
+export const filterInputClassName = `mt-1 h-9 px-2.5 text-[0.8125rem] ${fieldBase}`;
 
-/** Champs barre POS (scan code-barres + recherche catalogue), alignés import-hd-eyano-app. */
-export const posScanInputClassName =
-  "w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-9 pr-[5.75rem] text-xs font-mono text-slate-900 shadow-sm placeholder:text-slate-400 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900";
+/** Champs barre POS (scan code-barres + recherche catalogue). */
+export const posScanInputClassName = `h-11 pl-9 pr-[5.75rem] font-mono text-[0.8125rem] ${fieldBase}`;
 
-export const posSearchInputClassName =
-  "w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-xs text-slate-900 shadow-sm placeholder:text-slate-400 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900";
+export const posSearchInputClassName = `h-11 pl-9 pr-3 text-[0.8125rem] ${fieldBase}`;
 
 export const posInputActionButtonClassName =
-  "absolute right-1.5 top-1/2 -translate-y-1/2 rounded px-2.5 py-1 text-[11px] font-semibold text-white bg-slate-900 hover:bg-slate-800";
+  "ey-press absolute right-1.5 top-1/2 -translate-y-1/2 rounded-control bg-ink px-2.5 py-1.5 text-xs font-semibold text-on-ink hover:bg-ink-hover";
 
 /** Select / champs compacts panneau panier POS. */
-export const posSidebarFieldClassName =
-  "mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900";
+export const posSidebarFieldClassName = `mt-1 h-9 px-2.5 text-[0.8125rem] ${fieldBase}`;
 
-export const filterLabelClassName = "text-[11px] font-medium uppercase tracking-wide text-slate-500";
+export const filterLabelClassName = "text-xs font-semibold text-fg-muted";
