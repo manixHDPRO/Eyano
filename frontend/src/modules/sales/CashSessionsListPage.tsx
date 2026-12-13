@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import type { ReactNode } from "react";
+import { Metric, MetricStrip } from "../../components/ui/Money";
 import { Link } from "react-router-dom";
 import { StatusBadge } from "../../components/StatusBadge";
 import { ghostLinkClassName, linkButtonClassName } from "../../components/ui/Button";
@@ -61,7 +63,7 @@ export function CashSessionsListPage() {
         }
       />
 
-      <section className="grid gap-3 sm:grid-cols-3">
+      <MetricStrip>
         <Kpi
           label="Sessions (total)"
           value={listQuery.data ? String(listQuery.data.total) : "—"}
@@ -78,7 +80,7 @@ export function CashSessionsListPage() {
           value={listQuery.isLoading ? "…" : String(pageStats.salesOnPage)}
           hint="Tickets rattachés aux sessions listées"
         />
-      </section>
+      </MetricStrip>
 
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
 
@@ -243,16 +245,23 @@ function formatSessionDateTime(iso: string): { day: string; time: string } {
   };
 }
 
-function Kpi(props: { label: string; value: string; hint: string; emphasize?: boolean }) {
-  return (
-    <article
-      className={`rounded-panel border p-4 ${
-        props.emphasize ? "border-success/25 bg-success-soft" : "border-line bg-surface"
-      }`}
-    >
-      <p className="text-xs font-semibold text-fg-muted">{props.label}</p>
-      <p className="mt-1 text-2xl font-bold tabular-nums tracking-tight text-fg-strong">{props.value}</p>
-      <p className="mt-0.5 text-xs text-fg-muted">{props.hint}</p>
-    </article>
-  );
+function Kpi({
+  label,
+  value,
+  hint,
+  emphasize = false,
+  accent = false,
+  tone,
+}: {
+  label: string;
+  value: ReactNode;
+  hint?: ReactNode;
+  emphasize?: boolean;
+  accent?: boolean;
+  tone?: string;
+}) {
+  // Indicateur du design system : une cellule de MetricStrip.
+  const metricTone =
+    tone === "danger" ? "danger" : tone === "warning" || tone === "warn" ? "warn" : emphasize || accent || tone === "success" ? "success" : "default";
+  return <Metric label={label} value={value ?? "—"} hint={hint} tone={metricTone} />;
 }

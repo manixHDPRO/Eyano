@@ -99,7 +99,7 @@ export function PosPaymentPanel({
 
   const shellClass = embedded
     ? "space-y-4"
-    : "space-y-4 rounded-panel border border-line bg-surface p-4 shadow-float";
+    : "space-y-4 rounded-panel border border-line bg-surface p-4";
 
   return (
     <div className={shellClass}>

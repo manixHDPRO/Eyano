@@ -64,8 +64,8 @@ export function CashSessionDetailPage() {
   if (!session) {
     return (
       <div className="space-y-4">
-        <div className="h-8 w-48 animate-pulse rounded-control bg-line" />
-        <div className="h-64 animate-pulse rounded-panel bg-sunken" />
+        <div className="ey-skeleton h-10 w-72" />
+        <div className="ey-skeleton h-64 rounded-panel" />
       </div>
     );
   }
@@ -111,8 +111,8 @@ export function CashSessionDetailPage() {
       <section className="grid gap-5 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
         <aside className="space-y-4">
           <article className="overflow-hidden rounded-panel border border-line bg-surface">
-            <header className="border-b border-line bg-sunken px-4 py-3">
-              <h2 className="text-xs font-semibold text-fg-muted">Identité</h2>
+            <header className="border-b border-line px-4 py-3">
+              <h2 className="text-[0.9375rem] font-[650] text-fg-strong">Identité</h2>
             </header>
             <dl className="divide-y divide-line px-4 py-1">
               <MetaRow label="Référence session">
@@ -134,8 +134,8 @@ export function CashSessionDetailPage() {
           </article>
 
           <article className="overflow-hidden rounded-panel border border-line bg-surface">
-            <header className="border-b border-line bg-sunken px-4 py-3">
-              <h2 className="text-xs font-semibold text-fg-muted">Cycle de vie</h2>
+            <header className="border-b border-line px-4 py-3">
+              <h2 className="text-[0.9375rem] font-[650] text-fg-strong">Cycle de vie</h2>
             </header>
             <dl className="divide-y divide-line px-4 py-1">
               <MetaRow label="Ouverture">{formatDateTime(session.openedAt)}</MetaRow>
@@ -145,13 +145,15 @@ export function CashSessionDetailPage() {
             </dl>
           </article>
 
-          <article className="rounded-panel border border-line bg-gradient-to-br from-slate-50 to-white p-4">
-            <p className="text-xs font-semibold text-fg-muted">Aperçu solde</p>
-            <p className="mt-2 text-xl font-bold tabular-nums text-fg-strong">
+          <article className="ey-nav-ink overflow-hidden rounded-panel bg-nav p-5 text-nav-fg">
+            <p className="text-[0.8125rem] font-medium text-nav-muted">Solde théorique du tiroir</p>
+            <p className="mt-2 font-wide text-[2rem] leading-none font-[640] text-nav-strong tabular-nums">
               {formatUsd(session.theoreticalBalanceUsd)}
             </p>
-            <p className="text-sm tabular-nums text-fg-muted">{formatCdf(session.theoreticalBalanceCdf)}</p>
-            <p className="mt-2 text-xs leading-relaxed text-fg-muted">Solde théorique après fond, ventes espèces et dépenses tiroir.</p>
+            <p className="mt-1.5 text-[0.9375rem] text-nav-fg tabular-nums">{formatCdf(session.theoreticalBalanceCdf)}</p>
+            <p className="mt-4 border-t border-nav-line pt-3 text-xs leading-relaxed text-nav-muted">
+              Fond de caisse, plus les ventes en espèces, moins les dépenses du tiroir.
+            </p>
           </article>
         </aside>
 

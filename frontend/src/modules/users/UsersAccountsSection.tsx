@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
+import { Metric, MetricStrip } from "../../components/ui/Money";
 import { Link, useSearchParams } from "react-router-dom";
 import { StatusBadge } from "../../components/StatusBadge";
 import { Alert } from "../../components/ui/Alert";
@@ -165,11 +167,11 @@ export function UsersAccountsSection({ onNewUser }: UsersAccountsSectionProps) {
         <p className="text-sm text-fg-muted">Consultation des comptes — droits de gestion limités.</p>
       )}
 
-      <section className="grid gap-3 sm:grid-cols-3">
+      <MetricStrip>
         <Stat label="Comptes" value={usersQuery.data?.total} />
         <Stat label="Actifs" value={activeCountQuery.data?.total} />
         <Stat label="Rôles" value={rolesQuery.data?.items.length} />
-      </section>
+      </MetricStrip>
 
       <section className="rounded-panel border border-line bg-surface p-4">
         <div className="grid gap-3 md:grid-cols-4">
@@ -253,11 +255,23 @@ function UserIdentity({ row }: { row: UserListItem }) {
   );
 }
 
-function Stat({ label, value }: { label: string; value?: number }) {
-  return (
-    <div className="rounded-panel border border-line bg-surface px-4 py-3">
-      <dt className="text-xs text-fg-muted">{label}</dt>
-      <dd className="mt-1 text-2xl font-semibold tabular-nums text-fg-strong">{value ?? "—"}</dd>
-    </div>
-  );
+function Stat({
+  label,
+  value,
+  hint,
+  emphasize = false,
+  accent = false,
+  tone,
+}: {
+  label: string;
+  value: ReactNode;
+  hint?: ReactNode;
+  emphasize?: boolean;
+  accent?: boolean;
+  tone?: string;
+}) {
+  // Indicateur du design system : une cellule de MetricStrip.
+  const metricTone =
+    tone === "danger" ? "danger" : tone === "warning" || tone === "warn" ? "warn" : emphasize || accent || tone === "success" ? "success" : "default";
+  return <Metric label={label} value={value ?? "—"} hint={hint} tone={metricTone} />;
 }

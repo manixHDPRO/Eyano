@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
+import { Metric, MetricStrip } from "../../components/ui/Money";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { StatusBadge } from "../../components/StatusBadge";
@@ -108,7 +110,7 @@ export function WarehousePage() {
       </div>
 
       {showOpsKpis ? (
-        <section className="grid gap-3 sm:grid-cols-3">
+        <MetricStrip>
           <Kpi label="Unités en main" value={formatQty(dashboard.totalUnits)} hint="Stock entrepôt" />
           <Kpi label="Valorisation" value={formatUsd(dashboard.totalValuationUsd)} hint="Prix d’achat" />
           <Kpi
@@ -117,7 +119,7 @@ export function WarehousePage() {
             hint={dashboard.lowStockCount > 0 ? "Sous seuil ou rupture" : "Situation normale"}
             tone={dashboard.lowStockCount > 0 ? "warning" : "neutral"}
           />
-        </section>
+        </MetricStrip>
       ) : null}
 
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
@@ -326,23 +328,22 @@ function Kpi({
   label,
   value,
   hint,
-  tone = "neutral",
+  emphasize = false,
+  accent = false,
+  tone,
 }: {
   label: string;
-  value: string;
-  hint: string;
-  tone?: "neutral" | "warning";
+  value: ReactNode;
+  hint?: ReactNode;
+  emphasize?: boolean;
+  accent?: boolean;
+  tone?: string;
 }) {
-  const valueClass = tone === "warning" ? "text-warn" : "text-fg-strong";
-  return (
-    <div className="rounded-panel border border-line bg-surface p-4">
-      <p className="text-xs font-medium text-fg-muted">{label}</p>
-      <p className={`mt-1 font-mono text-xl tabular-nums tracking-tight ${valueClass}`}>{value}</p>
-      <p className="mt-1 text-xs text-fg-muted">{hint}</p>
-    </div>
-  );
+  // Indicateur du design system : une cellule de MetricStrip.
+  const metricTone =
+    tone === "danger" ? "danger" : tone === "warning" || tone === "warn" ? "warn" : emphasize || accent || tone === "success" ? "success" : "default";
+  return <Metric label={label} value={value ?? "—"} hint={hint} tone={metricTone} />;
 }
-
 function formatQty(value: number): string {
   return new Intl.NumberFormat("fr-FR").format(Math.round(value));
 }

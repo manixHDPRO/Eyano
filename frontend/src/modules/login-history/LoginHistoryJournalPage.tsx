@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import type { ReactNode } from "react";
+import { Metric, MetricStrip } from "../../components/ui/Money";
 import { Link, useSearchParams } from "react-router-dom";
 import { StatusBadge } from "../../components/StatusBadge";
 import { ghostLinkClassName } from "../../components/ui/Button";
@@ -97,7 +99,7 @@ export function LoginHistoryJournalPage() {
         </Alert>
       ) : null}
 
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <MetricStrip>
         <Kpi label="Tentatives aujourd’hui" value={String(summary?.todayTotal ?? "—")} hint="Succès + échecs" />
         <Kpi label="Connexions réussies" value={String(summary?.todaySuccess ?? "—")} hint="Depuis minuit" />
         <Kpi
@@ -111,7 +113,7 @@ export function LoginHistoryJournalPage() {
           value={String(summary?.failedLast24h ?? "—")}
           hint={`${summary?.last7DaysFailed ?? "—"} sur 7 jours`}
         />
-      </section>
+      </MetricStrip>
 
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
 
@@ -325,23 +327,21 @@ function Kpi({
   value,
   hint,
   emphasize = false,
+  accent = false,
+  tone,
 }: {
   label: string;
-  value: string;
-  hint: string;
+  value: ReactNode;
+  hint?: ReactNode;
   emphasize?: boolean;
+  accent?: boolean;
+  tone?: string;
 }) {
-  return (
-    <div className="rounded-panel border border-line bg-surface p-4">
-      <p className="text-xs font-medium text-fg-muted">{label}</p>
-      <p className={`mt-1 font-mono text-xl tabular-nums ${emphasize ? "font-bold text-danger" : "text-fg-strong"}`}>
-        {value}
-      </p>
-      <p className="mt-1 text-xs text-fg-muted">{hint}</p>
-    </div>
-  );
+  // Indicateur du design system : une cellule de MetricStrip.
+  const metricTone =
+    tone === "danger" ? "danger" : tone === "warning" || tone === "warn" ? "warn" : emphasize || accent || tone === "success" ? "success" : "default";
+  return <Metric label={label} value={value ?? "—"} hint={hint} tone={metricTone} />;
 }
-
 function computeCreatedRange(period: PeriodPreset): { from?: string; to?: string } {
   if (period === "all") {
     return {};

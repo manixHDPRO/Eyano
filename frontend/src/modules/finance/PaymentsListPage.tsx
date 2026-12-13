@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import type { ReactNode } from "react";
+import { Metric, MetricStrip } from "../../components/ui/Money";
 import { Link } from "react-router-dom";
 import { StatusBadge } from "../../components/StatusBadge";
 import { ghostLinkClassName, linkButtonClassName } from "../../components/ui/Button";
@@ -81,33 +83,29 @@ export function PaymentsListPage() {
         }
       />
 
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <MetricStrip>
         <Kpi
-          label="Lignes aujourd’hui"
+          label="Paiements du jour"
           value={String(summary?.todayLineCount ?? "—")}
           hint="Paiements sur ventes validées"
         />
         <Kpi
-          label="Montant USD (jour)"
+          label="Encaissé aujourd’hui (USD)"
           value={summary ? formatUsd(summary.todayAmountUsd) : "—"}
           hint="Somme des contre-valeurs USD"
           emphasize
         />
         <Kpi
-          label="Espèces · Mobile"
-          value={
-            summary
-              ? `${formatUsd(summary.todayCashUsd)} · ${formatUsd(summary.todayMobileUsd)}`
-              : "—"
-          }
-          hint="Répartition contre-valeur USD"
+          label="Dont espèces"
+          value={summary ? formatUsd(summary.todayCashUsd) : "—"}
+          hint={summary ? `Mobile Money : ${formatUsd(summary.todayMobileUsd)}` : "Répartition en contre-valeur USD"}
         />
         <Kpi
-          label="CDF collectés (jour)"
+          label="Francs collectés"
           value={summary ? formatCdf(summary.todayCdfCollected) : "—"}
           hint="Montants bruts en francs congolais"
         />
-      </section>
+      </MetricStrip>
 
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
 
@@ -337,24 +335,26 @@ function paymentMethodTone(method: PaymentMethod): string {
   }
 }
 
-function Kpi(props: { label: string; value: string; hint: string; emphasize?: boolean }) {
-  return (
-    <article
-      className={`rounded-panel border p-4 ${
-        props.emphasize ? "border-line-strong bg-ink text-on-ink" : "border-line bg-surface"
-      }`}
-    >
-      <p className={`text-xs font-semibold ${props.emphasize ? "text-fg-subtle" : "text-fg-muted"}`}>
-        {props.label}
-      </p>
-      <p className={`mt-1 text-lg font-semibold tabular-nums ${props.emphasize ? "text-white" : "text-fg-strong"}`}>
-        {props.value}
-      </p>
-      <p className={`text-xs ${props.emphasize ? "text-fg-subtle" : "text-fg-muted"}`}>{props.hint}</p>
-    </article>
-  );
+function Kpi({
+  label,
+  value,
+  hint,
+  emphasize = false,
+  accent = false,
+  tone,
+}: {
+  label: string;
+  value: ReactNode;
+  hint?: ReactNode;
+  emphasize?: boolean;
+  accent?: boolean;
+  tone?: string;
+}) {
+  // Indicateur du design system : une cellule de MetricStrip.
+  const metricTone =
+    tone === "danger" ? "danger" : tone === "warning" || tone === "warn" ? "warn" : emphasize || accent || tone === "success" ? "success" : "default";
+  return <Metric label={label} value={value ?? "—"} hint={hint} tone={metricTone} />;
 }
-
 function computePaidRange(period: PeriodPreset): { from?: string; to?: string } {
   if (period === "all") {
     return {};

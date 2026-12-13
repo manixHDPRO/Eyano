@@ -2377,6 +2377,32 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
     --eyano-text: #0f172a;
     --eyano-muted: #334155;
     --eyano-faint: #475569;
+    /* Tokens du design system figés en clair à l'impression, quel que soit le thème. */
+    --ey-page: #ffffff;
+    --ey-surface: #ffffff;
+    --ey-sunken: #f7f8fa;
+    --ey-wash: #f1f3f8;
+    --ey-selected: #eaeef7;
+    --ey-line: #cbd5e1;
+    --ey-line-strong: #a0a8ba;
+    --ey-fg: #1a2238;
+    --ey-fg-strong: #0b1b4d;
+    --ey-fg-muted: #475069;
+    --ey-fg-subtle: #5a6479;
+    --ey-ink: #0b1b4d;
+    --ey-on-ink: #ffffff;
+    --ey-success: #1e6b44;
+    --ey-success-soft: #e7f4ec;
+    --ey-warn: #8a5a0b;
+    --ey-warn-soft: #fbf1de;
+    --ey-danger: #b4322a;
+    --ey-danger-soft: #fbe9e7;
+    --ey-info: #1f3a8a;
+    --ey-info-soft: #eaeef7;
+  }
+
+  .reports-print-root .shadow-float {
+    box-shadow: none !important;
   }
 
   .reports-print-root .overflow-x-auto,

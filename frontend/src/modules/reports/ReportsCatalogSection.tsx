@@ -38,7 +38,7 @@ export function ReportsCatalogSection({ user }: ReportsCatalogSectionProps) {
                 <Link
                   key={entry.id}
                   to={entry.to}
-                  className="group flex gap-3 rounded-panel border border-line bg-surface p-4 transition hover:border-line-strong hover:shadow-float"
+                  className="group flex gap-3 rounded-panel border border-line bg-surface p-4 transition hover:border-line-strong hover:"
                 >
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-control bg-sunken text-fg group-hover:bg-ink group-hover:text-white">
                     <AdminNavItemIcon itemId={entry.navIconId ?? entry.id} active={false} />

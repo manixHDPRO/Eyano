@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
+import { Metric, MetricStrip } from "../../components/ui/Money";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { StatusBadge } from "../../components/StatusBadge";
 import { Alert } from "../../components/ui/Alert";
@@ -103,11 +105,11 @@ export function StoresListPage() {
         ) : null}
       </div>
 
-      <section className="grid gap-3 sm:grid-cols-3">
+      <MetricStrip>
         <Kpi label="Actives" value={stats?.active} hint="En service" />
         <Kpi label="Inactives" value={stats?.inactive} hint="Hors service" />
         <Kpi label="Caisses" value={stats?.cashRegisters} hint="Terminaux POS" />
-      </section>
+      </MetricStrip>
 
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
 
@@ -286,16 +288,26 @@ function StoreMonogram({ code, inactive }: { code: string; inactive: boolean }) 
   );
 }
 
-function Kpi({ label, value, hint }: { label: string; value: number | undefined; hint: string }) {
-  return (
-    <div className="rounded-panel border border-line bg-surface p-4">
-      <p className="text-xs font-medium text-fg-muted">{label}</p>
-      <p className="mt-1 text-xl tabular-nums text-fg-strong">{value ?? "—"}</p>
-      <p className="mt-1 text-xs text-fg-muted">{hint}</p>
-    </div>
-  );
+function Kpi({
+  label,
+  value,
+  hint,
+  emphasize = false,
+  accent = false,
+  tone,
+}: {
+  label: string;
+  value: ReactNode;
+  hint?: ReactNode;
+  emphasize?: boolean;
+  accent?: boolean;
+  tone?: string;
+}) {
+  // Indicateur du design system : une cellule de MetricStrip.
+  const metricTone =
+    tone === "danger" ? "danger" : tone === "warning" || tone === "warn" ? "warn" : emphasize || accent || tone === "success" ? "success" : "default";
+  return <Metric label={label} value={value ?? "—"} hint={hint} tone={metricTone} />;
 }
-
 function storeMonogram(code: string): string {
   const cleaned = code.replace(/^BTQ[-_]?/i, "").replace(/[^A-Za-z0-9]/g, "");
   if (cleaned.length <= 3) {

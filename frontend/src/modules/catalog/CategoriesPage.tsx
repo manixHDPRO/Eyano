@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useState, type FormEvent } from "react";
+import type { ReactNode } from "react";
+import { Metric, MetricStrip } from "../../components/ui/Money";
 import { Link } from "react-router-dom";
 import { StatusBadge } from "../../components/StatusBadge";
 import { Alert } from "../../components/ui/Alert";
@@ -213,17 +215,17 @@ export function CategoriesPage() {
         }
       />
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <MetricStrip>
         <StatCard label="Familles" value={stats?.roots} />
         <StatCard label="Sous-catégories" value={stats?.children} />
         <StatCard label="Feuilles actives" value={stats?.leaves} hint="Rattachement produits" />
         <StatCard label="Archivées" value={stats?.archived} />
-      </section>
+      </MetricStrip>
 
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
 
       <div className="grid gap-4 xl:grid-cols-[minmax(280px,0.9fr)_minmax(0,1.2fr)]">
-        <section className="rounded-panel border border-line bg-surface p-4 shadow-float">
+        <section className="rounded-panel border border-line bg-surface p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-fg-strong">Arborescence</h2>
             <div className="flex flex-wrap items-center gap-2">
@@ -280,7 +282,7 @@ export function CategoriesPage() {
           )}
         </section>
 
-        <section className="rounded-panel border border-line bg-gradient-to-br from-slate-50 to-white p-5 shadow-float">
+        <section className="rounded-panel border border-line bg-gradient-to-br from-slate-50 to-white p-5">
           {!draft && !selected ? (
             <div className="grid min-h-72 place-items-center text-center">
               <div>
@@ -544,12 +546,23 @@ function categoryFamilyHasProducts(node: CategoryNode): boolean {
   return node.children.some((child) => categoryFamilyHasProducts(child));
 }
 
-function StatCard({ label, value, hint }: { label: string; value: number | undefined; hint?: string }) {
-  return (
-    <article className="rounded-panel border border-line bg-gradient-to-br from-slate-50 to-white/30 p-4 shadow-float">
-      <p className="text-xs font-medium text-fg-muted">{label}</p>
-      <p className="mt-2 text-3xl font-semibold tabular-nums text-fg-strong">{value ?? "—"}</p>
-      {hint ? <p className="mt-1 text-xs text-fg-muted">{hint}</p> : null}
-    </article>
-  );
+function StatCard({
+  label,
+  value,
+  hint,
+  emphasize = false,
+  accent = false,
+  tone,
+}: {
+  label: string;
+  value: ReactNode;
+  hint?: ReactNode;
+  emphasize?: boolean;
+  accent?: boolean;
+  tone?: string;
+}) {
+  // Indicateur du design system : une cellule de MetricStrip.
+  const metricTone =
+    tone === "danger" ? "danger" : tone === "warning" || tone === "warn" ? "warn" : emphasize || accent || tone === "success" ? "success" : "default";
+  return <Metric label={label} value={value ?? "—"} hint={hint} tone={metricTone} />;
 }

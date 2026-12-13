@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import type { ReactNode } from "react";
+import { Metric, MetricStrip } from "../../components/ui/Money";
 import { Link } from "react-router-dom";
 import { StatusBadge } from "../../components/StatusBadge";
 import { Button, ghostLinkClassName, linkButtonClassName } from "../../components/ui/Button";
@@ -86,12 +88,12 @@ export function CashRegistersPage() {
         }
       />
 
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <MetricStrip>
         <Kpi label="Caisses" value={registersQuery.isLoading ? "…" : String(stats.total)} hint="Selon filtres" />
         <Kpi label="Actives" value={registersQuery.isLoading ? "…" : String(stats.active)} hint="Statut ACTIVE" emphasize />
         <Kpi label="Boutiques" value={registersQuery.isLoading ? "…" : String(stats.stores)} hint="Sites couverts" />
         <Kpi label="Par défaut" value={registersQuery.isLoading ? "…" : String(stats.defaults)} hint="Une par boutique" />
-      </section>
+      </MetricStrip>
 
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
 
@@ -230,20 +232,26 @@ export function CashRegistersPage() {
   );
 }
 
-function Kpi(props: { label: string; value: string; hint: string; emphasize?: boolean }) {
-  return (
-    <article
-      className={`rounded-panel border p-4 ${
-        props.emphasize ? "border-success/25 bg-success-soft" : "border-line bg-surface"
-      }`}
-    >
-      <p className="text-xs font-semibold text-fg-muted">{props.label}</p>
-      <p className="mt-1 text-2xl font-bold tabular-nums text-fg-strong">{props.value}</p>
-      <p className="mt-0.5 text-xs text-fg-muted">{props.hint}</p>
-    </article>
-  );
+function Kpi({
+  label,
+  value,
+  hint,
+  emphasize = false,
+  accent = false,
+  tone,
+}: {
+  label: string;
+  value: ReactNode;
+  hint?: ReactNode;
+  emphasize?: boolean;
+  accent?: boolean;
+  tone?: string;
+}) {
+  // Indicateur du design system : une cellule de MetricStrip.
+  const metricTone =
+    tone === "danger" ? "danger" : tone === "warning" || tone === "warn" ? "warn" : emphasize || accent || tone === "success" ? "success" : "default";
+  return <Metric label={label} value={value ?? "—"} hint={hint} tone={metricTone} />;
 }
-
 function groupByStore(items: CashRegisterDetail[]) {
   const groups = new Map<
     string,
