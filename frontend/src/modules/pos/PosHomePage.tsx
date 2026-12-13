@@ -579,7 +579,7 @@ export function PosHomePage() {
       ) : null}
 
       {sessionQuery.data ? (
-        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,19.5rem)]">
+        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
           <section className="min-w-0 space-y-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <form onSubmit={handleScanSubmit} className="relative min-w-0">
@@ -651,24 +651,30 @@ export function PosHomePage() {
           <aside className={posStickyAsideClassName}>
             <div className={`space-y-3 ${posPanelClassName}`}>
               <div className={`${posPanelHeaderClassName} border-b border-line`}>
-                <div className="flex items-center gap-1.5">
-                  <BagIcon className="size-3.5" />
-                  <h2 className="text-sm font-semibold text-fg-strong">Panier en cours</h2>
+                <div className="flex items-center gap-2">
+                  <BagIcon className="size-4 text-fg-muted" />
+                  <h2 className="text-[1.0625rem] font-[650] text-fg-strong">Panier</h2>
                 </div>
                 <span className="text-xs font-medium text-fg-muted tabular-nums">{cartCount} article(s)</span>
               </div>
               <div className={`space-y-3 ${posPanelBodyClassName} pt-3`}>
 
               {cart.length === 0 ? (
-                <p className="py-6 text-center text-xs leading-relaxed text-fg-subtle">
-                  Scannez un code-barres ou cliquez sur un produit autorisé pour démarrer la vente.
-                </p>
+                <div className="flex flex-col items-center gap-2 py-8 text-center">
+                  <span className="grid size-11 place-items-center rounded-full bg-sunken text-fg-muted">
+                    <BagIcon className="size-5" />
+                  </span>
+                  <p className="text-sm font-semibold text-fg-strong">Panier vide</p>
+                  <p className="max-w-[15rem] text-xs leading-relaxed text-fg-muted">
+                    Scannez un code-barres ou touchez un produit pour démarrer la vente.
+                  </p>
+                </div>
               ) : (
-                <ul className="max-h-44 space-y-2 overflow-y-auto pr-0.5">
+                <ul className="-mx-4 max-h-64 divide-y divide-line overflow-y-auto">
                   {cart.map((line) => (
-                    <li key={line.productId} className="flex items-start justify-between gap-3 border-b border-line pb-3 last:border-0">
+                    <li key={line.productId} className="flex items-center justify-between gap-3 px-4 py-3">
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-semibold text-fg-strong">{line.name}</p>
+                        <p className="truncate text-sm font-semibold text-fg-strong">{line.name}</p>
                         <p className="mt-0.5 text-xs text-fg-muted tabular-nums">
                           {formatUsd(line.finalUnitPrice)} / u.
                           {line.discountPercent > 0 ? ` (Remise −${line.discountPercent} %)` : ""}
@@ -678,13 +684,13 @@ export function PosHomePage() {
                         <QtyButton label="Moins" onClick={() => updateCartQty(line.productId, -1)}>
                           −
                         </QtyButton>
-                        <span className="w-6 text-center text-xs font-semibold tabular-nums">{line.quantity}</span>
+                        <span className="w-7 text-center text-sm font-semibold text-fg-strong tabular-nums">{line.quantity}</span>
                         <QtyButton label="Plus" onClick={() => updateCartQty(line.productId, 1)}>
                           +
                         </QtyButton>
                         <button
                           type="button"
-                          className="p-1 text-fg-subtle hover:text-danger"
+                          className="grid size-9 place-items-center rounded-control text-fg-subtle hover:bg-danger-soft hover:text-danger"
                           aria-label={`Retirer ${line.name}`}
                           onClick={() => updateCartQty(line.productId, -line.quantity)}
                         >
@@ -696,36 +702,36 @@ export function PosHomePage() {
                 </ul>
               )}
 
-              <div className="space-y-1 border-t border-line pt-2 text-xs">
+              <div className="space-y-1.5 border-t border-line pt-3 text-[0.8125rem]">
                 <div className="flex justify-between text-fg-muted">
-                  <span>Sous-total initial</span>
+                  <span>Sous-total</span>
                   <span className="tabular-nums">{formatUsd(totals.subtotal)}</span>
                 </div>
                 <div className="flex justify-between text-fg-muted">
-                  <span>Remises automatiques</span>
-                  <span className="tabular-nums">−{formatUsd(totals.discount)}</span>
+                  <span>Remises</span>
+                  <span className={`tabular-nums ${totals.discount > 0 ? "font-medium text-success" : ""}`}>−{formatUsd(totals.discount)}</span>
                 </div>
-                <div className="flex justify-between pt-0.5 text-sm font-bold text-fg-strong">
-                  <span>Total à payer</span>
-                  <span className="tabular-nums">{formatUsd(totals.total)}</span>
-                </div>
-                <p className="text-right text-xs text-fg-muted tabular-nums">
-                  Équivalent {formatCdf(totalDisplayCdf)} CDF (taux du jour)
+              </div>
+              <div className="ey-nav-ink -mx-4 bg-nav px-4 py-4">
+                <p className="text-[0.8125rem] font-medium text-nav-muted">Total à payer</p>
+                <p className="mt-1 font-wide text-[2.25rem] leading-none font-[640] text-nav-strong tabular-nums">
+                  {formatUsd(totals.total)}
                 </p>
+                <p className="mt-1.5 text-[0.8125rem] text-nav-fg tabular-nums">soit {formatCdf(totalDisplayCdf)} au taux du jour</p>
               </div>
 
               <div className="space-y-2 pt-1">
-                <p className="text-xs leading-relaxed text-fg-muted">
-                  Paiement mixte USD / CDF, espèces ou Mobile Money — taux figé à la validation.
-                </p>
                 <button
                   type="button"
                   disabled={!canSell || cart.length === 0 || saleMutation.isPending}
                   onClick={openEncaissement}
-                  className="w-full rounded-control bg-ink py-2.5 text-xs font-semibold text-on-ink hover:bg-ink-hover disabled:opacity-40"
+                  className="ey-press flex h-14 w-full items-center justify-center gap-2 rounded-control bg-signal text-base font-bold text-on-signal hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  {saleMutation.isPending ? "Validation en cours…" : "Encaisser & valider la vente"}
+                  {saleMutation.isPending ? "Validation en cours…" : "Encaisser la vente"}
                 </button>
+                <p className="text-center text-xs leading-relaxed text-fg-muted">
+                  USD, CDF, espèces ou Mobile Money. Le taux est figé à la validation.
+                </p>
               </div>
               </div>
             </div>
@@ -967,45 +973,60 @@ function PosProductRow({ product, onAdd }: { product: PosCatalogItem; onAdd: () 
 
 function PosProductCard({ product, onAdd }: { product: PosCatalogItem; onAdd: () => void }) {
   const blocked = !product.isAuthorized || product.stock <= 0;
+  const lowStock = !blocked && product.stock <= 5;
   return (
     <button
       type="button"
       onClick={onAdd}
-      className={`flex h-full flex-col overflow-hidden rounded-control border bg-surface text-left transition ${
-        blocked ? "border-line opacity-75 hover:border-danger/25" : "border-line hover:border-ink"
+      className={`ey-press group relative flex h-full flex-col overflow-hidden rounded-panel border bg-surface text-left transition-[border-color,box-shadow] ${
+        blocked ? "border-line opacity-70" : "border-line hover:border-ink hover:shadow-[0_0_0_1px_var(--ey-ink)]"
       }`}
     >
-      <div className="relative h-24 w-full shrink-0 overflow-hidden bg-sunken sm:h-[6.5rem]">
+      <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-sunken">
         <ProductPhoto url={product.photoUrl} name={product.name} />
+        {product.discountPercent > 0 && product.isAuthorized ? (
+          <span className="absolute top-2 left-2 rounded-full bg-success-soft px-2 py-0.5 text-[0.6875rem] font-bold text-success ring-1 ring-success/20">
+            −{product.discountPercent} %
+          </span>
+        ) : null}
+        {!blocked ? (
+          <span
+            className="absolute right-2 bottom-2 grid size-8 place-items-center rounded-full bg-ink text-on-ink opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+            aria-hidden
+          >
+            <svg className="size-4" viewBox="0 0 24 24" fill="none">
+              <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+            </svg>
+          </span>
+        ) : null}
       </div>
-      <div className="flex min-h-0 flex-1 flex-col justify-between gap-1.5 p-2.5">
+      <div className="flex min-h-0 flex-1 flex-col justify-between gap-2 p-3">
         <div className="min-w-0">
-          <p className="truncate font-mono text-[0.6875rem] text-fg-subtle">
-            {product.reference}
-            {product.barcode ? ` · ${product.barcode}` : ""}
-          </p>
-          <p className="mt-0.5 line-clamp-2 text-xs font-semibold leading-snug text-fg-strong">{product.name}</p>
+          <p className="line-clamp-2 text-[0.8125rem] font-semibold leading-snug text-fg-strong">{product.name}</p>
+          <p className="mt-0.5 truncate font-mono text-[0.6875rem] text-fg-muted">{product.reference}</p>
         </div>
-        <div className="flex items-end justify-between gap-1 border-t border-line pt-1.5">
+        <div className="flex items-end justify-between gap-2">
           <div className="min-w-0">
-            {product.discountPercent > 0 ? (
-              <p className="truncate font-mono text-[0.6875rem] text-fg-subtle line-through">
-                {formatUsd(product.officialPrice)} (−{product.discountPercent} %)
-              </p>
+            {product.discountPercent > 0 && product.isAuthorized ? (
+              <p className="text-[0.6875rem] text-fg-subtle line-through tabular-nums">{formatUsd(product.officialPrice)}</p>
             ) : null}
-            <p className="text-xs font-bold tabular-nums text-fg-strong">
+            <p className="text-base font-bold text-fg-strong tabular-nums">
               {product.isAuthorized ? formatUsd(product.finalPrice) : "Non autorisé"}
             </p>
           </div>
-          <div className="shrink-0 text-right text-[0.6875rem] tabular-nums leading-tight">
-            {!product.isAuthorized ? (
-              <span className="font-semibold text-danger">Bloqué</span>
-            ) : product.stock <= 0 ? (
-              <span className="font-semibold text-danger">Rupture (0)</span>
-            ) : (
-              <span className="font-medium text-success">Stock : {product.stock}</span>
-            )}
-          </div>
+          {!product.isAuthorized ? (
+            <span className="shrink-0 rounded-full bg-danger-soft px-2 py-0.5 text-[0.6875rem] font-semibold text-danger">Bloqué</span>
+          ) : product.stock <= 0 ? (
+            <span className="shrink-0 rounded-full bg-danger-soft px-2 py-0.5 text-[0.6875rem] font-semibold text-danger">Rupture</span>
+          ) : (
+            <span
+              className={`shrink-0 rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold tabular-nums ${
+                lowStock ? "bg-warn-soft text-warn" : "bg-sunken text-fg-muted"
+              }`}
+            >
+              {product.stock} en stock
+            </span>
+          )}
         </div>
       </div>
     </button>
@@ -1085,7 +1106,7 @@ function QtyButton({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="rounded border border-line px-1.5 py-0.5 text-xs hover:bg-wash"
+      className="ey-press grid size-9 place-items-center rounded-control border border-line-strong text-base font-semibold text-fg-strong hover:bg-wash"
     >
       {children}
     </button>

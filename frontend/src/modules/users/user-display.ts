@@ -36,15 +36,15 @@ export function userStatusTone(status: string): "success" | "warning" | "neutral
 
 const ROLE_ACCENT: Record<string, string> = {
   SUPER_ADMIN: "border-violet-200 bg-violet-50 text-violet-900",
-  CENTRAL_ADMIN: "border-sky-200 bg-sky-50 text-sky-900",
-  ADMIN_STAFF: "border-slate-200 bg-slate-100 text-slate-800",
-  WAREHOUSE_MANAGER: "border-amber-200 bg-amber-50 text-amber-900",
-  STORE_MANAGER: "border-emerald-200 bg-emerald-50 text-emerald-900",
-  CASHIER: "border-slate-200 bg-white text-slate-700",
+  CENTRAL_ADMIN: "border-info/25 bg-info-soft text-info",
+  ADMIN_STAFF: "border-line bg-sunken text-fg-strong",
+  WAREHOUSE_MANAGER: "border-warn/25 bg-warn-soft text-warn",
+  STORE_MANAGER: "border-success/25 bg-success-soft text-success",
+  CASHIER: "border-line bg-surface text-fg",
 };
 
 export function roleChipClassName(code: string): string {
-  return ROLE_ACCENT[code] ?? "border-slate-200 bg-slate-50 text-slate-700";
+  return ROLE_ACCENT[code] ?? "border-line bg-sunken text-fg";
 }
 
 export function permissionModuleLabel(module: string): string {

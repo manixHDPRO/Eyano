@@ -24,13 +24,13 @@ export function notificationTypeLabel(type: string): string {
 export function notificationSeverityTitleClass(severity: string): string {
   switch (severity) {
     case "CRITICAL":
-      return "text-red-700";
+      return "text-danger";
     case "WARNING":
-      return "text-amber-700";
+      return "text-warn";
     case "INFO":
-      return "text-slate-900";
+      return "text-fg-strong";
     default: {
-      return "text-slate-900";
+      return "text-fg-strong";
     }
   }
 }
@@ -38,9 +38,9 @@ export function notificationSeverityTitleClass(severity: string): string {
 export function notificationSeverityDotClass(severity: string): string {
   switch (severity) {
     case "CRITICAL":
-      return "bg-red-500";
+      return "bg-danger";
     case "WARNING":
-      return "bg-amber-500";
+      return "bg-warn";
     case "INFO":
       return "bg-slate-400";
     default: {

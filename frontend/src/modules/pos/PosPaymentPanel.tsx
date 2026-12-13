@@ -209,7 +209,7 @@ function EmbeddedProgress(props: {
     <div className="space-y-2">
       <div className="h-2 overflow-hidden rounded-full bg-sunken">
         <div
-          className={`h-full rounded-full transition-all duration-300 ${settled ? "bg-ink" : "bg-ink"}`}
+          className={`h-full rounded-full transition-all duration-300 ${settled ? "bg-success" : "bg-warn"}`}
           style={{ width: `${props.progress}%` }}
         />
       </div>
