@@ -1,4 +1,4 @@
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
 import type { PaymentMethod, TransferStatus } from "@prisma/client";
 import type {
   ReportsCashVariance,
@@ -9,6 +9,7 @@ import type {
   ReportsTopProduct,
   ReportsActiveTransfer,
 } from "./reports.types";
+import { DEFAULT_REPORT_BRANDING, type ReportBranding, type ReportImage } from "./report-branding";
 
 const PAGE_WIDTH = 595.28;
 const PAGE_HEIGHT = 841.89;
@@ -38,6 +39,10 @@ type Column<T> = {
   tone?: (row: T) => Rgb;
 };
 
+/** Filigrane : image documents centrée, très atténuée, sous le contenu de chaque page. */
+const WATERMARK_SIZE = 330;
+const WATERMARK_OPACITY = 0.08;
+
 class ReportDocument {
   page!: PDFPage;
   y = PAGE_HEIGHT;
@@ -46,7 +51,19 @@ class ReportDocument {
     readonly pdf: PDFDocument,
     readonly regular: PDFFont,
     readonly bold: PDFFont,
+    readonly brandName: string,
+    readonly mark: PDFImage | null,
+    readonly watermark: PDFImage | null,
   ) {}
+
+  /** Dessine la marque dans une boîte de hauteur donnée (largeur bornée), renvoie la largeur occupée. */
+  drawMark(x: number, yBottom: number, height: number, maxWidth: number): number {
+    if (!this.mark) return 0;
+    const scale = Math.min(height / this.mark.height, maxWidth / this.mark.width);
+    const width = this.mark.width * scale;
+    this.page.drawImage(this.mark, { x, y: yBottom, width, height: this.mark.height * scale });
+    return width;
+  }
 
   font(kind: FontKind): PDFFont {
     return kind === "bold" ? this.bold : this.regular;
@@ -54,10 +71,24 @@ class ReportDocument {
 
   addPage(continued: boolean): void {
     this.page = this.pdf.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
+    if (this.watermark) {
+      // Dessiné en premier : le reste de la page passe par-dessus.
+      const scale = Math.min(WATERMARK_SIZE / this.watermark.width, WATERMARK_SIZE / this.watermark.height);
+      const width = this.watermark.width * scale;
+      const height = this.watermark.height * scale;
+      this.page.drawImage(this.watermark, {
+        x: (PAGE_WIDTH - width) / 2,
+        y: (PAGE_HEIGHT - height) / 2,
+        width,
+        height,
+        opacity: WATERMARK_OPACITY,
+      });
+    }
     this.page.drawRectangle({ x: 0, y: PAGE_HEIGHT - 8, width: PAGE_WIDTH, height: 8, color: NAVY });
     this.page.drawRectangle({ x: 0, y: PAGE_HEIGHT - 11, width: PAGE_WIDTH, height: 3, color: ORANGE });
     if (continued) {
-      this.drawText("Eyano", MARGIN_X, PAGE_HEIGHT - 28, 9, "bold", INK);
+      const markWidth = this.drawMark(MARGIN_X, PAGE_HEIGHT - 33, 16, 60);
+      this.drawText(this.brandName, MARGIN_X + (markWidth ? markWidth + 6 : 0), PAGE_HEIGHT - 28, 9, "bold", INK);
       const label = "Synthèse";
       const width = this.bold.widthOfTextAtSize(pdfSafe(label), 9);
       this.drawText(label, PAGE_WIDTH - MARGIN_X - width, PAGE_HEIGHT - 28, 9, "bold", ORANGE);
@@ -108,7 +139,7 @@ class ReportDocument {
         thickness: 0.6,
         color: LINE,
       });
-      page.drawText(pdfSafe("Eyano · document interne"), {
+      page.drawText(pdfSafe(`${this.brandName} · document interne`), {
         x: MARGIN_X,
         y: 14,
         size: 8,
@@ -128,14 +159,20 @@ class ReportDocument {
   }
 }
 
-export async function renderOverviewPdf(data: ReportsOverviewResponse): Promise<Buffer> {
+export async function renderOverviewPdf(
+  data: ReportsOverviewResponse,
+  branding: ReportBranding = DEFAULT_REPORT_BRANDING,
+): Promise<Buffer> {
   const pdf = await PDFDocument.create();
-  pdf.setTitle("Eyano - Rapport de synthese");
-  pdf.setAuthor("Eyano");
+  pdf.setTitle(`${pdfSafe(branding.name)} - Rapport de synthese`);
+  pdf.setAuthor(pdfSafe(branding.name));
   pdf.setCreator("Eyano");
   const regular = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
-  const doc = new ReportDocument(pdf, regular, bold);
+  const mark = await embedImage(pdf, branding.mark);
+  // Même fichier pour la marque et le filigrane : une seule intégration.
+  const watermark = branding.watermark === branding.mark ? mark : await embedImage(pdf, branding.watermark);
+  const doc = new ReportDocument(pdf, regular, bold, branding.name, mark, watermark);
   doc.addPage(false);
   paintCover(doc, data);
   paintKpis(doc, data);
@@ -150,14 +187,28 @@ export async function renderOverviewPdf(data: ReportsOverviewResponse): Promise<
   return Buffer.from(await pdf.save({ useObjectStreams: false }));
 }
 
+/** Intègre une image de marque ; une image illisible est ignorée plutôt que de faire échouer l'export. */
+async function embedImage(pdf: PDFDocument, image: ReportImage | null): Promise<PDFImage | null> {
+  if (!image) return null;
+  try {
+    return image.kind === "png" ? await pdf.embedPng(image.bytes) : await pdf.embedJpg(image.bytes);
+  } catch {
+    return null;
+  }
+}
+
 function paintCover(doc: ReportDocument, data: ReportsOverviewResponse): void {
-  doc.drawText("Eyano", MARGIN_X, doc.y - 18, 20, "bold", INK);
+  // En-tête : marque (image documents ou logo) puis nom de l'entreprise, comme les impressions de l'application.
+  const markWidth = doc.drawMark(MARGIN_X, doc.y - 50, 50, 120);
+  const textX = MARGIN_X + (markWidth ? markWidth + 12 : 0);
+  const nameSize = markWidth ? 16 : 20;
+  doc.drawText(doc.clip(doc.brandName, PAGE_WIDTH - MARGIN_X - textX - 90, nameSize, "bold"), textX, doc.y - 20, nameSize, "bold", INK);
   const badge = "Synthèse";
   const badgeWidth = doc.widthOf(badge, 12, "bold");
-  doc.drawText(badge, PAGE_WIDTH - MARGIN_X - badgeWidth, doc.y - 16, 12, "bold", ORANGE);
-  doc.drawText("Rapport & Exports", MARGIN_X, doc.y - 34, 10, "regular", MUTED);
-  doc.page.drawRectangle({ x: MARGIN_X, y: doc.y - 44, width: 56, height: 3, color: ORANGE });
-  doc.y -= 58;
+  doc.drawText(badge, PAGE_WIDTH - MARGIN_X - badgeWidth, doc.y - 18, 12, "bold", ORANGE);
+  doc.drawText("Rapport & Exports", textX, doc.y - 36, 10, "regular", MUTED);
+  doc.page.drawRectangle({ x: textX, y: doc.y - 46, width: 56, height: 3, color: ORANGE });
+  doc.y -= markWidth ? 64 : 58;
 
   const meta = [
     { label: "Période", value: formatPeriod(data.period.from, data.period.to) },
