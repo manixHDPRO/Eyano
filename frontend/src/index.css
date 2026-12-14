@@ -104,6 +104,34 @@
   color-scheme: dark;
 }
 
+/*
+ * Contenu posé sur une surface encre (barre de caisse, bloc paiement) :
+ * les composants standards (menus, boutons secondaires, compte) y prennent des teintes sombres.
+ */
+.ey-ink-scope {
+  --ey-surface: #13286b;
+  --ey-sunken: rgb(255 255 255 / 0.06);
+  --ey-wash: rgb(255 255 255 / 0.08);
+  --ey-selected: rgb(255 255 255 / 0.12);
+  --ey-line: rgb(255 255 255 / 0.14);
+  --ey-line-strong: rgb(255 255 255 / 0.22);
+  --ey-fg: rgb(255 255 255 / 0.86);
+  --ey-fg-strong: #ffffff;
+  --ey-fg-muted: rgb(255 255 255 / 0.62);
+  --ey-fg-subtle: rgb(255 255 255 / 0.45);
+  --ey-ink: #ffffff;
+  --ey-ink-hover: #eaeef7;
+  --ey-on-ink: #0b1b4d;
+  --ey-focus: #fdba74;
+  --ey-success: #86efac;
+  --ey-success-soft: rgb(74 222 128 / 0.14);
+  --ey-warn: #fde68a;
+  --ey-warn-soft: rgb(252 211 77 / 0.14);
+  --ey-danger: #fecaca;
+  --ey-danger-soft: rgb(252 165 165 / 0.12);
+  color-scheme: dark;
+}
+
 .ey-nav-plain {
   --nav-bg: var(--ey-surface);
   --nav-fg: var(--ey-fg-muted);

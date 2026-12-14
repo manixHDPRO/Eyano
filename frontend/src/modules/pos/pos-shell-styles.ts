@@ -15,3 +15,13 @@ export const posToolbarButtonAccentClassName =
 
 export const posStickyAsideClassName =
   "flex w-full flex-col gap-3 xl:sticky xl:top-20 xl:w-[22rem] xl:max-w-[22rem]";
+
+/** Bouton d'action sur la barre encre de la caisse. */
+export function posBarButtonClassName(tone: "default" | "warn" | "danger" = "default") {
+  const tones = {
+    default: "border-nav-line bg-nav-hover text-nav-strong hover:bg-white/12",
+    warn: "border-[#fcd34d]/35 bg-[#fcd34d]/12 text-[#fde68a] hover:bg-[#fcd34d]/18",
+    danger: "border-[#fca5a5]/35 bg-[#fca5a5]/10 text-[#fecaca] hover:bg-[#fca5a5]/16",
+  } as const;
+  return `ey-press relative h-11 items-center gap-2 rounded-panel border px-3.5 text-[0.8125rem] font-semibold disabled:opacity-50 ${tones[tone]}`;
+}

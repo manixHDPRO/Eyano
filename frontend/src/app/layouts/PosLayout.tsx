@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { POS_BAR_SLOT_ID } from "../../modules/pos/pos-bar";
 import { Link, Outlet } from "react-router-dom";
 import { EyanoLogo } from "../../components/EyanoLogo";
 import { SessionActions } from "../../components/SessionActions";
@@ -96,41 +97,42 @@ export function PosLayout() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-page text-fg">
-      <header className="sticky top-0 z-30 shrink-0 border-b border-line bg-surface">
-        <div className="flex h-15 items-center justify-between gap-3 px-3 sm:px-4 md:px-6">
-          <div className="flex min-w-0 items-center gap-3">
-            <Link to="/pos" className="w-28 shrink-0" aria-label="Accueil caisse">
-              <EyanoLogo compact />
-            </Link>
-            <span className="hidden h-6 w-px bg-line sm:block" aria-hidden />
-            <p className="hidden truncate font-wide text-base font-[650] text-fg-strong sm:block">Caisse et ventes</p>
-          </div>
-          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-            <p
-              className="hidden rounded-control border border-line px-2.5 py-1.5 text-[0.8125rem] text-fg-muted tabular-nums md:block"
-              title="Taux d’encaissement en vigueur"
-            >
-              1 USD = <strong className="font-semibold text-fg-strong">{formatCdfPerUsd(enc)}</strong> CDF
-            </p>
-            <Link
-              to={bellHref}
-              className="ey-press relative grid size-10 place-items-center rounded-control border border-line bg-surface text-fg-muted hover:bg-wash hover:text-fg-strong"
-              aria-label={bellCount > 0 ? `${bellTitle} : ${bellCount}` : bellTitle}
-              title={bellTitle}
-            >
-              <BellIcon />
-              {bellCount > 0 ? (
-                <span
-                  className={`absolute -top-1.5 -right-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[0.6875rem] font-bold text-white tabular-nums ring-2 ring-surface ${
-                    internalIssueAlertCount > 0 && transferAlertCount === 0 ? "bg-[#a86a12]" : "bg-[#1e6b44]"
-                  }`}
-                >
-                  {bellCount > 9 ? "9+" : bellCount}
-                </span>
-              ) : null}
-            </Link>
-            <SessionActions variant="cluster" onLight />
-          </div>
+      <header className="ey-nav-ink ey-ink-scope sticky top-0 z-30 shrink-0 bg-nav text-nav-fg">
+        <div className="flex h-15 items-center gap-3 px-3 sm:px-4 lg:gap-4 lg:px-5">
+          <Link to="/pos" className="w-24 shrink-0 sm:w-28" aria-label="Accueil caisse">
+            <EyanoLogo compact tone="onDark" />
+          </Link>
+          <span className="hidden h-7 w-px bg-nav-line sm:block" aria-hidden />
+          {/* Emplacement rempli par l'écran de caisse (boutique, terminal, actions de session). */}
+          <div id={POS_BAR_SLOT_ID} className="peer flex min-w-0 flex-1 items-center gap-3 empty:hidden" />
+          <p className="hidden min-w-0 flex-1 truncate font-wide text-base font-[650] text-nav-strong peer-empty:sm:block">
+            Caisse et ventes
+          </p>
+          <p
+            className="hidden shrink-0 rounded-full bg-nav-hover px-3 py-1.5 text-[0.8125rem] text-nav-fg tabular-nums xl:block"
+            title="Taux d’encaissement en vigueur"
+          >
+            1 USD = <strong className="font-semibold text-nav-strong">{formatCdfPerUsd(enc)}</strong> CDF
+          </p>
+          <Link
+            to={bellHref}
+            className="ey-press relative grid size-10 shrink-0 place-items-center rounded-control border border-nav-line text-nav-fg hover:bg-nav-hover hover:text-nav-strong"
+            aria-label={bellCount > 0 ? `${bellTitle} : ${bellCount}` : bellTitle}
+            title={bellTitle}
+          >
+            <BellIcon />
+            {bellCount > 0 ? (
+              <span
+                className={`absolute -top-1.5 -right-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[0.6875rem] font-bold text-white tabular-nums ring-2 ring-nav ${
+                  internalIssueAlertCount > 0 && transferAlertCount === 0 ? "bg-[#a86a12]" : "bg-[#1e6b44]"
+                }`}
+              >
+                {bellCount > 9 ? "9+" : bellCount}
+              </span>
+            ) : null}
+          </Link>
+          <span className="hidden h-7 w-px bg-nav-line md:block" aria-hidden />
+          <SessionActions variant="cluster" onLight />
         </div>
       </header>
       <Outlet />

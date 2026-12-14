@@ -421,6 +421,13 @@ export type PosCatalogItem = {
   discountPercent: number;
   finalPrice: number;
   stock: number;
+  /** Famille et feuille de classement (absent sur une API antérieure). */
+  category?: {
+    id: string;
+    name: string;
+    familyId: string;
+    familyName: string;
+  };
 };
 
 export type PosCatalog = {

@@ -27,6 +27,13 @@ export type PosCatalogItem = {
   discountPercent: number;
   finalPrice: number;
   stock: number;
+  /** Famille (catégorie racine) et feuille de classement, pour le filtrage en caisse. */
+  category: {
+    id: string;
+    name: string;
+    familyId: string;
+    familyName: string;
+  };
 };
 
 export type PosCatalog = {
@@ -158,6 +165,7 @@ export class PosService {
         discountPercent: true,
         finalPrice: true,
         barcode: { select: { code: true } },
+        category: { select: { id: true, name: true, parent: { select: { id: true, name: true } } } },
         productStores: { where: { storeId }, select: { isAuthorized: true } },
         stockLevels: {
           where: { storeId, warehouseId: null },
@@ -184,6 +192,12 @@ export class PosService {
           discountPercent: Number(product.discountPercent),
           finalPrice: Number(product.finalPrice),
           stock: Math.max(0, onHand - reserved),
+          category: {
+            id: product.category.id,
+            name: product.category.name,
+            familyId: product.category.parent?.id ?? product.category.id,
+            familyName: product.category.parent?.name ?? product.category.name,
+          },
         };
       }),
     };
