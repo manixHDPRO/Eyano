@@ -797,7 +797,7 @@ export function PosHomePage() {
             {catalogQuery.isLoading ? (
               <div className="grid grid-cols-2 gap-2.5 @min-[30rem]:grid-cols-3 @min-[40rem]:grid-cols-4 @min-[48rem]:grid-cols-5" aria-busy="true">
                 {Array.from({ length: 10 }, (_, index) => (
-                  <div key={index} className="ey-skeleton h-60 rounded-[12px]" />
+                  <div key={index} className="ey-skeleton aspect-[3/4] rounded-[12px]" />
                 ))}
               </div>
             ) : catalogQuery.isError ? (

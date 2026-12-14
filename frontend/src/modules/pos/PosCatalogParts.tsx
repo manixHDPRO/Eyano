@@ -118,9 +118,9 @@ export function PosProductTile({
         inCart > 0 ? "border-ink shadow-[0_0_0_1px_var(--ey-ink)]" : "border-line hover:border-ink"
       }`}
     >
-      {/* Photo entière dans un cadre 5:4 : rien ne la recadre ni ne la recouvre, hors remise et quantité au ticket. */}
+      {/* Photo entière dans un cadre carré (format des photos produit) : rien ne la recadre ni ne la recouvre, hors remise et quantité au ticket. */}
       <div
-        className={`relative aspect-[5/4] w-full shrink-0 overflow-hidden ${product.photoUrl ? "bg-sunken" : familyTint(product.category?.familyId)} ${
+        className={`relative aspect-square w-full shrink-0 overflow-hidden ${product.photoUrl ? "bg-sunken" : familyTint(product.category?.familyId)} ${
           blocked ? "opacity-70" : ""
         }`}
       >
