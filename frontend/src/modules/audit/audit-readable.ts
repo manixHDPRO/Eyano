@@ -4,6 +4,7 @@
  */
 import { formatCdf, formatUsd } from "../catalog/money";
 import { settingKeyLabel } from "../administration/app-settings-display";
+import { deviceSummary } from "../../lib/device/user-agent";
 import { PERMISSION_LABELS } from "./permission-labels";
 
 export type AuditChangeRow = {
@@ -378,36 +379,7 @@ export function readableAuditSummary(summary: string): string {
 
 /** Appareil lisible à partir de l'agent utilisateur : « Chrome sur Windows », « Application mobile », etc. */
 export function describeDevice(userAgent: string | null): string | null {
-  if (!userAgent) return null;
-  const ua = userAgent;
-  const browser = /Edg\//.test(ua)
-    ? "Edge"
-    : /OPR\/|Opera/.test(ua)
-      ? "Opera"
-      : /Firefox\//.test(ua)
-        ? "Firefox"
-        : /Chrome\//.test(ua)
-          ? "Chrome"
-          : /Safari\//.test(ua)
-            ? "Safari"
-            : /okhttp|Dart|Expo|ReactNative/i.test(ua)
-              ? "Application mobile"
-              : /curl|node|axios|PostmanRuntime|jest/i.test(ua)
-                ? "Script ou outil technique"
-                : null;
-  const os = /Windows/.test(ua)
-    ? "Windows"
-    : /Android/.test(ua)
-      ? "Android"
-      : /iPhone|iPad|iOS/.test(ua)
-        ? "iPhone / iPad"
-        : /Mac OS X|Macintosh/.test(ua)
-          ? "Mac"
-          : /Linux/.test(ua)
-            ? "Linux"
-            : null;
-  if (browser && os) return `${browser} sur ${os}`;
-  return browser ?? os ?? "Appareil non identifié";
+  return deviceSummary(userAgent);
 }
 
 /** Nom lisible de l'élément concerné (référence, numéro, nom) à la place de l'identifiant technique. */
