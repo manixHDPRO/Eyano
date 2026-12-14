@@ -1,25 +1,19 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { StatusBadge } from "../../components/StatusBadge";
-import { Button } from "../../components/ui/Button";
 import { Alert } from "../../components/ui/Alert";
-import { FormField, textareaClassName } from "../../components/ui/FormField";
-import { useToast } from "../../components/ui/Toast";
 import { formatApiErrorMessage } from "../../lib/api/errors";
-import { fetchSale, voidSale } from "../../lib/api/sales";
+import { fetchSale } from "../../lib/api/sales";
 import { hasPermission } from "../../lib/auth/permissions";
 import { useAuth } from "../auth/AuthProvider";
-import { PAYMENT_METHOD_LABELS } from "../pos/pos-payments";
+import { SaleDetailSections } from "./SaleDetailSections";
 import { saleStatusLabel, saleStatusTone } from "./sale-status";
 
 export function SaleDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { pushToast } = useToast();
-  const queryClient = useQueryClient();
-  const [reason, setReason] = useState("");
   const canVoid = hasPermission(user, "sales.void");
 
   const close = () => navigate("/admin/sales");
@@ -38,17 +32,6 @@ export function SaleDetailPage() {
     queryKey: ["sale", id],
     queryFn: () => fetchSale(id!),
     enabled: Boolean(id),
-  });
-
-  const voidMutation = useMutation({
-    mutationFn: () => voidSale(id!, reason.trim()),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["sale", id] });
-      await queryClient.invalidateQueries({ queryKey: ["sales"] });
-      pushToast({ tone: "success", message: "Vente annulée, stock réintégré." });
-      setReason("");
-    },
-    onError: (error) => pushToast({ tone: "error", message: formatApiErrorMessage(error, "Annulation impossible.") }),
   });
 
   const sale = detailQuery.data;
@@ -95,79 +78,7 @@ export function SaleDetailPage() {
         <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
           {loadError ? <Alert tone="error">{loadError}</Alert> : null}
 
-          {sale ? (
-            <>
-              <section className="grid gap-4 lg:grid-cols-2">
-                <article className="rounded-panel border border-line bg-surface p-4">
-                  <h3 className="text-xs font-semibold text-fg-muted">Lignes</h3>
-                  <ul className="mt-3 space-y-2">
-                    {sale.items.map((line) => (
-                      <li key={line.id} className="flex justify-between gap-2 text-sm">
-                        <span className="text-fg-strong">
-                          {line.reference} — {line.name} × {line.quantity}
-                        </span>
-                        <span className="font-mono text-fg-muted">{line.lineTotal.toFixed(2)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-4 flex justify-between border-t border-line pt-3 text-sm font-semibold text-fg-strong">
-                    <span>Total</span>
-                    <span className="font-mono">{sale.total.toFixed(2)} USD</span>
-                  </div>
-                </article>
-
-                <article className="rounded-panel border border-line bg-surface p-4">
-                  <h3 className="text-xs font-semibold text-fg-muted">Encaissements</h3>
-                  <ul className="mt-3 space-y-2 text-sm">
-                    {sale.payments.map((payment) => (
-                      <li key={payment.id} className="rounded-control border border-line px-3 py-2">
-                        <div className="flex justify-between gap-2">
-                          <span className="text-fg-strong">
-                            {PAYMENT_METHOD_LABELS[payment.method]} —{" "}
-                            {payment.amount.toFixed(payment.currency === "USD" ? 2 : 0)} {payment.currency}
-                          </span>
-                          <span className="font-mono text-fg-strong">{payment.amountUsd.toFixed(2)} USD</span>
-                        </div>
-                        {payment.providerReference ? (
-                          <p className="text-xs text-fg-muted">Réf. {payment.providerReference}</p>
-                        ) : null}
-                        {payment.rateSnapshot ? (
-                          <p className="text-xs text-fg-muted">Taux figé {payment.rateSnapshot.toLocaleString("fr-FR")}</p>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              </section>
-
-              {sale.status === "COMPLETED" && canVoid ? (
-                <section className="rounded-panel border border-danger/25 bg-danger-soft p-4">
-                  <h3 className="text-sm font-semibold text-danger">Annuler la vente</h3>
-                  <p className="mt-1 text-xs text-danger">Réintègre le stock boutique. Irréversible côté ticket.</p>
-                  <div className="mt-3">
-                    <FormField label="Motif">
-                      <textarea
-                        rows={2}
-                        value={reason}
-                        onChange={(event) => setReason(event.target.value)}
-                        className={textareaClassName}
-                      />
-                    </FormField>
-                  </div>
-                  <Button
-                    variant="danger"
-                    className="mt-3"
-                    disabled={reason.trim().length < 3 || voidMutation.isPending}
-                    onClick={() => voidMutation.mutate()}
-                  >
-                    Annuler cette vente
-                  </Button>
-                </section>
-              ) : null}
-
-              {sale.voidReason ? <Alert tone="info">Annulée : {sale.voidReason}</Alert> : null}
-            </>
-          ) : null}
+          {sale ? <SaleDetailSections sale={sale} canVoid={canVoid} /> : null}
         </div>
       </div>
     </div>

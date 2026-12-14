@@ -11,8 +11,10 @@ import { TableSkeletonRows } from "../../components/ui/Table";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { Pagination } from "../../components/ui/Pagination";
 import { formatApiErrorMessage } from "../../lib/api/errors";
-import { fetchSales, fetchSalesSummary } from "../../lib/api/sales";
+import { fetchSale, fetchSales, fetchSalesSummary } from "../../lib/api/sales";
 import { fetchStores } from "../../lib/api/stores";
+import { hasPermission } from "../../lib/auth/permissions";
+import { useAuth } from "../auth/AuthProvider";
 import type { SaleListItem } from "../../lib/api/types";
 import { formatUsd } from "../catalog/money";
 import {
@@ -22,6 +24,7 @@ import {
   saleLocalDayKey,
   todayDateInputValue,
 } from "./sale-date-range";
+import { SaleDetailSections } from "./SaleDetailSections";
 import { formatSaleCollected, formatSalePaymentLabel } from "./sale-list-display";
 import { saleStatusLabel, saleStatusTone } from "./sale-status";
 
@@ -32,6 +35,9 @@ type JournalRow =
   | { kind: "sale"; sale: SaleListItem };
 
 export function SalesListPage() {
+  const { user } = useAuth();
+  const canVoid = hasPermission(user, "sales.void");
+  const [expandedId, setExpandedId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
@@ -204,7 +210,7 @@ export function SalesListPage() {
             description="Élargissez la période ou choisissez une autre boutique."
           />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="@container/journal overflow-x-auto">
             <table className="ey-table min-w-[960px]" aria-busy={listQuery.isLoading || undefined}>
               <thead>
                 <tr>
@@ -221,7 +227,7 @@ export function SalesListPage() {
                   </th>
                   <th scope="col">Statut</th>
                   <th scope="col">
-                    <span className="sr-only">Détail</span>
+                    <span className="sr-only">Afficher le détail</span>
                   </th>
                 </tr>
               </thead>
@@ -242,7 +248,13 @@ export function SalesListPage() {
                         </td>
                       </tr>
                     ) : (
-                      <SaleJournalRow key={row.sale.id} sale={row.sale} />
+                      <SaleJournalRow
+                        key={row.sale.id}
+                        sale={row.sale}
+                        expanded={expandedId === row.sale.id}
+                        canVoid={canVoid}
+                        onToggle={() => setExpandedId((current) => (current === row.sale.id ? null : row.sale.id))}
+                      />
                     ),
                   )
                 )}
@@ -267,47 +279,100 @@ export function SalesListPage() {
   );
 }
 
-function SaleJournalRow({ sale }: { sale: SaleListItem }) {
+/** Ligne du journal : un clic la déplie pour afficher articles, encaissements et annulation, sans quitter la liste. */
+function SaleJournalRow({
+  sale,
+  expanded,
+  canVoid,
+  onToggle,
+}: {
+  sale: SaleListItem;
+  expanded: boolean;
+  canVoid: boolean;
+  onToggle: () => void;
+}) {
   const voided = sale.status === "VOIDED";
+  const detailId = `sale-detail-${sale.id}`;
   return (
-    <tr className={voided ? "text-fg-muted" : undefined}>
-      <td>
-        <Link to={`/admin/sales/${sale.id}`} className="font-mono text-[0.8125rem] font-semibold text-fg-strong hover:underline">
-          {sale.number}
-        </Link>
-      </td>
-      <td className="text-fg-muted tabular-nums">{formatSaleTimeLabel(sale.completedAt)}</td>
-      <td>
-        <span className="mr-2 rounded bg-sunken px-1.5 py-0.5 text-[0.6875rem] font-semibold text-fg ring-1 ring-inset ring-line">
-          {sale.store.code}
-        </span>
-        <span className="text-fg">{sale.store.name}</span>
-      </td>
-      <td className="text-fg">{sale.cashierName}</td>
-      <td className="text-fg-muted">
-        {formatSalePaymentLabel(sale)}
-        {sale.primaryPayment?.providerReference ? (
-          <span className="block font-mono text-[0.6875rem]">{sale.primaryPayment.providerReference}</span>
-        ) : null}
-      </td>
-      <td className={`is-num ${voided ? "line-through" : "text-fg"}`}>{formatUsd(sale.total)}</td>
-      <td className={`is-num font-semibold ${voided ? "line-through" : "text-fg-strong"}`}>{formatSaleCollected(sale)}</td>
-      <td>
-        <StatusBadge compact label={saleStatusLabel(sale.status)} tone={saleStatusTone(sale.status)} />
-      </td>
-      <td className="text-right">
-        <Link
-          to={`/admin/sales/${sale.id}`}
-          aria-label={`Voir la vente ${sale.number}`}
-          className="inline-grid size-8 place-items-center rounded-control text-fg-muted hover:bg-wash hover:text-fg-strong"
-        >
-          <svg className="size-4" viewBox="0 0 24 24" fill="none" aria-hidden>
-            <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </Link>
-      </td>
-    </tr>
+    <>
+      <tr
+        className={`cursor-pointer ${voided ? "text-fg-muted" : ""} ${expanded ? "[&>td]:!border-b-0" : ""}`}
+        aria-selected={expanded || undefined}
+        onClick={onToggle}
+      >
+        <td>
+          <span className="font-mono text-[0.8125rem] font-semibold text-fg-strong">{sale.number}</span>
+        </td>
+        <td className="text-fg-muted tabular-nums">{formatSaleTimeLabel(sale.completedAt)}</td>
+        <td>
+          <span className="mr-2 rounded bg-sunken px-1.5 py-0.5 text-[0.6875rem] font-semibold text-fg ring-1 ring-inset ring-line">
+            {sale.store.code}
+          </span>
+          <span className="text-fg">{sale.store.name}</span>
+        </td>
+        <td className="text-fg">{sale.cashierName}</td>
+        <td className="text-fg-muted">
+          {formatSalePaymentLabel(sale)}
+          {sale.primaryPayment?.providerReference ? (
+            <span className="block font-mono text-[0.6875rem]">{sale.primaryPayment.providerReference}</span>
+          ) : null}
+        </td>
+        <td className={`is-num ${voided ? "line-through" : "text-fg"}`}>{formatUsd(sale.total)}</td>
+        <td className={`is-num font-semibold ${voided ? "line-through" : "text-fg-strong"}`}>{formatSaleCollected(sale)}</td>
+        <td>
+          <StatusBadge compact label={saleStatusLabel(sale.status)} tone={saleStatusTone(sale.status)} />
+        </td>
+        <td className="text-right">
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={detailId}
+            aria-label={`${expanded ? "Masquer" : "Afficher"} le détail de la vente ${sale.number}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              onToggle();
+            }}
+            className="inline-grid size-8 place-items-center rounded-control text-fg-muted hover:bg-wash hover:text-fg-strong"
+          >
+            <svg
+              className={`size-4 transition-transform duration-150 ${expanded ? "rotate-180" : ""}`}
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden
+            >
+              <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        </td>
+      </tr>
+      {expanded ? (
+        <tr id={detailId} className="hover:!bg-transparent">
+          <td colSpan={9} className="!bg-selected !p-0">
+            {/* Le détail suit la largeur visible du journal, même quand le tableau défile horizontalement (mobile). */}
+            <div className="sticky left-0 w-[100cqw] px-4 pt-1 pb-5 sm:px-5">
+              <SaleExpandedDetail saleId={sale.id} canVoid={canVoid} />
+            </div>
+          </td>
+        </tr>
+      ) : null}
+    </>
   );
+}
+
+function SaleExpandedDetail({ saleId, canVoid }: { saleId: string; canVoid: boolean }) {
+  const detailQuery = useQuery({ queryKey: ["sale", saleId], queryFn: () => fetchSale(saleId) });
+  if (detailQuery.isError) {
+    return <Alert tone="error">{formatApiErrorMessage(detailQuery.error, "Détail de la vente indisponible.")}</Alert>;
+  }
+  if (!detailQuery.data) {
+    return (
+      <div className="grid gap-4 md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]" aria-busy="true">
+        <div className="ey-skeleton h-36 rounded-panel" />
+        <div className="ey-skeleton h-36 rounded-panel" />
+      </div>
+    );
+  }
+  return <SaleDetailSections sale={detailQuery.data} canVoid={canVoid} />;
 }
 
 function buildJournalRows(items: SaleListItem[]): JournalRow[] {
