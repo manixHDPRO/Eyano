@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { StatusBadge } from "../../components/StatusBadge";
 import { Alert } from "../../components/ui/Alert";
 import { Button } from "../../components/ui/Button";
+import { Disclosure } from "../../components/ui/Disclosure";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { fieldClassName } from "../../components/ui/form-styles";
 import { PageHeader } from "../../components/ui/PageHeader";
@@ -341,6 +342,9 @@ function TransferCard(props: {
   onPrintShipFiche: () => void;
 }) {
   const { transfer } = props;
+  const [open, setOpen] = useState(false);
+  const detailId = `transfer-lines-${transfer.id}`;
+  const toggle = () => setOpen((value) => !value);
   const showReceive = props.canReceive;
   const showCancel =
     props.canCancel && !["RECEIVED", "PARTIALLY_RECEIVED", "CANCELLED", "SHIPPED"].includes(transfer.status);
@@ -355,7 +359,13 @@ function TransferCard(props: {
 
   return (
     <article className="overflow-hidden rounded-panel border border-line bg-surface">
-      <div className="flex flex-col gap-3 px-5 py-4 md:flex-row md:items-center md:justify-between">
+      {/* Un clic sur l'en-tête déplie les lignes du transfert ; les boutons d'action ne déplient pas. */}
+      <div
+        className={`flex cursor-pointer flex-col gap-3 px-5 py-4 transition-colors md:flex-row md:items-center md:justify-between ${
+          open ? "bg-selected" : "hover:bg-wash"
+        }`}
+        onClick={toggle}
+      >
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <span className="font-mono text-[0.9375rem] font-semibold text-fg-strong">{transfer.reference}</span>
@@ -371,10 +381,17 @@ function TransferCard(props: {
             <span className="text-fg-muted tabular-nums">
               Créé le {new Date(transfer.createdAt).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" })}
             </span>
+            <span className="text-fg-subtle" aria-hidden>
+              /
+            </span>
+            <span className="text-fg-muted tabular-nums">
+              {transfer.items.length} article{transfer.items.length > 1 ? "s" : ""}, {totals.requested} pièce
+              {totals.requested > 1 ? "s" : ""}
+            </span>
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2" onClick={(event) => event.stopPropagation()}>
           {props.canPrintShipFiche && !showReceive ? (
             <button
               type="button"
@@ -422,62 +439,81 @@ function TransferCard(props: {
               Confirmer la réception
             </Button>
           ) : null}
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={detailId}
+            aria-label={`${open ? "Masquer" : "Afficher"} les articles du transfert ${transfer.reference}`}
+            onClick={toggle}
+            className="inline-grid size-8 place-items-center rounded-control text-fg-muted hover:bg-wash hover:text-fg-strong"
+          >
+            <svg
+              className={`size-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden
+            >
+              <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
         </div>
       </div>
 
-      <div className="overflow-x-auto border-t border-line">
-        <table className="ey-table min-w-[560px]">
-          <thead>
-            <tr>
-              <th scope="col">Article</th>
-              <th scope="col" className="is-num">
-                Demandé
-              </th>
-              <th scope="col" className="is-num">
-                Expédié
-              </th>
-              <th scope="col" className="is-num">
-                Reçu
-              </th>
-              <th scope="col" className="is-num">
-                Écart
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {transfer.items.map((line) => {
-              const discrepancy = line.discrepancy ?? line.quantityShipped - line.quantityReceived;
-              return (
-                <tr key={line.id}>
-                  <td>
-                    <span className="block font-semibold text-fg-strong">{line.productName}</span>
-                    <span className="font-mono text-[0.6875rem] text-fg-muted">{line.productReference}</span>
-                  </td>
-                  <td className="is-num">{line.quantityRequested}</td>
-                  <td className="is-num">{line.quantityShipped}</td>
-                  <td className="is-num">{line.quantityReceived}</td>
-                  <td className={`is-num font-semibold ${discrepancy === 0 ? "text-fg-subtle" : "text-danger"}`}>
-                    {discrepancy}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-          {transfer.items.length > 1 ? (
-            <tfoot>
+      <Disclosure open={open}>
+        <div id={detailId} className="overflow-x-auto border-t border-line">
+          <table className="ey-table min-w-[560px]">
+            <thead>
               <tr>
-                <th scope="row" className="text-left">
-                  {transfer.items.length} articles
+                <th scope="col">Article</th>
+                <th scope="col" className="is-num">
+                  Demandé
                 </th>
-                <td className="is-num">{totals.requested}</td>
-                <td className="is-num">{totals.shipped}</td>
-                <td className="is-num">{totals.received}</td>
-                <td className="is-num" />
+                <th scope="col" className="is-num">
+                  Expédié
+                </th>
+                <th scope="col" className="is-num">
+                  Reçu
+                </th>
+                <th scope="col" className="is-num">
+                  Écart
+                </th>
               </tr>
-            </tfoot>
-          ) : null}
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {transfer.items.map((line) => {
+                const discrepancy = line.discrepancy ?? line.quantityShipped - line.quantityReceived;
+                return (
+                  <tr key={line.id}>
+                    <td>
+                      <span className="block font-semibold text-fg-strong">{line.productName}</span>
+                      <span className="font-mono text-[0.6875rem] text-fg-muted">{line.productReference}</span>
+                    </td>
+                    <td className="is-num">{line.quantityRequested}</td>
+                    <td className="is-num">{line.quantityShipped}</td>
+                    <td className="is-num">{line.quantityReceived}</td>
+                    <td className={`is-num font-semibold ${discrepancy === 0 ? "text-fg-subtle" : "text-danger"}`}>
+                      {discrepancy}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+            {transfer.items.length > 1 ? (
+              <tfoot>
+                <tr>
+                  <th scope="row" className="text-left">
+                    {transfer.items.length} articles
+                  </th>
+                  <td className="is-num">{totals.requested}</td>
+                  <td className="is-num">{totals.shipped}</td>
+                  <td className="is-num">{totals.received}</td>
+                  <td className="is-num" />
+                </tr>
+              </tfoot>
+            ) : null}
+          </table>
+        </div>
+      </Disclosure>
     </article>
   );
 }
