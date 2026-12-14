@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "../../components/ui/Button";
 import { Alert } from "../../components/ui/Alert";
-import { FormField, textareaClassName } from "../../components/ui/FormField";
+import { FormField } from "../../components/ui/FormField";
+import { inputClassName } from "../../components/ui/form-styles";
 import { useToast } from "../../components/ui/Toast";
 import { formatApiErrorMessage } from "../../lib/api/errors";
 import { voidSale } from "../../lib/api/sales";
@@ -18,7 +19,15 @@ export function SaleDetailSections({ sale, canVoid }: { sale: SaleDetail; canVoi
   const collectedUsd = sale.payments.reduce((sum, payment) => sum + payment.amountUsd, 0);
   return (
     <div className="@container space-y-4">
-      {sale.voidReason ? <Alert tone="info">Vente annulée. Motif : {sale.voidReason}</Alert> : null}
+      {sale.status === "VOIDED" ? (
+        <Alert tone="info">
+          Vente annulée
+          {sale.voidedAt
+            ? ` le ${new Date(sale.voidedAt).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" })}`
+            : ""}
+          {sale.voidReason ? `. Motif : ${sale.voidReason}` : "."}
+        </Alert>
+      ) : null}
 
       <div className="grid gap-4 @min-[44rem]:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <section aria-label="Articles vendus" className="overflow-hidden rounded-panel border border-line bg-surface">
@@ -129,25 +138,45 @@ export function SaleDetailSections({ sale, canVoid }: { sale: SaleDetail; canVoi
   );
 }
 
-/** Annulation repliée par défaut : le motif n'apparaît qu'à la demande, pour éviter un clic malheureux. */
+/**
+ * Annulation repliée par défaut. À la demande, l'utilisateur confirme avec son mot de passe (vérifié par le serveur) :
+ * pas de motif à saisir.
+ */
 function SaleVoidAction({ sale }: { sale: SaleDetail }) {
   const queryClient = useQueryClient();
   const { pushToast } = useToast();
   const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
+
+  // Après un refus, le curseur revient dans le champ pour retaper aussitôt.
+  useEffect(() => {
+    if (error) passwordRef.current?.focus();
+  }, [error]);
 
   const voidMutation = useMutation({
-    mutationFn: () => voidSale(sale.id, reason.trim()),
+    mutationFn: () => voidSale(sale.id, password),
     onSuccess: async () => {
+      setPassword("");
+      setOpen(false);
       await queryClient.invalidateQueries({ queryKey: ["sale", sale.id] });
       await queryClient.invalidateQueries({ queryKey: ["sales"] });
       await queryClient.invalidateQueries({ queryKey: ["sales-summary"] });
       pushToast({ tone: "success", message: `Vente ${sale.number} annulée, stock réintégré.` });
-      setReason("");
-      setOpen(false);
     },
-    onError: (error) => pushToast({ tone: "error", message: formatApiErrorMessage(error, "Annulation impossible.") }),
+    onError: (failure) => {
+      // Mot de passe refusé : message sous le champ, saisie effacée pour retaper.
+      setPassword("");
+      setError(formatApiErrorMessage(failure, "Annulation impossible."));
+    },
   });
+
+  const close = () => {
+    setOpen(false);
+    setPassword("");
+    setError(null);
+  };
 
   if (!open) {
     return (
@@ -160,28 +189,56 @@ function SaleVoidAction({ sale }: { sale: SaleDetail }) {
   }
 
   return (
-    <section className="rounded-panel border border-danger/25 bg-danger-soft p-4">
-      <h3 className="text-sm font-semibold text-danger">Annuler la vente {sale.number}</h3>
-      <p className="mt-1 text-xs text-danger">Le stock de la boutique est réintégré. L’annulation est définitive pour ce ticket.</p>
-      <div className="mt-3">
-        <FormField label="Motif">
-          <textarea rows={2} value={reason} onChange={(event) => setReason(event.target.value)} className={textareaClassName} autoFocus />
-        </FormField>
+    <form
+      className="rounded-panel border border-danger/25 bg-danger-soft p-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!password || voidMutation.isPending) return;
+        setError(null);
+        voidMutation.mutate();
+      }}
+    >
+      <div className="flex items-start gap-3">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface text-danger" aria-hidden>
+          <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <rect x="5" y="11" width="14" height="9" rx="2" />
+            <path d="M8 11V8a4 4 0 0 1 8 0v3" strokeLinecap="round" />
+          </svg>
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-sm font-semibold text-danger">Confirmer l’annulation de la vente {sale.number}</h3>
+          <p className="mt-0.5 text-xs text-danger">
+            Saisissez votre mot de passe. Le stock de la boutique est réintégré et l’annulation est définitive.
+          </p>
+          <div className="mt-3 max-w-sm">
+            <FormField label="Votre mot de passe" htmlFor={`void-password-${sale.id}`} error={error ?? undefined}>
+              <input
+                ref={passwordRef}
+                id={`void-password-${sale.id}`}
+                type="password"
+                name="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  if (error) setError(null);
+                }}
+                className={inputClassName}
+                disabled={voidMutation.isPending}
+                autoFocus
+              />
+            </FormField>
+          </div>
+        </div>
       </div>
       <div className="mt-3 flex flex-wrap justify-end gap-2">
-        <Button variant="ghost" size="sm" onClick={() => setOpen(false)} disabled={voidMutation.isPending}>
+        <Button variant="ghost" size="sm" onClick={close} disabled={voidMutation.isPending}>
           Garder la vente
         </Button>
-        <Button
-          variant="danger"
-          size="sm"
-          loading={voidMutation.isPending}
-          disabled={reason.trim().length < 3 || voidMutation.isPending}
-          onClick={() => voidMutation.mutate()}
-        >
-          Annuler cette vente
+        <Button type="submit" variant="danger" size="sm" loading={voidMutation.isPending} disabled={!password || voidMutation.isPending}>
+          Annuler la vente
         </Button>
       </div>
-    </section>
+    </form>
   );
 }

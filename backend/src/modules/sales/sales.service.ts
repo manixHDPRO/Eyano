@@ -15,6 +15,7 @@ import {
   toStoreIdWhere,
 } from "../../common/access/store-scope.util";
 import { computeDiscountAmount, computeFinalPrice, moneyString } from "../../common/money";
+import { verifyPassword } from "../../common/crypto/argon2";
 import { ApiException } from "../../common/exceptions/api.exception";
 import type { RequestMeta } from "../../common/http/request-meta";
 import { DocumentSequenceService } from "../../common/sequences/document-sequence.service";
@@ -281,6 +282,18 @@ export class SalesService {
   }
 
   async void(actor: AuthUser, saleId: string, dto: VoidSaleDto, meta: RequestMeta): Promise<SaleDetail> {
+    // Contrôles d'accès d'abord (404 / 409 / 403), puis ré-authentification par mot de passe, avant toute écriture.
+    const target = await this.prisma.sale.findUnique({ where: { id: saleId }, select: { storeId: true, status: true } });
+    if (!target) {
+      throw saleNotFound();
+    }
+    if (target.status === SaleStatus.VOIDED) {
+      throw alreadyVoided();
+    }
+    this.assertStoreAccess(actor, target.storeId);
+    await this.assertVoidPassword(actor, dto.password);
+
+    const reason = dto.reason?.trim() || null;
     const updated = await this.prisma.$transaction(async (tx) => {
       const sale = await tx.sale.findUnique({
         where: { id: saleId },
@@ -300,7 +313,7 @@ export class SalesService {
           status: SaleStatus.VOIDED,
           voidedAt: new Date(),
           voidedById: actor.id,
-          voidReason: dto.reason.trim(),
+          voidReason: reason,
         },
       });
 
@@ -311,7 +324,7 @@ export class SalesService {
           quantity: line.quantity,
           saleId: sale.id,
           createdById: actor.id,
-          note: dto.reason.trim(),
+          note: reason ?? `Annulation de la vente ${sale.number}`,
         });
       }
 
@@ -323,7 +336,7 @@ export class SalesService {
           entityId: sale.id,
           storeId: sale.storeId,
           oldValue: { status: SaleStatus.COMPLETED, number: sale.number },
-          newValue: { audit: SALES_AUDIT.VOIDED, reason: dto.reason.trim() },
+          newValue: { audit: SALES_AUDIT.VOIDED, reason, confirmedWithPassword: true },
           ip: meta.ip,
           userAgent: meta.userAgent,
         },
@@ -337,6 +350,22 @@ export class SalesService {
     });
 
     return { ...toDetail(updated), idempotentReplay: false };
+  }
+
+  /** Ré-authentification : le mot de passe saisi doit être celui de l'utilisateur connecté. */
+  private async assertVoidPassword(actor: AuthUser, password: string | undefined): Promise<void> {
+    if (!password) {
+      throw new ApiException(
+        SALES_ERROR.VOID_PASSWORD_REQUIRED,
+        "Saisissez votre mot de passe pour annuler la vente.",
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+    const user = await this.prisma.user.findUnique({ where: { id: actor.id }, select: { passwordHash: true } });
+    const ok = user ? await verifyPassword(password, user.passwordHash) : false;
+    if (!ok) {
+      throw new ApiException(SALES_ERROR.VOID_PASSWORD_INVALID, "Mot de passe incorrect.", HttpStatus.BAD_REQUEST);
+    }
   }
 
   async list(actor: AuthUser, query: ListSalesQueryDto) {

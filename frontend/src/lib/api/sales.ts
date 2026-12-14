@@ -55,6 +55,7 @@ export function fetchSalesSummary(): Promise<SalesSummary> {
   return apiRequest("/sales/summary");
 }
 
-export function voidSale(saleId: string, reason: string): Promise<SaleDetail> {
-  return apiRequest(`/sales/${saleId}/void`, { method: "POST", body: JSON.stringify({ reason }) });
+/** Annule une vente ; le mot de passe de l'utilisateur connecté confirme l'opération (vérifié côté serveur). */
+export function voidSale(saleId: string, password: string): Promise<SaleDetail> {
+  return apiRequest(`/sales/${saleId}/void`, { method: "POST", body: JSON.stringify({ password }) });
 }
