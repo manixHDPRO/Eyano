@@ -2,15 +2,17 @@ type ProductPhotoProps = {
   url: string | null;
   name: string;
   className?: string;
+  /** "contain" montre la photo entière (bandes neutres si le format diffère du cadre). */
+  fit?: "cover" | "contain";
 };
 
-export function ProductPhoto({ url, name, className = "" }: ProductPhotoProps) {
+export function ProductPhoto({ url, name, className = "", fit = "cover" }: ProductPhotoProps) {
   if (url) {
     return (
       <img
         src={url}
         alt={name}
-        className={`h-full w-full object-cover ${className}`}
+        className={`h-full w-full ${fit === "contain" ? "object-contain" : "object-cover"} ${className}`}
       />
     );
   }

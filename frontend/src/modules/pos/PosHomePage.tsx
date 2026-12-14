@@ -795,9 +795,9 @@ export function PosHomePage() {
             </div>
 
             {catalogQuery.isLoading ? (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-4" aria-busy="true">
-                {Array.from({ length: 8 }, (_, index) => (
-                  <div key={index} className="ey-skeleton h-44 rounded-[14px]" />
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5" aria-busy="true">
+                {Array.from({ length: 10 }, (_, index) => (
+                  <div key={index} className="ey-skeleton h-60 rounded-[12px]" />
                 ))}
               </div>
             ) : catalogQuery.isError ? (
@@ -808,7 +808,7 @@ export function PosHomePage() {
                 <p className="mt-1 text-sm text-fg-muted">Modifiez la recherche ou choisissez une autre famille.</p>
               </div>
             ) : displayMode === "cartes" ? (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-4">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
                 {filteredCatalog.map((product) => (
                   <PosProductTile
                     key={product.id}

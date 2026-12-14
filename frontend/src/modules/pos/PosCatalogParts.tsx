@@ -114,19 +114,20 @@ export function PosProductTile({
       type="button"
       onClick={onAdd}
       aria-label={`Ajouter ${product.name}${inCart ? `, ${inCart} déjà au ticket` : ""}`}
-      className={`ey-press group relative flex h-full flex-col overflow-hidden rounded-[14px] border bg-surface text-left transition-[border-color,box-shadow] ${
-        inCart > 0
-          ? "border-ink shadow-[0_0_0_1px_var(--ey-ink)]"
-          : blocked
-            ? "border-line opacity-60"
-            : "border-line hover:border-ink"
+      className={`ey-press group relative flex h-full flex-col overflow-hidden rounded-[12px] border bg-surface text-left transition-[border-color,box-shadow] ${
+        inCart > 0 ? "border-ink shadow-[0_0_0_1px_var(--ey-ink)]" : "border-line hover:border-ink"
       }`}
     >
-      <div className={`relative h-24 w-full shrink-0 overflow-hidden ${product.photoUrl ? "bg-sunken" : familyTint(product.category?.familyId)}`}>
+      {/* Photo entière dans un cadre 5:4 : rien ne la recadre ni ne la recouvre, hors remise et quantité au ticket. */}
+      <div
+        className={`relative aspect-[5/4] w-full shrink-0 overflow-hidden ${product.photoUrl ? "bg-sunken" : familyTint(product.category?.familyId)} ${
+          blocked ? "opacity-70" : ""
+        }`}
+      >
         {product.photoUrl ? (
-          <ProductPhoto url={product.photoUrl} name={product.name} />
+          <ProductPhoto url={product.photoUrl} name={product.name} fit="contain" className={blocked ? "grayscale-[0.85]" : ""} />
         ) : (
-          <span className="grid size-full place-items-center font-wide text-2xl font-bold opacity-55" aria-hidden>
+          <span className="grid size-full place-items-center font-wide text-xl font-bold opacity-55" aria-hidden>
             {initials(product.category?.familyName ?? product.name)}
           </span>
         )}
@@ -141,33 +142,38 @@ export function PosProductTile({
           </span>
         ) : null}
       </div>
-      <div className="flex min-h-0 flex-1 flex-col gap-2 p-3">
-        <p className="line-clamp-2 text-[0.875rem] leading-snug font-semibold text-fg-strong">{product.name}</p>
-        <div className="mt-auto flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
-          <p className="min-w-0 leading-tight">
-            {discounted ? (
-              <span className="mr-1 text-xs text-fg-subtle line-through tabular-nums">{formatUsd(product.officialPrice)}</span>
-            ) : null}
-            <span className="text-base font-bold text-fg-strong tabular-nums sm:text-[1.0625rem]">
-              {product.isAuthorized ? formatUsd(product.finalPrice) : "Non autorisé"}
-            </span>
-          </p>
-          {!product.isAuthorized ? (
-            <span className="shrink-0 rounded-full bg-danger-soft px-2 py-0.5 text-[0.6875rem] font-semibold text-danger">Bloqué</span>
-          ) : product.stock <= 0 ? (
-            <span className="shrink-0 rounded-full bg-danger-soft px-2 py-0.5 text-[0.6875rem] font-semibold text-danger">Rupture</span>
-          ) : (
-            <span
-              className={`shrink-0 rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold tabular-nums ${
-                lowStock ? "bg-warn-soft text-warn" : "bg-sunken text-fg-muted"
-              }`}
-            >
-              {product.stock} en stock
-            </span>
-          )}
-        </div>
+      <div className="flex min-h-0 flex-1 flex-col gap-1 px-2.5 pt-2 pb-2.5">
+        <p className={`line-clamp-2 min-h-[2.6em] text-[0.8125rem] leading-[1.3] font-semibold ${blocked ? "text-fg-muted" : "text-fg-strong"}`}>
+          {product.name}
+        </p>
+        <PosTileStock product={product} lowStock={lowStock} />
+        <p className={`mt-auto truncate leading-tight ${blocked ? "opacity-60" : ""}`}>
+          {discounted ? (
+            <span className="mr-1.5 text-[0.6875rem] text-fg-subtle line-through tabular-nums">{formatUsd(product.officialPrice)}</span>
+          ) : null}
+          <span className="text-[0.9375rem] font-bold text-fg-strong tabular-nums">
+            {product.isAuthorized ? formatUsd(product.finalPrice) : "Non autorisé"}
+          </span>
+        </p>
       </div>
     </button>
+  );
+}
+
+/** Ligne de stock de la carte : point de couleur + libellé, sous le nom. */
+function PosTileStock({ product, lowStock }: { product: PosCatalogItem; lowStock: boolean }) {
+  const [dot, tone, label] = !product.isAuthorized
+    ? ["bg-danger", "text-danger", "Bloqué"]
+    : product.stock <= 0
+      ? ["bg-danger", "text-danger", "Rupture"]
+      : lowStock
+        ? ["bg-warn", "text-warn", `${product.stock} en stock`]
+        : ["bg-success", "text-fg-muted", `${product.stock} en stock`];
+  return (
+    <p className={`flex items-center gap-1.5 text-[0.71875rem] leading-tight font-semibold tabular-nums ${tone}`}>
+      <span className={`size-1.5 shrink-0 rounded-full ${dot}`} aria-hidden />
+      <span className="truncate">{label}</span>
+    </p>
   );
 }
 
