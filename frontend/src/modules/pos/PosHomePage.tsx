@@ -568,7 +568,7 @@ export function PosHomePage() {
   ];
 
   return (
-    <main className="flex min-h-0 flex-1 flex-col">
+    <main className="flex min-h-0 flex-1 flex-col lg:h-[calc(100dvh-3.75rem)] lg:flex-none lg:overflow-y-auto">
       {receiptSale ? <PosReceiptModal sale={receiptSale} onClose={() => setReceiptSale(null)} /> : null}
       {dailyReportPrint ? (
         <PosDailySalesReportPrint report={dailyReportPrint} onPrinted={() => setDailyReportPrint(null)} />
@@ -676,7 +676,7 @@ export function PosHomePage() {
       ) : null}
 
       {session ? (
-        <div className="grid min-h-0 flex-1 grid-cols-1 lg:h-[calc(100dvh-3.75rem)] lg:grid-cols-[minmax(0,1fr)_24rem] xl:grid-cols-[6.25rem_minmax(0,1fr)_27rem]">
+        <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_24rem] xl:grid-cols-[6.25rem_minmax(0,1fr)_27rem]">
           <div className="hidden min-h-0 xl:block">
             <PosCategoryRail
               families={families}
@@ -834,7 +834,7 @@ export function PosHomePage() {
 
           <aside
             id="pos-ticket"
-            className="flex min-h-0 scroll-mt-16 flex-col border-t border-line bg-surface pb-20 lg:overflow-y-auto lg:border-t-0 lg:border-l lg:pb-0"
+            className="flex min-h-0 scroll-mt-16 flex-col border-t border-line bg-surface pb-20 lg:overflow-hidden lg:border-t-0 lg:border-l lg:pb-0"
             aria-label="Ticket et encaissement"
           >
             <div className="flex items-baseline justify-between gap-3 border-b border-dashed border-line-strong px-5 pt-4 pb-3">
@@ -844,14 +844,14 @@ export function PosHomePage() {
               </span>
             </div>
 
-            <div className="min-h-[7rem] flex-1 px-5 lg:overflow-y-auto">
+            <div className="min-h-[7rem] flex-1 px-5 lg:min-h-0 lg:overflow-y-auto">
               {cart.length === 0 ? (
-                <div className="flex flex-col items-center gap-2 py-8 text-center">
+                <div className="flex flex-col items-center gap-2 py-8 text-center lg:py-5">
                   <span className="grid size-11 place-items-center rounded-full bg-sunken text-fg-muted">
                     <BagIcon className="size-5" />
                   </span>
                   <p className="text-sm font-semibold text-fg-strong">Ticket vide</p>
-                  <p className="max-w-[16rem] text-xs leading-relaxed text-fg-muted">
+                  <p className="max-w-[16rem] text-xs leading-relaxed text-fg-muted lg:[@media(max-height:820px)]:hidden">
                     Scannez un code-barres ou touchez un article pour démarrer la vente.
                   </p>
                 </div>
