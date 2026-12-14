@@ -147,11 +147,12 @@ export function PosProductTile({
           {product.name}
         </p>
         <PosTileStock product={product} lowStock={lowStock} />
-        <p className={`mt-auto truncate leading-tight ${blocked ? "opacity-60" : ""}`}>
+        {/* Le prix n'est jamais tronqué : sur une carte étroite, l'ancien prix barré passe au-dessus. */}
+        <p className={`mt-auto flex flex-wrap items-baseline gap-x-1.5 leading-tight ${blocked ? "opacity-60" : ""}`}>
           {discounted ? (
-            <span className="mr-1.5 text-[0.6875rem] text-fg-subtle line-through tabular-nums">{formatUsd(product.officialPrice)}</span>
+            <span className="text-[0.6875rem] text-fg-subtle line-through tabular-nums">{formatUsd(product.officialPrice)}</span>
           ) : null}
-          <span className="text-[0.9375rem] font-bold text-fg-strong tabular-nums">
+          <span className="text-[0.9375rem] font-bold whitespace-nowrap text-fg-strong tabular-nums">
             {product.isAuthorized ? formatUsd(product.finalPrice) : "Non autorisé"}
           </span>
         </p>

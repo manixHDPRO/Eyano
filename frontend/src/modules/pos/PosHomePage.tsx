@@ -690,7 +690,7 @@ export function PosHomePage() {
             />
           </div>
 
-          <section className="flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto px-4 py-4 lg:px-5" aria-label="Catalogue">
+          <section className="@container flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto px-4 py-4 lg:px-5" aria-label="Catalogue">
             <PosTransferShippedAlert storeId={storeId} fallbackStoreId={fallbackAlertStoreId} pollEnabled={canReadNotifications} />
             <PosInternalIssueAlert storeId={storeId} fallbackStoreId={fallbackAlertStoreId} pollEnabled={canReadNotifications} />
             <PosExpensePendingAlert storeId={storeId} fallbackStoreId={fallbackAlertStoreId} pollEnabled={canReadNotifications} />
@@ -795,7 +795,7 @@ export function PosHomePage() {
             </div>
 
             {catalogQuery.isLoading ? (
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5" aria-busy="true">
+              <div className="grid grid-cols-2 gap-2.5 @min-[30rem]:grid-cols-3 @min-[40rem]:grid-cols-4 @min-[48rem]:grid-cols-5" aria-busy="true">
                 {Array.from({ length: 10 }, (_, index) => (
                   <div key={index} className="ey-skeleton h-60 rounded-[12px]" />
                 ))}
@@ -808,7 +808,7 @@ export function PosHomePage() {
                 <p className="mt-1 text-sm text-fg-muted">Modifiez la recherche ou choisissez une autre famille.</p>
               </div>
             ) : displayMode === "cartes" ? (
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+              <div className="grid grid-cols-2 gap-2.5 @min-[30rem]:grid-cols-3 @min-[40rem]:grid-cols-4 @min-[48rem]:grid-cols-5">
                 {filteredCatalog.map((product) => (
                   <PosProductTile
                     key={product.id}
