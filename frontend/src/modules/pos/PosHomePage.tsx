@@ -921,6 +921,8 @@ export function PosHomePage() {
                 </p>
               </div>
               <PosInlinePayment
+                // Un ticket vide (vente validée ou articles retirés) remet la saisie à zéro : montant, devise, moyen, référence.
+                key={cart.length === 0 ? "idle" : "sale"}
                 saleTotalUsd={totals.total}
                 encaissementRate={encaissementRate}
                 decaissementRate={decaissementRate}
