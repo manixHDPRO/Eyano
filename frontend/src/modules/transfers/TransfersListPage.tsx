@@ -14,6 +14,7 @@ import { formatApiErrorMessage } from "../../lib/api/errors";
 import {
   cancelTransfer,
   fetchTransfer,
+  fetchTransferDestinations,
   fetchTransfers,
   prepareTransfer,
   receiveTransfer,
@@ -35,17 +36,17 @@ import {
 import { canReceiveTransfer } from "./transfer-receive-access";
 import { transferStatusLabel, transferStatusTone } from "./transfer-status";
 
-const STATUS_FILTERS: Array<{ value: string; label: string }> = [
-  { value: "", label: "Tous" },
-  { value: "DRAFT", label: "Brouillons" },
-  { value: "PENDING", label: "En attente" },
-  { value: "VALIDATED", label: "Validés" },
-  { value: "PREPARING", label: "En préparation" },
-  { value: "SHIPPED", label: "Expédiés" },
-  { value: "PARTIALLY_RECEIVED", label: "Partiels" },
-  { value: "RECEIVED", label: "Réceptionnés" },
-  { value: "CANCELLED", label: "Annulés" },
-];
+/** Libellés du filtre de statut reçu par l'URL (liens du tableau de bord, notifications). */
+const STATUS_FILTER_LABELS: Record<string, string> = {
+  DRAFT: "Brouillons",
+  PENDING: "En attente",
+  VALIDATED: "Validés",
+  PREPARING: "En préparation",
+  SHIPPED: "Expédiés",
+  PARTIALLY_RECEIVED: "Partiels",
+  RECEIVED: "Réceptionnés",
+  CANCELLED: "Annulés",
+};
 
 type TransfersListPageProps = {
   /** Vue caisse : réception uniquement, sans liens administration. */
@@ -70,6 +71,7 @@ export function TransfersListPage({ posReceiveMode = false }: TransfersListPageP
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState(statusFromUrl || (cashierReceiveOnly ? "SHIPPED" : ""));
   const [search, setSearch] = useState("");
+  const [storeId, setStoreId] = useState("");
   const [receivingTransfer, setReceivingTransfer] = useState<TransferListItem | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [createBusy, setCreateBusy] = useState(false);
@@ -78,15 +80,23 @@ export function TransfersListPage({ posReceiveMode = false }: TransfersListPageP
   const [printBusyId, setPrintBusyId] = useState<string | null>(null);
 
   const listQuery = useQuery({
-    queryKey: ["transfers", page, status, search],
+    queryKey: ["transfers", page, status, search, storeId],
     queryFn: () =>
       fetchTransfers({
         page,
         pageSize: 20,
         status: status || undefined,
+        storeId: storeId || undefined,
         search: search.trim() || undefined,
       }),
   });
+
+  const destinationsQuery = useQuery({
+    queryKey: ["transfer-destinations"],
+    queryFn: fetchTransferDestinations,
+    enabled: !cashierReceiveOnly,
+  });
+  const storeOptions = destinationsQuery.data?.items ?? [];
 
   const invalidate = async () => {
     await queryClient.invalidateQueries({ queryKey: ["transfers"] });
@@ -211,29 +221,39 @@ export function TransfersListPage({ posReceiveMode = false }: TransfersListPageP
               className={`${fieldClassName} w-full`}
             />
           </label>
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrer par statut">
-            {STATUS_FILTERS.map((filter) => {
-              const active = status === filter.value;
-              return (
-                <button
-                  key={filter.value || "all"}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => {
-                    setStatus(filter.value);
-                    setPage(1);
-                  }}
-                  className={`ey-press h-8 rounded-full px-3 text-[0.8125rem] font-medium transition-colors ${
-                    active
-                      ? "bg-ink font-semibold text-on-ink"
-                      : "border border-line text-fg-muted hover:bg-wash hover:text-fg-strong"
-                  }`}
-                >
-                  {filter.label}
-                </button>
-              );
-            })}
-          </div>
+          <label className="min-w-0 lg:w-64 lg:shrink-0">
+            <span className="sr-only">Filtrer par boutique</span>
+            <select
+              value={storeId}
+              onChange={(event) => {
+                setStoreId(event.target.value);
+                setPage(1);
+              }}
+              className={`${fieldClassName} w-full`}
+            >
+              <option value="">Toutes les boutiques</option>
+              {storeOptions.map((store) => (
+                <option key={store.id} value={store.id}>
+                  {store.name}
+                  {store.city ? ` (${store.city})` : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+          {status ? (
+            <button
+              type="button"
+              onClick={() => {
+                setStatus("");
+                setPage(1);
+              }}
+              className="ey-press inline-flex h-8 items-center gap-1.5 self-start rounded-full bg-ink px-3 text-[0.8125rem] font-semibold text-on-ink lg:self-auto"
+              aria-label={`Retirer le filtre de statut ${STATUS_FILTER_LABELS[status] ?? status}`}
+            >
+              Statut : {STATUS_FILTER_LABELS[status] ?? status}
+              <span aria-hidden>×</span>
+            </button>
+          ) : null}
         </section>
       ) : null}
 
@@ -250,7 +270,7 @@ export function TransfersListPage({ posReceiveMode = false }: TransfersListPageP
             title={
               cashierReceiveOnly
                 ? "Aucun transfert en attente de réception"
-                : search || status
+                : search || status || storeId
                   ? "Aucun transfert ne correspond à ces filtres"
                   : "Aucun transfert enregistré"
             }
