@@ -450,9 +450,51 @@ html {
   transform: translateY(1px);
 }
 
+/*
+ * Dépliage : la hauteur s'ouvre en douceur (grille 0fr → 1fr), puis le contenu apparaît en glissant légèrement.
+ * À la fermeture, le contenu s'efface d'abord, la hauteur suit.
+ */
+.ey-disclosure {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ey-disclosure[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+.ey-disclosure > .ey-disclosure-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ey-disclosure-content {
+  opacity: 0;
+  transform: translateY(-10px) scale(0.995);
+  transform-origin: top center;
+  transition:
+    opacity 180ms ease,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ey-disclosure[data-open="true"] .ey-disclosure-content {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms ease 90ms,
+    transform 480ms cubic-bezier(0.22, 1, 0.36, 1) 60ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ey-skeleton {
     animation: none;
+  }
+
+  .ey-disclosure,
+  .ey-disclosure-content,
+  .ey-disclosure[data-open="true"] .ey-disclosure-content {
+    transition: none;
   }
 
   .ey-press:active:not(:disabled) {

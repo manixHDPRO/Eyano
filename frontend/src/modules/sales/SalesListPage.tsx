@@ -1,9 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo, useRef, useState } from "react";
 import { Link, Outlet } from "react-router-dom";
 import { StatusBadge } from "../../components/StatusBadge";
 import { buttonClassName } from "../../components/ui/button-styles";
 import { Alert } from "../../components/ui/Alert";
+import { Disclosure } from "../../components/ui/Disclosure";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { fieldClassName, filterLabelClassName } from "../../components/ui/form-styles";
 import { Metric, MetricStrip, Money } from "../../components/ui/Money";
@@ -293,12 +294,25 @@ function SaleJournalRow({
 }) {
   const voided = sale.status === "VOIDED";
   const detailId = `sale-detail-${sale.id}`;
+  const queryClient = useQueryClient();
+  const detailRef = useRef<HTMLDivElement>(null);
+  // Une fois ouverte, la ligne de détail reste montée pour que la fermeture soit animée elle aussi.
+  const [mounted, setMounted] = useState(expanded);
+  if (expanded && !mounted) setMounted(true);
+
+  // Le détail est préchargé au survol : à l'ouverture, il est déjà là et le dépliage ne saute pas.
+  const prefetch = () => {
+    void queryClient.prefetchQuery({ queryKey: ["sale", sale.id], queryFn: () => fetchSale(sale.id), staleTime: 30_000 });
+  };
+
   return (
     <>
       <tr
-        className={`cursor-pointer ${voided ? "text-fg-muted" : ""} ${expanded ? "[&>td]:!border-b-0" : ""}`}
+        className={`cursor-pointer ${voided ? "text-fg-muted" : ""} ${mounted ? "[&>td]:!border-b-0" : ""}`}
         aria-selected={expanded || undefined}
         onClick={onToggle}
+        onPointerEnter={prefetch}
+        onFocus={prefetch}
       >
         <td>
           <span className="font-mono text-[0.8125rem] font-semibold text-fg-strong">{sale.number}</span>
@@ -345,12 +359,20 @@ function SaleJournalRow({
           </button>
         </td>
       </tr>
-      {expanded ? (
+      {mounted ? (
         <tr id={detailId} className="hover:!bg-transparent">
-          <td colSpan={9} className="!bg-selected !p-0">
+          <td colSpan={9} className="!p-0">
             {/* Le détail suit la largeur visible du journal, même quand le tableau défile horizontalement (mobile). */}
-            <div className="sticky left-0 w-[100cqw] px-4 pt-1 pb-5 sm:px-5">
-              <SaleExpandedDetail saleId={sale.id} canVoid={canVoid} />
+            <div ref={detailRef} className="sticky left-0 w-[100cqw]">
+              <Disclosure
+                open={expanded}
+                className="bg-selected"
+                onOpened={() => detailRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" })}
+              >
+                <div className="px-4 pt-1 pb-5 sm:px-5">
+                  <SaleExpandedDetail saleId={sale.id} canVoid={canVoid} />
+                </div>
+              </Disclosure>
             </div>
           </td>
         </tr>
@@ -360,15 +382,15 @@ function SaleJournalRow({
 }
 
 function SaleExpandedDetail({ saleId, canVoid }: { saleId: string; canVoid: boolean }) {
-  const detailQuery = useQuery({ queryKey: ["sale", saleId], queryFn: () => fetchSale(saleId) });
+  const detailQuery = useQuery({ queryKey: ["sale", saleId], queryFn: () => fetchSale(saleId), staleTime: 30_000 });
   if (detailQuery.isError) {
     return <Alert tone="error">{formatApiErrorMessage(detailQuery.error, "Détail de la vente indisponible.")}</Alert>;
   }
   if (!detailQuery.data) {
     return (
       <div className="grid gap-4 md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]" aria-busy="true">
-        <div className="ey-skeleton h-36 rounded-panel" />
-        <div className="ey-skeleton h-36 rounded-panel" />
+        <div className="ey-skeleton h-56 rounded-panel" />
+        <div className="ey-skeleton h-56 rounded-panel" />
       </div>
     );
   }
