@@ -19,6 +19,8 @@ import { Menu } from "../../components/ui/Menu";
 import { useTheme } from "../theme/ThemeProvider";
 import { Alert } from "../../components/ui/Alert";
 import { fieldClassName, filterInputClassName, filterLabelClassName } from "../../components/ui/form-styles";
+import { PrintBrandMark } from "../../components/PrintBrandMark";
+import { PrintWatermark } from "../../components/PrintWatermark";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { formatApiErrorMessage } from "../../lib/api/errors";
 import {
@@ -277,11 +279,16 @@ export function ReportsPage() {
 
       {data ? (
         <>
-          <div className="mb-4 hidden text-sm text-fg print:block">
-            <p className="font-semibold">Eyano — Rapport & Exports</p>
-            <p>
-              {formatReportsPeriodLabel(period)} · {formatReportGeneratedAt(data.generatedAt)}
-            </p>
+          {/* Impression : en-tête avec logo et filigrane, comme les autres documents imprimés. */}
+          <PrintWatermark className="hidden print:flex" />
+          {/* div et non header : l'impression masque les <header> de l'interface d'administration. */}
+          <div className="hidden items-end justify-between gap-6 border-b border-line pb-3 print:flex">
+            <PrintBrandMark className="h-12 w-auto max-w-[45mm] object-contain object-left-bottom" />
+            <div className="text-right">
+              <p className="font-wide text-lg font-[750] text-fg-strong">Rapport &amp; Exports</p>
+              <p className="text-sm text-fg">{formatReportsPeriodLabel(period)}</p>
+              <p className="text-xs text-fg-muted">{formatReportGeneratedAt(data.generatedAt)}</p>
+            </div>
           </div>
 
           <MetricStrip>

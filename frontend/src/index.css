@@ -2492,6 +2492,15 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
     color: #0f172a !important;
   }
 
+  /* Colonne de contenu et zone principale : pas de hauteur minimale « écran » à l'impression,
+     sinon une page blanche (avec le seul filigrane) peut s'ajouter en fin de rapport. */
+  body:not(:has(#eyano-barcode-print)):not(:has(#eyano-pos-ticket-print)):not(:has(#eyano-pos-daily-report-print)):not(:has(#eyano-products-catalog-print)):not(:has(#eyano-top-selling-print)):not(:has(#eyano-purchase-order-print)):not(:has(#eyano-transfer-ship-print)) .admin-shell > div,
+  body:not(:has(#eyano-barcode-print)):not(:has(#eyano-pos-ticket-print)):not(:has(#eyano-pos-daily-report-print)):not(:has(#eyano-products-catalog-print)):not(:has(#eyano-top-selling-print)):not(:has(#eyano-purchase-order-print)):not(:has(#eyano-transfer-ship-print)) #contenu {
+    display: block !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+
   body:not(:has(#eyano-barcode-print)):not(:has(#eyano-pos-ticket-print)):not(:has(#eyano-pos-daily-report-print)):not(:has(#eyano-products-catalog-print)):not(:has(#eyano-top-selling-print)):not(:has(#eyano-purchase-order-print)):not(:has(#eyano-transfer-ship-print)) .admin-shell > aside,
   body:not(:has(#eyano-barcode-print)):not(:has(#eyano-pos-ticket-print)):not(:has(#eyano-pos-daily-report-print)):not(:has(#eyano-products-catalog-print)):not(:has(#eyano-top-selling-print)):not(:has(#eyano-purchase-order-print)):not(:has(#eyano-transfer-ship-print)) .admin-shell header,
   body:not(:has(#eyano-barcode-print)):not(:has(#eyano-pos-ticket-print)):not(:has(#eyano-pos-daily-report-print)):not(:has(#eyano-products-catalog-print)):not(:has(#eyano-top-selling-print)):not(:has(#eyano-purchase-order-print)):not(:has(#eyano-transfer-ship-print)) .admin-shell nav {
