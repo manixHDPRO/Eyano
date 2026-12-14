@@ -9,7 +9,7 @@ import { Pagination } from "../../components/ui/Pagination";
 import { closeCashSession, fetchCurrentCashSession, openCashSession } from "../../lib/api/cash-sessions";
 import { lookupBarcode } from "../../lib/api/barcodes";
 import { fetchCurrentExchangeRates } from "../../lib/api/exchange-rates";
-import { DEFAULT_ENCAISSEMENT_CDF_PER_USD } from "../../lib/money/exchange-rate-defaults";
+import { DEFAULT_DECAISSEMENT_CDF_PER_USD, DEFAULT_ENCAISSEMENT_CDF_PER_USD } from "../../lib/money/exchange-rate-defaults";
 import { LIVE_SYNC_STALE_TIME_MS } from "../../lib/query/live-sync";
 import { fetchPosCatalog, fetchPosDailySalesReport, fetchPosWorkspace } from "../../lib/api/pos";
 import { createSale, fetchSale, fetchSales } from "../../lib/api/sales";
@@ -138,6 +138,7 @@ export function PosHomePage() {
   });
 
   const encaissementRate = ratesQuery.data?.encaissement?.rate ?? DEFAULT_ENCAISSEMENT_CDF_PER_USD;
+  const decaissementRate = ratesQuery.data?.decaissement?.rate ?? DEFAULT_DECAISSEMENT_CDF_PER_USD;
 
   const catalogQuery = useQuery({
     queryKey: ["pos-catalog", storeId],
@@ -922,6 +923,7 @@ export function PosHomePage() {
               <PosInlinePayment
                 saleTotalUsd={totals.total}
                 encaissementRate={encaissementRate}
+                decaissementRate={decaissementRate}
                 busy={saleMutation.isPending}
                 disabled={!canSell || cart.length === 0}
                 drafts={paymentDrafts}

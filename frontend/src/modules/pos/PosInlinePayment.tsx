@@ -22,7 +22,10 @@ const METHODS: Array<{ key: PaymentMethod; label: string }> = [
 
 type PosInlinePaymentProps = {
   saleTotalUsd: number;
+  /** Taux appliqué à l'argent qui entre (montant dû en CDF). */
   encaissementRate: number;
+  /** Taux appliqué à l'argent qui sort du tiroir (conversion de la monnaie à rendre). */
+  decaissementRate: number;
   busy: boolean;
   /** Vente impossible (panier vide, droits manquants) : le paiement reste visible mais inactif. */
   disabled: boolean;
@@ -51,6 +54,7 @@ function formatInput(value: number, currency: "USD" | "CDF"): string {
 export function PosInlinePayment({
   saleTotalUsd,
   encaissementRate,
+  decaissementRate,
   busy,
   disabled,
   drafts,
@@ -75,8 +79,9 @@ export function PosInlinePayment({
   const covers = received !== "" && amount >= dueInCurrency - (currency === "USD" ? 0.001 : 0.5);
   const settled = drafts.length > 0 && reste <= 0;
   const changeInCurrency = isCash && covers ? amount - dueInCurrency : 0;
-  const changeUsd = currency === "USD" ? roundHalfUp(changeInCurrency, 2) : convertCdfToUsd(changeInCurrency, encaissementRate);
-  const changeCdf = currency === "CDF" ? Math.round(changeInCurrency) : convertUsdToCdf(changeInCurrency, encaissementRate);
+  // La monnaie rendue sort du tiroir : sa contre-valeur dans l'autre devise suit le taux de décaissement.
+  const changeUsd = currency === "USD" ? roundHalfUp(changeInCurrency, 2) : convertCdfToUsd(changeInCurrency, decaissementRate);
+  const changeCdf = currency === "CDF" ? Math.round(changeInCurrency) : convertUsdToCdf(changeInCurrency, decaissementRate);
 
   const quickSteps = currency === "USD" ? [50, 100] : [50_000, 100_000];
 
