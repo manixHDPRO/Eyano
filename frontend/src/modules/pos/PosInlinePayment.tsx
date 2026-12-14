@@ -203,12 +203,12 @@ export function PosInlinePayment({
         : `Ajouter ce paiement, reste ${currency === "USD" ? formatUsd(reste - (amount || 0)) : formatCdf(resteCdf - (amount || 0))}`;
 
   const padKey =
-    "ey-press grid h-10 place-items-center rounded-control bg-white/8 text-[1.0625rem] font-semibold text-nav-strong hover:bg-white/14 disabled:opacity-40";
+    "ey-press grid h-10 place-items-center rounded-control bg-white/8 short:h-9 text-[1.0625rem] font-semibold text-nav-strong hover:bg-white/14 disabled:opacity-40";
   const quickKey =
-    "ey-press grid h-10 place-items-center rounded-control bg-signal/15 text-[0.8125rem] font-bold text-[#fdba74] hover:bg-signal/25 disabled:opacity-40";
+    "ey-press grid h-10 place-items-center rounded-control bg-signal/15 short:h-9 text-[0.8125rem] font-bold text-[#fdba74] hover:bg-signal/25 disabled:opacity-40";
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 short:gap-2">
       {drafts.length > 0 ? (
         <ul className="flex flex-col gap-1.5" aria-label="Paiements déjà saisis">
           {drafts.map((row) => (
@@ -258,7 +258,7 @@ export function PosInlinePayment({
                 aria-checked={method === option.key}
                 disabled={disabled || busy}
                 onClick={() => switchMethod(option.key)}
-                className={`ey-press h-11 rounded-control border text-[0.8125rem] font-semibold transition-colors disabled:opacity-40 ${
+                className={`ey-press h-11 rounded-control border text-[0.8125rem] short:h-9 font-semibold transition-colors disabled:opacity-40 ${
                   method === option.key
                     ? "border-[#fff] bg-[#fff] text-[#0b1b4d]"
                     : "border-white/14 bg-white/6 text-nav-fg hover:bg-white/12"
@@ -270,7 +270,7 @@ export function PosInlinePayment({
           </div>
 
           <div className="grid grid-cols-[minmax(0,1fr)_7.5rem] gap-2">
-            <label className="block rounded-control border border-white/16 bg-white/6 px-3 py-2 focus-within:border-[#fdba74]">
+            <label className="block rounded-control border border-white/16 bg-white/6 px-3 py-2 short:py-1.5 focus-within:border-[#fdba74]">
               <span className="flex justify-between text-xs text-nav-muted">
                 <span>{isCash ? "Montant reçu" : "Montant encaissé"}</span>
                 <span>{PAYMENT_METHOD_LABELS[method].toLowerCase()}</span>
@@ -284,7 +284,7 @@ export function PosInlinePayment({
                   disabled={disabled || busy}
                   placeholder="0"
                   aria-label="Montant reçu"
-                  className="w-full min-w-0 bg-transparent font-wide text-[1.625rem] leading-tight font-[650] text-nav-strong tabular-nums outline-none placeholder:text-nav-muted"
+                  className="w-full min-w-0 bg-transparent font-wide text-[1.625rem] leading-tight short:text-[1.375rem] font-[650] text-nav-strong tabular-nums outline-none placeholder:text-nav-muted"
                 />
                 <span className="text-sm font-semibold text-nav-muted">{currency}</span>
               </span>
@@ -317,12 +317,12 @@ export function PosInlinePayment({
                 onKeyDown={onAmountKey}
                 disabled={disabled || busy}
                 placeholder={`Référence ${PAYMENT_METHOD_LABELS[method]} (ex. MP261117.8842)`}
-                className="h-11 w-full rounded-control border border-white/16 bg-white/6 px-3 text-sm text-nav-strong outline-none placeholder:text-nav-muted focus:border-[#fdba74]"
+                className="h-11 w-full rounded-control border border-white/16 short:h-9 bg-white/6 px-3 text-sm text-nav-strong outline-none placeholder:text-nav-muted focus:border-[#fdba74]"
               />
             </label>
           ) : null}
 
-          <div className="grid grid-cols-4 gap-1.5" aria-label="Pavé numérique">
+          <div className="grid grid-cols-4 gap-1.5 short:gap-1" aria-label="Pavé numérique">
             {["7", "8", "9"].map((key) => (
               <button key={key} type="button" className={padKey} disabled={disabled || busy} onClick={() => press(key)}>
                 {key}
@@ -365,7 +365,7 @@ export function PosInlinePayment({
           </div>
 
           {isCash && covers && changeInCurrency > 0.004 ? (
-            <div className="flex items-center justify-between rounded-control border border-[#4ade80]/30 bg-[#4ade80]/12 px-3 py-2.5" role="status">
+            <div className="flex items-center justify-between rounded-control border border-[#4ade80]/30 bg-[#4ade80]/12 px-3 py-2.5 short:py-1.5" role="status">
               <span className="text-[0.8125rem] text-[#bbf7d0]">Monnaie à rendre</span>
               <span className="text-lg font-bold text-nav-strong tabular-nums">
                 {currency === "USD" ? formatUsd(changeUsd) : formatCdf(changeCdf)}
@@ -382,7 +382,7 @@ export function PosInlinePayment({
         type="button"
         onClick={primaryAction}
         disabled={disabled || busy || (!settled && received === "")}
-        className="ey-press flex h-14 w-full items-center justify-center gap-2 rounded-panel bg-signal px-4 text-base font-extrabold text-[#0b1b4d] hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-45"
+        className="ey-press flex h-14 w-full short:h-11 items-center justify-center gap-2 rounded-panel bg-signal px-4 text-base font-extrabold text-[#0b1b4d] hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-45"
       >
         {busy ? <Spinner className="size-4" /> : null}
         <span className="truncate">{ctaLabel}</span>

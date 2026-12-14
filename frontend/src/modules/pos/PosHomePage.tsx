@@ -834,31 +834,31 @@ export function PosHomePage() {
 
           <aside
             id="pos-ticket"
-            className="flex min-h-0 scroll-mt-16 flex-col border-t border-line bg-surface pb-20 lg:overflow-hidden lg:border-t-0 lg:border-l lg:pb-0"
+            className="flex min-h-0 scroll-mt-16 flex-col border-t border-line bg-surface pb-20 lg:overflow-y-auto lg:border-t-0 lg:border-l lg:pb-0"
             aria-label="Ticket et encaissement"
           >
-            <div className="flex items-baseline justify-between gap-3 border-b border-dashed border-line-strong px-5 pt-4 pb-3">
-              <h2 className="font-wide text-xl font-[650] text-fg-strong">Ticket</h2>
+            <div className="flex shrink-0 items-baseline justify-between gap-3 border-b border-dashed border-line-strong px-5 pt-4 pb-3 short:pt-2.5 short:pb-2">
+              <h2 className="font-wide text-xl font-[650] text-fg-strong short:text-lg">Ticket</h2>
               <span className="text-[0.8125rem] text-fg-muted tabular-nums">
                 {cartCount === 0 ? "Nouvelle vente" : `${cartCount} article${cartCount > 1 ? "s" : ""}`}
               </span>
             </div>
 
-            <div className="min-h-[7rem] flex-1 px-5 lg:min-h-0 lg:overflow-y-auto">
+            <div className="min-h-[7rem] flex-1 px-5 lg:min-h-[10rem] lg:overflow-y-auto short:min-h-[7rem]">
               {cart.length === 0 ? (
-                <div className="flex flex-col items-center gap-2 py-8 text-center lg:py-5">
+                <div className="flex flex-col items-center gap-2 py-8 text-center lg:py-5 short:py-3">
                   <span className="grid size-11 place-items-center rounded-full bg-sunken text-fg-muted">
                     <BagIcon className="size-5" />
                   </span>
                   <p className="text-sm font-semibold text-fg-strong">Ticket vide</p>
-                  <p className="max-w-[16rem] text-xs leading-relaxed text-fg-muted lg:[@media(max-height:820px)]:hidden">
+                  <p className="max-w-[16rem] text-xs leading-relaxed text-fg-muted short:hidden">
                     Scannez un code-barres ou touchez un article pour démarrer la vente.
                   </p>
                 </div>
               ) : (
                 <ul className="divide-y divide-line">
                   {cart.map((line) => (
-                    <li key={line.productId} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 py-2.5">
+                    <li key={line.productId} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 py-2.5 short:py-1.5">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-fg-strong">{line.name}</p>
                         <p className="truncate text-xs text-fg-muted tabular-nums">
@@ -896,7 +896,7 @@ export function PosHomePage() {
               )}
             </div>
 
-            <div className="shrink-0 space-y-1 border-t border-dashed border-line-strong px-5 py-3 text-[0.8125rem]">
+            <div className="shrink-0 space-y-1 border-t border-dashed border-line-strong px-5 py-3 text-[0.8125rem] short:grid short:grid-cols-2 short:gap-x-6 short:space-y-0 short:py-2">
               <div className="flex justify-between text-fg-muted">
                 <span>Sous-total</span>
                 <span className="tabular-nums">{formatUsd(totals.subtotal)}</span>
@@ -909,11 +909,11 @@ export function PosHomePage() {
               </div>
             </div>
 
-            <div className="ey-nav-ink ey-ink-scope shrink-0 bg-nav px-5 pt-4 pb-5 text-nav-fg">
-              <div className="mb-3 flex items-end justify-between gap-3">
+            <div className="ey-nav-ink ey-ink-scope shrink-0 bg-nav px-5 pt-4 pb-5 text-nav-fg short:pt-3 short:pb-3">
+              <div className="mb-3 flex items-end justify-between gap-3 short:mb-2">
                 <div className="min-w-0">
                   <p className="text-[0.8125rem] text-nav-muted">Total à payer</p>
-                  <p className="font-wide text-[2.5rem] leading-none font-[680] text-nav-strong tabular-nums">{formatUsd(totals.total)}</p>
+                  <p className="font-wide text-[2.5rem] leading-none font-[680] text-nav-strong tabular-nums short:text-[2rem]">{formatUsd(totals.total)}</p>
                 </div>
                 <p className="shrink-0 text-right text-[0.8125rem] text-nav-muted">
                   soit

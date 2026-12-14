@@ -65,7 +65,7 @@ export function PosSessionBar(props: PosSessionBarProps) {
         )}
       </div>
       <span
-        className={`hidden shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-[0.8125rem] font-medium 2xl:inline-flex ${
+        className={`hidden shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-[0.8125rem] font-medium min-[1800px]:inline-flex ${
           props.sessionOpen ? "bg-success-soft text-success" : "bg-nav-hover text-nav-fg"
         }`}
         role="status"

@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Écran large mais peu haut (portable, zoom 125 %) : la caisse se compacte pour garder ticket et paiement visibles. */
+@custom-variant short (@media (min-width: 64rem) and (max-height: 53.75rem));
+
 /* ==========================================================================
    Design System Eyano « Registre »
    --------------------------------------------------------------------------
