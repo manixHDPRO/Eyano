@@ -1,5 +1,4 @@
-import { createPortal } from "react-dom";
-import { usePosThermalPrint } from "../pos/usePosThermalPrint";
+import { PrintDocumentPortal } from "../../components/print/PrintDocument";
 import type { TransferShipPrintPayload } from "./transfer-ship-print-data";
 import { TransferShipPrintSheet } from "./TransferShipPrintSheet";
 
@@ -9,12 +8,14 @@ type TransferShipPrintProps = {
 };
 
 export function TransferShipPrint({ payload, onPrinted }: TransferShipPrintProps) {
-  usePosThermalPrint(onPrinted, payload.generatedAt);
-
-  return createPortal(
-    <div id="eyano-transfer-ship-print" className="transfer-ship-print-root">
+  return (
+    <PrintDocumentPortal
+      documentName="Fiche de transfert"
+      reference={payload.detail.reference}
+      generatedAt={payload.generatedAt}
+      onPrinted={onPrinted}
+    >
       <TransferShipPrintSheet payload={payload} />
-    </div>,
-    document.body,
+    </PrintDocumentPortal>
   );
 }

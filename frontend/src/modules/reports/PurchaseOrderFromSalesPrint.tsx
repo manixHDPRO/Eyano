@@ -1,5 +1,4 @@
-import { createPortal } from "react-dom";
-import { usePosThermalPrint } from "../pos/usePosThermalPrint";
+import { PrintDocumentPortal } from "../../components/print/PrintDocument";
 import type { PurchaseOrderPrintPayload } from "./purchase-order-print-data";
 import { PurchaseOrderFromSalesPrintSheet } from "./PurchaseOrderFromSalesPrintSheet";
 
@@ -9,12 +8,13 @@ type PurchaseOrderFromSalesPrintProps = {
 };
 
 export function PurchaseOrderFromSalesPrint({ payload, onPrinted }: PurchaseOrderFromSalesPrintProps) {
-  usePosThermalPrint(onPrinted, payload.generatedAt);
-
-  return createPortal(
-    <div id="eyano-purchase-order-print" className="top-selling-print-root">
+  return (
+    <PrintDocumentPortal
+      documentName="Bon de commande"
+      generatedAt={payload.generatedAt}
+      onPrinted={onPrinted}
+    >
       <PurchaseOrderFromSalesPrintSheet payload={payload} />
-    </div>,
-    document.body,
+    </PrintDocumentPortal>
   );
 }

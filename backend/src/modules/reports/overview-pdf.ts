@@ -11,22 +11,30 @@ import type {
 } from "./reports.types";
 import { DEFAULT_REPORT_BRANDING, type ReportBranding, type ReportImage } from "./report-branding";
 
+const STOCK_PREVIEW = 15;
 const PAGE_WIDTH = 595.28;
 const PAGE_HEIGHT = 841.89;
-const MARGIN_X = 36;
-const CONTENT_WIDTH = PAGE_WIDTH - MARGIN_X * 2;
-const FOOTER_LIMIT = 42;
-const STOCK_PREVIEW = 15;
+/** Marge gauche élargie : le filet de marge (fond de page) occupe la bande 34–41 pt. */
+const MARGIN_LEFT = 54;
+const MARGIN_RIGHT = 40;
+const CONTENT_WIDTH = PAGE_WIDTH - MARGIN_LEFT - MARGIN_RIGHT;
+const HEADER_LINE_Y = PAGE_HEIGHT - 44;
+const FOOTER_LINE_Y = 38;
+const CONTENT_BOTTOM = 52;
+const SPINE_X = 34;
 
-const INK = rgb(0.059, 0.09, 0.165);
-const MUTED = rgb(0.28, 0.333, 0.412);
-const LINE = rgb(0.886, 0.91, 0.941);
-const SOFT = rgb(0.973, 0.98, 0.988);
-const WHITE = rgb(1, 1, 1);
-const NAVY = rgb(0.059, 0.09, 0.165);
-const ORANGE = rgb(0.957, 0.478, 0.071);
-const GREEN = rgb(0.016, 0.471, 0.341);
-const RED = rgb(0.725, 0.11, 0.11);
+// Charte des documents imprimés (identique aux impressions de l'application).
+const INK = rgb(0.043, 0.106, 0.302);
+const FG = rgb(0.102, 0.133, 0.22);
+const MUTED = rgb(0.337, 0.376, 0.475);
+const LINE = rgb(0.851, 0.871, 0.91);
+const WASH = rgb(0.953, 0.957, 0.969);
+const ZEBRA = rgb(0.977, 0.979, 0.985);
+const NOTE_WASH = rgb(0.996, 0.957, 0.925);
+const ACCENT = rgb(0.957, 0.478, 0.071);
+const POSITIVE = rgb(0.118, 0.42, 0.267);
+const NEGATIVE = rgb(0.706, 0.196, 0.165);
+const WARN = rgb(0.541, 0.353, 0.043);
 
 type Rgb = ReturnType<typeof rgb>;
 type FontKind = "regular" | "bold";
@@ -37,11 +45,14 @@ type Column<T> = {
   align: "left" | "right";
   value: (row: T) => string;
   tone?: (row: T) => Rgb;
+  bold?: boolean;
 };
 
-/** Filigrane : image documents centrée, très atténuée, sous le contenu de chaque page. */
-const WATERMARK_SIZE = 330;
-const WATERMARK_OPACITY = 0.08;
+const DOCUMENT_NAME = "Rapport de synthèse";
+
+/** Filigrane : image rapports (ou logo) centrée, très atténuée, sous le contenu de chaque page. */
+const WATERMARK_SIZE = 335;
+const WATERMARK_OPACITY = 0.075;
 
 class ReportDocument {
   page!: PDFPage;
@@ -54,6 +65,7 @@ class ReportDocument {
     readonly brandName: string,
     readonly mark: PDFImage | null,
     readonly watermark: PDFImage | null,
+    readonly printedAt: string,
   ) {}
 
   /** Dessine la marque dans une boîte de hauteur donnée (largeur bornée), renvoie la largeur occupée. */
@@ -61,7 +73,7 @@ class ReportDocument {
     if (!this.mark) return 0;
     const scale = Math.min(height / this.mark.height, maxWidth / this.mark.width);
     const width = this.mark.width * scale;
-    this.page.drawImage(this.mark, { x, y: yBottom, width, height: this.mark.height * scale });
+    this.page.drawImage(this.mark, { x, y: yBottom + (height - this.mark.height * scale) / 2, width, height: this.mark.height * scale });
     return width;
   }
 
@@ -69,6 +81,7 @@ class ReportDocument {
     return kind === "bold" ? this.bold : this.regular;
   }
 
+  /** Nouvelle page : fond (filigrane + filet de marge) puis, après la première, l'en-tête courant. */
   addPage(continued: boolean): void {
     this.page = this.pdf.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
     if (this.watermark) {
@@ -77,29 +90,30 @@ class ReportDocument {
       const width = this.watermark.width * scale;
       const height = this.watermark.height * scale;
       this.page.drawImage(this.watermark, {
-        x: (PAGE_WIDTH - width) / 2,
+        x: MARGIN_LEFT + (CONTENT_WIDTH - width) / 2,
         y: (PAGE_HEIGHT - height) / 2,
         width,
         height,
         opacity: WATERMARK_OPACITY,
       });
     }
-    this.page.drawRectangle({ x: 0, y: PAGE_HEIGHT - 8, width: PAGE_WIDTH, height: 8, color: NAVY });
-    this.page.drawRectangle({ x: 0, y: PAGE_HEIGHT - 11, width: PAGE_WIDTH, height: 3, color: ORANGE });
+    const spineTop = continued ? HEADER_LINE_Y - 6 : PAGE_HEIGHT - 40;
+    const spineBottom = FOOTER_LINE_Y + 6;
+    this.page.drawRectangle({ x: SPINE_X, y: spineBottom, width: 3.7, height: spineTop - spineBottom, color: INK });
+    this.page.drawRectangle({ x: SPINE_X + 5.2, y: spineBottom, width: 1.3, height: spineTop - spineBottom, color: ACCENT });
+
     if (continued) {
-      const markWidth = this.drawMark(MARGIN_X, PAGE_HEIGHT - 33, 16, 60);
-      this.drawText(this.brandName, MARGIN_X + (markWidth ? markWidth + 6 : 0), PAGE_HEIGHT - 28, 9, "bold", INK);
-      const label = "Synthèse";
-      const width = this.bold.widthOfTextAtSize(pdfSafe(label), 9);
-      this.drawText(label, PAGE_WIDTH - MARGIN_X - width, PAGE_HEIGHT - 28, 9, "bold", ORANGE);
-      this.y = PAGE_HEIGHT - 44;
+      this.drawText(this.brandName, MARGIN_LEFT, HEADER_LINE_Y + 7, 7.5, "bold", INK);
+      this.drawRight(DOCUMENT_NAME, PAGE_WIDTH - MARGIN_RIGHT, HEADER_LINE_Y + 7, 7.5, "regular", MUTED);
+      this.hline(HEADER_LINE_Y, 0.5, LINE);
+      this.y = HEADER_LINE_Y - 16;
       return;
     }
-    this.y = PAGE_HEIGHT - 28;
+    this.y = PAGE_HEIGHT - 40;
   }
 
   ensure(height: number): void {
-    if (this.y - height < FOOTER_LIMIT) {
+    if (this.y - height < CONTENT_BOTTOM) {
       this.addPage(true);
     }
   }
@@ -110,6 +124,20 @@ class ReportDocument {
       return;
     }
     this.page.drawText(safe, { x, y, size, font: this.font(kind), color });
+  }
+
+  drawRight(text: string, right: number, y: number, size: number, kind: FontKind, color: Rgb): void {
+    this.drawText(text, right - this.widthOf(text, size, kind), y, size, kind, color);
+  }
+
+  hline(y: number, thickness: number, color: Rgb, x = MARGIN_LEFT, width = CONTENT_WIDTH): void {
+    this.page.drawLine({ start: { x, y }, end: { x: x + width, y }, thickness, color });
+  }
+
+  /** Double filet (épais puis fin) : arrêté de registre. */
+  doubleRule(y: number): void {
+    this.hline(y, 1.6, INK);
+    this.hline(y - 3.2, 0.5, INK);
   }
 
   clip(text: string, width: number, size: number, kind: FontKind): string {
@@ -134,26 +162,26 @@ class ReportDocument {
     const pages = this.pdf.getPages();
     pages.forEach((page, index) => {
       page.drawLine({
-        start: { x: MARGIN_X, y: 28 },
-        end: { x: PAGE_WIDTH - MARGIN_X, y: 28 },
-        thickness: 0.6,
+        start: { x: MARGIN_LEFT, y: FOOTER_LINE_Y },
+        end: { x: PAGE_WIDTH - MARGIN_RIGHT, y: FOOTER_LINE_Y },
+        thickness: 0.5,
         color: LINE,
       });
-      page.drawText(pdfSafe(`${this.brandName} · document interne`), {
-        x: MARGIN_X,
-        y: 14,
-        size: 8,
+      page.drawText(pdfSafe(`${this.brandName} · document interne · imprimé le ${this.printedAt}`), {
+        x: MARGIN_LEFT,
+        y: FOOTER_LINE_Y - 12,
+        size: 7,
         font: this.regular,
         color: MUTED,
       });
       const label = `Page ${index + 1} / ${pages.length}`;
-      const width = this.regular.widthOfTextAtSize(label, 8);
+      const width = this.bold.widthOfTextAtSize(label, 7);
       page.drawText(label, {
-        x: PAGE_WIDTH - MARGIN_X - width,
-        y: 14,
-        size: 8,
-        font: this.regular,
-        color: MUTED,
+        x: PAGE_WIDTH - MARGIN_RIGHT - width,
+        y: FOOTER_LINE_Y - 12,
+        size: 7,
+        font: this.bold,
+        color: INK,
       });
     });
   }
@@ -172,9 +200,10 @@ export async function renderOverviewPdf(
   const mark = await embedImage(pdf, branding.mark);
   // Même fichier pour la marque et le filigrane : une seule intégration.
   const watermark = branding.watermark === branding.mark ? mark : await embedImage(pdf, branding.watermark);
-  const doc = new ReportDocument(pdf, regular, bold, branding.name, mark, watermark);
+  const doc = new ReportDocument(pdf, regular, bold, branding.name, mark, watermark, formatDateTime(data.generatedAt));
   doc.addPage(false);
-  paintCover(doc, data);
+  paintLetterhead(doc);
+  paintTitle(doc, data);
   paintKpis(doc, data);
   paintStores(doc, data);
   paintPayments(doc, data);
@@ -197,156 +226,158 @@ async function embedImage(pdf: PDFDocument, image: ReportImage | null): Promise<
   }
 }
 
-function paintCover(doc: ReportDocument, data: ReportsOverviewResponse): void {
-  // En-tête : marque (image documents ou logo) puis nom de l'entreprise, comme les impressions de l'application.
-  const markWidth = doc.drawMark(MARGIN_X, doc.y - 50, 50, 120);
-  const textX = MARGIN_X + (markWidth ? markWidth + 12 : 0);
-  const nameSize = markWidth ? 16 : 20;
-  doc.drawText(doc.clip(doc.brandName, PAGE_WIDTH - MARGIN_X - textX - 90, nameSize, "bold"), textX, doc.y - 20, nameSize, "bold", INK);
-  const badge = "Synthèse";
-  const badgeWidth = doc.widthOf(badge, 12, "bold");
-  doc.drawText(badge, PAGE_WIDTH - MARGIN_X - badgeWidth, doc.y - 18, 12, "bold", ORANGE);
-  doc.drawText("Rapport & Exports", textX, doc.y - 36, 10, "regular", MUTED);
-  doc.page.drawRectangle({ x: textX, y: doc.y - 46, width: 56, height: 3, color: ORANGE });
-  doc.y -= markWidth ? 64 : 58;
+/** En-tête de lettre : marque et raison sociale à gauche, nature du document à droite, double filet. */
+function paintLetterhead(doc: ReportDocument): void {
+  const top = doc.y;
+  const markHeight = 54;
+  const markWidth = doc.drawMark(MARGIN_LEFT, top - markHeight, markHeight, 120);
+  const textX = MARGIN_LEFT + (markWidth ? markWidth + 12 : 0);
+  const textMiddle = top - markHeight / 2;
+  doc.drawText(doc.clip(doc.brandName, PAGE_WIDTH - MARGIN_RIGHT - textX - 150, 15, "bold"), textX, textMiddle + 1, 15, "bold", INK);
+  doc.drawText("Document interne", textX, textMiddle - 13, 8, "regular", MUTED);
+  const right = PAGE_WIDTH - MARGIN_RIGHT;
+  doc.drawRight(DOCUMENT_NAME, right, top - markHeight + 16, 9.5, "bold", INK);
+  doc.drawRight(`Édité le ${doc.printedAt}`, right, top - markHeight + 3, 7.5, "regular", MUTED);
+  const ruleY = top - markHeight - 10;
+  doc.doubleRule(ruleY);
+  doc.y = ruleY - 26;
+}
 
-  const meta = [
+function paintTitle(doc: ReportDocument, data: ReportsOverviewResponse): void {
+  doc.drawText("Synthèse commerciale", MARGIN_LEFT, doc.y - 18, 22, "bold", INK);
+  doc.y -= 34;
+  const lead =
+    "Ventes, marge, encaissements, stocks et caisses sur la période. Montants en dollars américains sauf mention contraire.";
+  for (const line of wrap(doc, lead, CONTENT_WIDTH, 9, "regular")) {
+    doc.drawText(line, MARGIN_LEFT, doc.y - 9, 9, "regular", MUTED);
+    doc.y -= 13;
+  }
+  doc.y -= 10;
+
+  // Fiche d'identification : bande teintée, filets entre colonnes.
+  const facts = [
     { label: "Période", value: formatPeriod(data.period.from, data.period.to) },
     { label: "Périmètre", value: formatScope(data) },
-    { label: "Généré le", value: formatDateTime(data.generatedAt) },
+    { label: "Taux de change", value: formatRates(data) ?? "Non renseignés" },
   ];
-  const height = 46;
-  doc.ensure(height);
+  const columnWidth = CONTENT_WIDTH / facts.length;
+  const valueLines = facts.map((fact) => wrap(doc, fact.value, columnWidth - 20, 8.5, "bold").slice(0, 2));
+  const height = 30 + Math.max(...valueLines.map((lines) => lines.length)) * 11;
   const top = doc.y;
-  doc.page.drawRectangle({
-    x: MARGIN_X,
-    y: top - height,
-    width: CONTENT_WIDTH,
-    height,
-    color: SOFT,
-    borderColor: LINE,
-    borderWidth: 0.7,
-  });
-  const columnWidth = CONTENT_WIDTH / meta.length;
-  meta.forEach((item, index) => {
-    const x = MARGIN_X + index * columnWidth;
+  doc.page.drawRectangle({ x: MARGIN_LEFT, y: top - height, width: CONTENT_WIDTH, height, color: WASH });
+  doc.hline(top, 0.5, LINE);
+  doc.hline(top - height, 0.5, LINE);
+  facts.forEach((fact, index) => {
+    const x = MARGIN_LEFT + index * columnWidth;
     if (index > 0) {
-      doc.page.drawLine({
-        start: { x, y: top - 8 },
-        end: { x, y: top - height + 8 },
-        thickness: 0.6,
-        color: LINE,
-      });
+      doc.page.drawLine({ start: { x, y: top }, end: { x, y: top - height }, thickness: 0.5, color: LINE });
     }
-    doc.drawText(item.label.toUpperCase(), x + 12, top - 16, 7, "bold", MUTED);
-    doc.drawText(doc.clip(item.value, columnWidth - 24, 9, "bold"), x + 12, top - 32, 9, "bold", INK);
+    doc.drawText(fact.label, x + 10, top - 14, 7, "regular", MUTED);
+    valueLines[index].forEach((line, lineIndex) => {
+      doc.drawText(line, x + 10, top - 27 - lineIndex * 11, 8.5, "bold", FG);
+    });
   });
-  doc.y = top - height - 14;
-
-  const rates = formatRates(data);
-  if (rates) {
-    doc.ensure(16);
-    doc.drawText(rates, MARGIN_X, doc.y - 10, 8, "regular", MUTED);
-    doc.y -= 20;
-  }
+  doc.y = top - height - 18;
 }
 
 function paintKpis(doc: ReportDocument, data: ReportsOverviewResponse): void {
   const summary = data.financialSummary;
-  const cards = [
-    { label: "Chiffre d'affaires net", value: formatUsd(summary.revenueUsd), hint: `${summary.salesCount} vente(s)`, color: INK },
-    { label: "Marge brute", value: formatUsd(summary.grossMarginUsd), hint: `Coût ${formatUsd(summary.costUsd)}`, color: moneyColor(summary.grossMarginUsd) },
+  const figures = [
+    {
+      label: "Chiffre d'affaires net",
+      value: formatUsd(summary.revenueUsd),
+      hint: `${formatQty(summary.salesCount)} vente(s), remises ${formatUsd(summary.discountsUsd)}`,
+      color: INK,
+    },
+    { label: "Marge brute", value: formatUsd(summary.grossMarginUsd), hint: `Coût d'achat ${formatUsd(summary.costUsd)}`, color: moneyColor(summary.grossMarginUsd) },
     { label: "Résultat net", value: formatUsd(summary.netResultUsd), hint: `Dépenses ${formatUsd(summary.expensesUsd)}`, color: moneyColor(summary.netResultUsd) },
-    { label: "Encaissements", value: formatUsd(summary.collectionsByCurrency.usd), hint: formatCdf(summary.collectionsByCurrency.cdf), color: INK },
+    {
+      label: "Encaissements",
+      value: formatUsd(summary.collectionsByCurrency.usd),
+      hint: `dont ${formatCdf(summary.collectionsByCurrency.cdf)} en espèces`,
+      color: INK,
+    },
   ];
-  const gap = 8;
-  const cardWidth = (CONTENT_WIDTH - gap * (cards.length - 1)) / cards.length;
-  const cardHeight = 68;
-  doc.ensure(cardHeight);
+  const height = 58;
+  doc.ensure(height + 10);
   const top = doc.y;
-  cards.forEach((card, index) => {
-    const x = MARGIN_X + index * (cardWidth + gap);
-    doc.page.drawRectangle({
-      x,
-      y: top - cardHeight,
-      width: cardWidth,
-      height: cardHeight,
-      color: WHITE,
-      borderColor: LINE,
-      borderWidth: 0.8,
-    });
-    doc.page.drawRectangle({ x, y: top - 3, width: cardWidth, height: 3, color: index === 2 ? ORANGE : NAVY });
-    doc.drawText(doc.clip(card.label, cardWidth - 16, 7, "bold"), x + 8, top - 18, 7, "bold", MUTED);
-    doc.drawText(doc.clip(card.value, cardWidth - 16, 11, "bold"), x + 8, top - 36, 11, "bold", card.color);
-    doc.drawText(doc.clip(card.hint, cardWidth - 16, 7.5, "regular"), x + 8, top - 52, 7.5, "regular", MUTED);
+  const cell = CONTENT_WIDTH / figures.length;
+  doc.hline(top, 1.6, INK);
+  doc.hline(top - height, 0.5, LINE);
+  figures.forEach((figure, index) => {
+    const x = MARGIN_LEFT + index * cell;
+    if (index > 0) {
+      doc.page.drawLine({ start: { x, y: top - 1 }, end: { x, y: top - height }, thickness: 0.5, color: LINE });
+    }
+    doc.drawText(doc.clip(figure.label, cell - 20, 7.5, "regular"), x + 10, top - 16, 7.5, "regular", MUTED);
+    const valueSize = doc.widthOf(figure.value, 13, "bold") > cell - 20 ? 11 : 13;
+    doc.drawText(figure.value, x + 10, top - 33, valueSize, "bold", figure.color);
+    doc.drawText(doc.clip(figure.hint, cell - 20, 6.8, "regular"), x + 10, top - 47, 6.8, "regular", MUTED);
   });
-  doc.y = top - cardHeight - 8;
-
-  const extras = [
-    { label: "Remises", value: formatUsd(summary.discountsUsd) },
-    { label: "Coût d'achat vendu", value: formatUsd(summary.costUsd) },
-    { label: "Dépenses", value: formatUsd(summary.expensesUsd) },
-    { label: "Ventes", value: String(summary.salesCount) },
-  ];
-  const stripHeight = 36;
-  doc.ensure(stripHeight);
-  const stripTop = doc.y;
-  doc.page.drawRectangle({
-    x: MARGIN_X,
-    y: stripTop - stripHeight,
-    width: CONTENT_WIDTH,
-    height: stripHeight,
-    color: SOFT,
-  });
-  const cell = CONTENT_WIDTH / extras.length;
-  extras.forEach((item, index) => {
-    const x = MARGIN_X + index * cell;
-    doc.drawText(item.label.toUpperCase(), x + 10, stripTop - 14, 6.5, "bold", MUTED);
-    doc.drawText(doc.clip(item.value, cell - 18, 9, "bold"), x + 10, stripTop - 27, 9, "bold", INK);
-  });
-  doc.y = stripTop - stripHeight - 16;
+  doc.y = top - height - 22;
 }
 
 function paintStores(doc: ReportDocument, data: ReportsOverviewResponse): void {
   const rows = [...data.byStore].sort((a, b) => b.revenueUsd - a.revenueUsd || a.name.localeCompare(b.name, "fr"));
   sectionTitle(doc, "Ventes et dépenses par boutique", `${rows.length} boutique(s)`);
   const [code, name, count, revenue, expenses] = splitWidths([70, 190, 70, 96, 96]);
-  drawTable(doc, rows, [
-    { title: "Code", width: code, align: "left", value: (row: ReportsStoreRow) => row.code },
-    { title: "Boutique", width: name, align: "left", value: (row) => row.name },
-    { title: "Ventes", width: count, align: "right", value: (row) => formatQty(row.salesCount) },
-    { title: "CA USD", width: revenue, align: "right", value: (row) => formatUsd(row.revenueUsd) },
-    { title: "Dépenses", width: expenses, align: "right", value: (row) => formatUsd(row.expensesUsd) },
-  ]);
+  const total = rows.reduce(
+    (acc, row) => ({ sales: acc.sales + row.salesCount, revenue: acc.revenue + row.revenueUsd, expenses: acc.expenses + row.expensesUsd }),
+    { sales: 0, revenue: 0, expenses: 0 },
+  );
+  drawTable(
+    doc,
+    rows,
+    [
+      { title: "Code", width: code, align: "left", value: (row: ReportsStoreRow) => row.code },
+      { title: "Boutique", width: name, align: "left", value: (row) => row.name, bold: true },
+      { title: "Ventes", width: count, align: "right", value: (row) => formatQty(row.salesCount) },
+      { title: "CA", width: revenue, align: "right", value: (row) => formatUsd(row.revenueUsd) },
+      { title: "Dépenses", width: expenses, align: "right", value: (row) => formatUsd(row.expensesUsd), tone: () => MUTED },
+    ],
+    rows.length > 0 ? ["Total", "", formatQty(total.sales), formatUsd(total.revenue), formatUsd(total.expenses)] : undefined,
+  );
 }
 
 function paintPayments(doc: ReportDocument, data: ReportsOverviewResponse): void {
   const rows = paymentRows(data);
-  sectionTitle(doc, "Encaissements par moyen");
-  const [method, count, total] = splitWidths([280, 110, 132]);
-  drawTable(doc, rows, [
-    { title: "Moyen", width: method, align: "left", value: (row) => paymentLabel(row.method) },
-    { title: "Lignes", width: count, align: "right", value: (row) => formatQty(row.count) },
-    { title: "Total USD", width: total, align: "right", value: (row) => formatUsd(row.totalUsd) },
-  ]);
+  const total = rows.reduce((sum, row) => sum + row.totalUsd, 0);
+  sectionTitle(doc, "Encaissements par moyen de paiement");
+  const [method, count, amount, share] = splitWidths([250, 90, 120, 70]);
+  drawTable(
+    doc,
+    rows,
+    [
+      { title: "Moyen", width: method, align: "left", value: (row) => paymentLabel(row.method), bold: true },
+      { title: "Lignes", width: count, align: "right", value: (row) => formatQty(row.count) },
+      { title: "Montant", width: amount, align: "right", value: (row) => formatUsd(row.totalUsd) },
+      { title: "Part", width: share, align: "right", value: (row) => formatShare(row.totalUsd, total), tone: () => MUTED },
+    ],
+    rows.length > 0 ? ["Total", "", formatUsd(total), "100 %"] : undefined,
+  );
 }
 
 function paintProducts(doc: ReportDocument, data: ReportsOverviewResponse): void {
-  sectionTitle(doc, "Top produits", "par chiffre d'affaires");
-  const [reference, name, qty, revenue, margin] = splitWidths([78, 210, 58, 88, 88]);
-  drawTable(doc, data.topProducts, [
-    { title: "Référence", width: reference, align: "left", value: (row: ReportsTopProduct) => row.reference },
-    { title: "Produit", width: name, align: "left", value: (row) => row.name },
-    { title: "Qté", width: qty, align: "right", value: (row) => formatQty(row.qtySold) },
-    { title: "CA USD", width: revenue, align: "right", value: (row) => formatUsd(row.revenueUsd) },
-    {
-      title: "Marge",
-      width: margin,
-      align: "right",
-      value: (row) => formatUsd(row.marginUsd),
-      tone: (row) => moneyColor(row.marginUsd),
-    },
-  ]);
+  sectionTitle(doc, "Produits par chiffre d'affaires", `${data.topProducts.length} produit(s)`);
+  const [rank, reference, name, qty, revenue, margin] = splitWidths([42, 78, 192, 50, 84, 84]);
+  drawTable(
+    doc,
+    data.topProducts.map((row, index) => ({ ...row, rank: index + 1 })),
+    [
+      { title: "Rang", width: rank, align: "right", value: (row) => String(row.rank), tone: () => MUTED },
+      { title: "Référence", width: reference, align: "left", value: (row: ReportsTopProduct & { rank: number }) => row.reference },
+      { title: "Produit", width: name, align: "left", value: (row) => row.name, bold: true },
+      { title: "Qté", width: qty, align: "right", value: (row) => formatQty(row.qtySold) },
+      { title: "CA", width: revenue, align: "right", value: (row) => formatUsd(row.revenueUsd) },
+      {
+        title: "Marge",
+        width: margin,
+        align: "right",
+        value: (row) => formatUsd(row.marginUsd),
+        tone: (row) => moneyColor(row.marginUsd),
+      },
+    ],
+  );
 }
 
 function paintStock(doc: ReportDocument, data: ReportsOverviewResponse): void {
@@ -359,7 +390,7 @@ function paintStock(doc: ReportDocument, data: ReportsOverviewResponse): void {
   sectionTitle(
     doc,
     "Valorisation des stocks",
-    `${formatUsd(data.stock.totalValuationUsd)} · ${formatQty(data.stock.totalUnits)} unités`,
+    `${formatUsd(data.stock.totalValuationUsd)} pour ${formatQty(data.stock.totalUnits)} unités`,
   );
   if (hidden > 0 || data.stock.truncated) {
     const note = data.stock.truncated
@@ -371,10 +402,10 @@ function paintStock(doc: ReportDocument, data: ReportsOverviewResponse): void {
     const [reference, name, warehouse, stores, total, valuation] = splitWidths([68, 175, 62, 62, 58, 97]);
     drawTable(doc, preview, [
       { title: "Référence", width: reference, align: "left", value: (row: ReportsStockRow) => row.reference },
-      { title: "Produit", width: name, align: "left", value: (row) => row.name },
+      { title: "Produit", width: name, align: "left", value: (row) => row.name, bold: true },
       { title: "Entrepôt", width: warehouse, align: "right", value: (row) => formatQty(row.warehouseQty) },
       { title: "Boutiques", width: stores, align: "right", value: (row) => formatQty(row.storesQty) },
-      { title: "Total", width: total, align: "right", value: (row) => formatQty(row.totalQty) },
+      { title: "Total", width: total, align: "right", value: (row) => formatQty(row.totalQty), bold: true },
       { title: "Valeur", width: valuation, align: "right", value: (row) => formatUsd(row.valuationUsd) },
     ]);
     return;
@@ -382,20 +413,20 @@ function paintStock(doc: ReportDocument, data: ReportsOverviewResponse): void {
   const [reference, name, stores, total, valuation] = splitWidths([78, 215, 70, 62, 97]);
   drawTable(doc, preview, [
     { title: "Référence", width: reference, align: "left", value: (row: ReportsStockRow) => row.reference },
-    { title: "Produit", width: name, align: "left", value: (row) => row.name },
+    { title: "Produit", width: name, align: "left", value: (row) => row.name, bold: true },
     { title: "Boutiques", width: stores, align: "right", value: (row) => formatQty(row.storesQty) },
-    { title: "Total", width: total, align: "right", value: (row) => formatQty(row.totalQty) },
+    { title: "Total", width: total, align: "right", value: (row) => formatQty(row.totalQty), bold: true },
     { title: "Valeur", width: valuation, align: "right", value: (row) => formatUsd(row.valuationUsd) },
   ]);
 }
 
 function paintVariances(doc: ReportDocument, data: ReportsOverviewResponse): void {
-  sectionTitle(doc, "Écarts de clôture caisse");
+  sectionTitle(doc, "Écarts de clôture de caisse", "Compté moins attendu");
   const [store, register, closed, usd, cdf] = splitWidths([130, 110, 118, 82, 82]);
   drawTable(doc, data.cashVariances, [
-    { title: "Boutique", width: store, align: "left", value: (row: ReportsCashVariance) => row.storeName },
+    { title: "Boutique", width: store, align: "left", value: (row: ReportsCashVariance) => row.storeName, bold: true },
     { title: "Caisse", width: register, align: "left", value: (row) => row.registerLabel },
-    { title: "Clôture", width: closed, align: "left", value: (row) => formatDateTime(row.closedAt) },
+    { title: "Clôture", width: closed, align: "left", value: (row) => formatDateTime(row.closedAt), tone: () => MUTED },
     {
       title: "Écart USD",
       width: usd,
@@ -414,13 +445,13 @@ function paintVariances(doc: ReportDocument, data: ReportsOverviewResponse): voi
 }
 
 function paintSales(doc: ReportDocument, data: ReportsOverviewResponse): void {
-  sectionTitle(doc, "Dernières ventes");
+  sectionTitle(doc, "Dernières ventes de la période");
   const [number, store, when, total] = splitWidths([110, 190, 130, 92]);
   drawTable(doc, data.recentSales, [
-    { title: "N°", width: number, align: "left", value: (row: ReportsRecentSale) => row.saleNumber },
+    { title: "N° de vente", width: number, align: "left", value: (row: ReportsRecentSale) => row.saleNumber },
     { title: "Boutique", width: store, align: "left", value: (row) => row.storeName },
-    { title: "Date", width: when, align: "left", value: (row) => formatDateTime(row.completedAt) },
-    { title: "Total", width: total, align: "right", value: (row) => formatUsd(row.totalUsd) },
+    { title: "Date", width: when, align: "left", value: (row) => formatDateTime(row.completedAt), tone: () => MUTED },
+    { title: "Total", width: total, align: "right", value: (row) => formatUsd(row.totalUsd), bold: true },
   ]);
 }
 
@@ -428,7 +459,7 @@ function paintTransfers(doc: ReportDocument, data: ReportsOverviewResponse): voi
   if (!data.activeTransfers) {
     return;
   }
-  sectionTitle(doc, "Transferts en cours", `${data.activeTransfers.activeCount} dossier(s)`);
+  sectionTitle(doc, "Transferts en cours", `${data.activeTransfers.activeCount} dossier(s) ni reçus ni annulés`);
   const summary = transferSummary(data.activeTransfers.byStatus);
   if (summary) {
     paintNote(doc, summary);
@@ -436,57 +467,55 @@ function paintTransfers(doc: ReportDocument, data: ReportsOverviewResponse): voi
   const [reference, store, status, created] = splitWidths([110, 180, 130, 102]);
   drawTable(doc, data.activeTransfers.recent, [
     { title: "Référence", width: reference, align: "left", value: (row: ReportsActiveTransfer) => row.reference },
-    { title: "Boutique", width: store, align: "left", value: (row) => row.storeName },
+    { title: "Boutique", width: store, align: "left", value: (row) => row.storeName, bold: true },
     { title: "Statut", width: status, align: "left", value: (row) => transferStatusLabel(row.status) },
-    { title: "Créé le", width: created, align: "left", value: (row) => formatDateTime(row.createdAt) },
+    { title: "Créé le", width: created, align: "left", value: (row) => formatDateTime(row.createdAt), tone: () => MUTED },
   ]);
 }
 
 function sectionTitle(doc: ReportDocument, title: string, hint?: string): void {
-  doc.ensure(78);
-  doc.y -= 6;
+  // Titre jamais seul en bas de page : on garde la place du titre, de l'en-tête et de deux lignes.
+  doc.ensure(84);
   const top = doc.y;
-  doc.page.drawRectangle({ x: MARGIN_X, y: top - 14, width: 3, height: 14, color: ORANGE });
-  doc.drawText(title, MARGIN_X + 10, top - 12, 11, "bold", INK);
+  doc.drawText(title, MARGIN_LEFT, top - 12, 11, "bold", INK);
   if (hint) {
-    const size = 8;
-    const clipped = doc.clip(hint, CONTENT_WIDTH * 0.48, size, "regular");
-    const width = doc.widthOf(clipped, size, "regular");
-    doc.drawText(clipped, MARGIN_X + CONTENT_WIDTH - width, top - 11, size, "regular", MUTED);
+    const size = 7.5;
+    const clipped = doc.clip(hint, CONTENT_WIDTH * 0.5, size, "regular");
+    doc.drawRight(clipped, PAGE_WIDTH - MARGIN_RIGHT, top - 11, size, "regular", MUTED);
   }
   doc.y = top - 22;
 }
 
 function paintNote(doc: ReportDocument, text: string): void {
-  const size = 8;
-  const lines = wrap(doc, text, CONTENT_WIDTH, size, "regular");
-  doc.ensure(lines.length * 12);
-  for (const line of lines) {
-    doc.drawText(line, MARGIN_X, doc.y - 9, size, "regular", MUTED);
-    doc.y -= 12;
-  }
-  doc.y -= 4;
+  const size = 7.8;
+  const lines = wrap(doc, text, CONTENT_WIDTH - 20, size, "regular");
+  const height = lines.length * 11 + 10;
+  doc.ensure(height + 6);
+  const top = doc.y;
+  doc.page.drawRectangle({ x: MARGIN_LEFT, y: top - height, width: CONTENT_WIDTH, height, color: NOTE_WASH });
+  doc.page.drawRectangle({ x: MARGIN_LEFT, y: top - height, width: 1.6, height, color: ACCENT });
+  lines.forEach((line, index) => {
+    doc.drawText(line, MARGIN_LEFT + 10, top - 13 - index * 11, size, "regular", FG);
+  });
+  doc.y = top - height - 6;
 }
 
-function drawTable<T>(doc: ReportDocument, rows: T[], columns: Array<Column<T>>): void {
-  const headerHeight = 20;
-  const rowHeight = 18;
+function drawTable<T>(doc: ReportDocument, rows: T[], columns: Array<Column<T>>, totals?: string[]): void {
+  const headerHeight = 19;
+  const rowHeight = 17;
+  const cellText = (text: string, column: Column<T>, x: number, y: number, size: number, kind: FontKind, color: Rgb) => {
+    const label = doc.clip(text, column.width - 14, size, kind);
+    const textX = column.align === "right" ? x + column.width - 7 - doc.widthOf(label, size, kind) : x + 7;
+    doc.drawText(label, textX, y, size, kind, color);
+  };
   const paintHeader = () => {
     doc.ensure(headerHeight + rowHeight);
     const top = doc.y;
-    doc.page.drawRectangle({
-      x: MARGIN_X,
-      y: top - headerHeight,
-      width: CONTENT_WIDTH,
-      height: headerHeight,
-      color: NAVY,
-    });
-    let x = MARGIN_X;
+    doc.page.drawRectangle({ x: MARGIN_LEFT, y: top - headerHeight, width: CONTENT_WIDTH, height: headerHeight, color: WASH });
+    doc.hline(top - headerHeight, 1, INK);
+    let x = MARGIN_LEFT;
     for (const column of columns) {
-      const label = doc.clip(column.title, column.width - 14, 7.5, "bold");
-      const textWidth = doc.widthOf(label, 7.5, "bold");
-      const textX = column.align === "right" ? x + column.width - 8 - textWidth : x + 8;
-      doc.drawText(label, textX, top - 13, 7.5, "bold", WHITE);
+      cellText(column.title, column, x, top - 12.5, 7.5, "bold", INK);
       x += column.width;
     }
     doc.y = top - headerHeight;
@@ -494,37 +523,46 @@ function drawTable<T>(doc: ReportDocument, rows: T[], columns: Array<Column<T>>)
 
   paintHeader();
   if (rows.length === 0) {
-    doc.page.drawRectangle({ x: MARGIN_X, y: doc.y - rowHeight, width: CONTENT_WIDTH, height: rowHeight, color: SOFT });
-    doc.drawText("Aucune donnée sur la période.", MARGIN_X + 8, doc.y - 12, 8, "regular", MUTED);
-    doc.y -= rowHeight + 12;
+    doc.drawText("Aucune donnée sur la période.", MARGIN_LEFT + 7, doc.y - 12, 8, "regular", MUTED);
+    doc.hline(doc.y - rowHeight, 0.5, LINE);
+    doc.y -= rowHeight + 20;
     return;
   }
 
   rows.forEach((row, index) => {
-    if (doc.y - rowHeight < FOOTER_LIMIT) {
+    if (doc.y - rowHeight < CONTENT_BOTTOM) {
       paintHeader();
     }
     const top = doc.y;
     if (index % 2 === 1) {
-      doc.page.drawRectangle({ x: MARGIN_X, y: top - rowHeight, width: CONTENT_WIDTH, height: rowHeight, color: SOFT });
+      doc.page.drawRectangle({ x: MARGIN_LEFT, y: top - rowHeight, width: CONTENT_WIDTH, height: rowHeight, color: ZEBRA });
     }
-    doc.page.drawLine({
-      start: { x: MARGIN_X, y: top - rowHeight },
-      end: { x: MARGIN_X + CONTENT_WIDTH, y: top - rowHeight },
-      thickness: 0.4,
-      color: LINE,
-    });
-    let x = MARGIN_X;
+    doc.hline(top - rowHeight, 0.4, LINE);
+    let x = MARGIN_LEFT;
     for (const column of columns) {
-      const label = doc.clip(column.value(row), column.width - 14, 8, "regular");
-      const textWidth = doc.widthOf(label, 8, "regular");
-      const textX = column.align === "right" ? x + column.width - 8 - textWidth : x + 8;
-      doc.drawText(label, textX, top - 12, 8, "regular", column.tone?.(row) ?? INK);
+      const kind: FontKind = column.bold ? "bold" : "regular";
+      cellText(column.value(row), column, x, top - 11.5, 8, kind, column.tone?.(row) ?? (column.bold ? INK : FG));
       x += column.width;
     }
     doc.y = top - rowHeight;
   });
-  doc.y -= 12;
+
+  if (totals) {
+    const height = 19;
+    doc.ensure(height + 4);
+    const top = doc.y;
+    doc.page.drawRectangle({ x: MARGIN_LEFT, y: top - height, width: CONTENT_WIDTH, height, color: WASH });
+    doc.hline(top, 1, INK);
+    let x = MARGIN_LEFT;
+    columns.forEach((column, index) => {
+      if (totals[index]) cellText(totals[index], column, x, top - 12.5, 8, "bold", INK);
+      x += column.width;
+    });
+    doc.hline(top - height, 0.8, INK);
+    doc.hline(top - height - 2.2, 0.8, INK);
+    doc.y = top - height - 2.2;
+  }
+  doc.y -= 22;
 }
 
 function wrap(doc: ReportDocument, text: string, maxWidth: number, size: number, kind: FontKind): string[] {
@@ -544,6 +582,12 @@ function wrap(doc: ReportDocument, text: string, maxWidth: number, size: number,
     lines.push(current);
   }
   return lines;
+}
+
+function formatShare(part: number, total: number): string {
+  if (total <= 0) return "-";
+  const value = (part / total) * 100;
+  return `${formatGrouped(value, 1)} %`;
 }
 
 function splitWidths(parts: number[]): number[] {
@@ -645,7 +689,7 @@ function formatRates(data: ReportsOverviewResponse): string | null {
   }
   const encLabel = enc == null ? "—" : `${formatQty(enc)} CDF/USD`;
   const decLabel = dec == null ? "—" : `${formatQty(dec)} CDF/USD`;
-  return `Taux actifs — encaissement ${encLabel} · décaissement ${decLabel}`;
+  return `Encaissement ${encLabel}, décaissement ${decLabel}`;
 }
 
 function formatPeriod(from: string | null, to: string | null): string {
@@ -703,22 +747,22 @@ function formatGrouped(value: number, decimals: number): string {
 
 function moneyColor(value: number): Rgb {
   if (value < -0.004) {
-    return RED;
+    return NEGATIVE;
   }
   if (value > 0.004) {
-    return GREEN;
+    return POSITIVE;
   }
   return INK;
 }
 
 function varianceColor(usd: number, cdf: number): Rgb {
   if (usd < -0.004 || cdf < -0.5) {
-    return RED;
+    return NEGATIVE;
   }
   if (usd > 0.004 || cdf > 0.5) {
-    return ORANGE;
+    return WARN;
   }
-  return GREEN;
+  return POSITIVE;
 }
 
 function pdfSafe(value: string): string {

@@ -1,5 +1,10 @@
-import { PrintBrandMark } from "../../components/PrintBrandMark";
-import { PrintWatermark } from "../../components/PrintWatermark";
+import {
+  DocFacts,
+  DocLetterhead,
+  DocSignatures,
+  DocTitle,
+  formatPrintedAt,
+} from "../../components/print/PrintDocument";
 import { formatUsd } from "../catalog/money";
 import type { PurchaseOrderPrintPayload } from "./purchase-order-print-data";
 
@@ -9,117 +14,86 @@ type PurchaseOrderFromSalesPrintSheetProps = {
 
 function basisLabel(basis: PurchaseOrderPrintPayload["basis"]): string {
   return basis === "replenish"
-    ? "Quantités à commander = ventes − stock entrepôt"
-    : "Quantités à commander = ventes de la période";
+    ? "Quantité commandée = ventes de la période moins le stock entrepôt."
+    : "Quantité commandée = quantité vendue sur la période.";
 }
 
 export function PurchaseOrderFromSalesPrintSheet({ payload }: PurchaseOrderFromSalesPrintSheetProps) {
-  const printedAt = new Date(payload.generatedAt).toLocaleString("fr-FR", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-  const scope = `${payload.scopeLabel} · ${payload.periodLabel}`;
+  const printedAt = formatPrintedAt(payload.generatedAt);
+  const count = payload.lines.length;
 
   return (
-    <article className="catalog-print" lang="fr" aria-label="Bon de commande">
-      <PrintWatermark />
-      <header className="catalog-print__mast">
-        <div className="catalog-print__brand">
-          <PrintBrandMark className="catalog-print__logo" />
-        </div>
-        <div className="catalog-print__edition">
-          <p className="catalog-print__edition-count">{payload.lines.length}</p>
-          <p className="catalog-print__edition-label">
-            ligne{payload.lines.length > 1 ? "s" : ""} à commander
-          </p>
-          <p className="catalog-print__edition-date">{printedAt}</p>
-        </div>
-      </header>
+    <>
+      <DocLetterhead kind="Bon de commande" dateLabel={`Édité le ${printedAt}`} />
+      <DocTitle title="Bon de commande fournisseur" lead={basisLabel(payload.basis)} />
+      <DocFacts
+        items={[
+          { label: "Fournisseur", value: payload.supplierName ?? "À compléter" },
+          { label: "Livraison à l'entrepôt", value: payload.warehouseLabel },
+          { label: "Ventes analysées", value: `${payload.scopeLabel}, ${payload.periodLabel}`, wide: true },
+          { label: "Lignes", value: count.toLocaleString("fr-FR") },
+          { label: "Quantité totale", value: payload.totalOrderQty.toLocaleString("fr-FR") },
+          { label: "Montant estimé", value: formatUsd(payload.totalOrderUsd), wide: true },
+        ]}
+      />
 
-      <section className="catalog-print__report-title" aria-label="Titre du document">
-        <h1>Bon de commande fournisseur</h1>
-        <p className="catalog-print__scope">{scope}</p>
-        <p className="catalog-print__scope">
-          {payload.supplierName ? `Fournisseur : ${payload.supplierName}` : "Fournisseur : — à compléter —"}
-        </p>
-        <p className="catalog-print__scope">Livraison entrepôt : {payload.warehouseLabel}</p>
-        <p className="catalog-print__scope">{basisLabel(payload.basis)}</p>
-      </section>
-
-      <div className="catalog-print__table-wrap">
-        <table className="catalog-print__table">
-          <colgroup>
-            <col className="catalog-print__col-rank" />
-            <col className="catalog-print__col-ref" />
-            <col className="catalog-print__col-name" />
-            <col className="catalog-print__col-qty" />
-            <col className="catalog-print__col-qty" />
-            <col className="catalog-print__col-money" />
-            <col className="catalog-print__col-money" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th scope="col" className="catalog-print__num catalog-print__num--center">
-                #
-              </th>
-              <th scope="col">Référence</th>
-              <th scope="col">Désignation</th>
-              <th scope="col" className="catalog-print__num catalog-print__num--center">
-                Vendu
-              </th>
-              <th scope="col" className="catalog-print__num catalog-print__num--center">
-                Qté BC
-              </th>
-              <th scope="col" className="catalog-print__num">
-                P.U. USD
-              </th>
-              <th scope="col" className="catalog-print__num">
-                Total USD
-              </th>
+      <table className="doc-table">
+        <colgroup>
+          <col style={{ width: "6%" }} />
+          <col style={{ width: "16%" }} />
+          <col />
+          <col style={{ width: "10%" }} />
+          <col style={{ width: "11%" }} />
+          <col style={{ width: "12%" }} />
+          <col style={{ width: "14%" }} />
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col" className="doc-center">
+              N°
+            </th>
+            <th scope="col">Référence</th>
+            <th scope="col">Désignation</th>
+            <th scope="col" className="doc-num">
+              Vendu
+            </th>
+            <th scope="col" className="doc-num">
+              À commander
+            </th>
+            <th scope="col" className="doc-num">
+              P.U. (USD)
+            </th>
+            <th scope="col" className="doc-num">
+              Total (USD)
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {payload.lines.map((row, index) => (
+            <tr key={row.productId}>
+              <td className="doc-center doc-muted">{index + 1}</td>
+              <td className="doc-ref">{row.reference}</td>
+              <td className="doc-strong">{row.name}</td>
+              <td className="doc-num doc-muted">{row.qtySold.toLocaleString("fr-FR")}</td>
+              <td className="doc-num doc-strong">{row.orderQty.toLocaleString("fr-FR")}</td>
+              <td className="doc-num">{formatUsd(row.purchasePriceUsd)}</td>
+              <td className="doc-num">{formatUsd(row.lineTotalUsd)}</td>
             </tr>
-          </thead>
-          <tbody>
-            {payload.lines.map((row, index) => (
-              <tr key={row.productId}>
-                <td className="catalog-print__num catalog-print__num--center">{index + 1}</td>
-                <td className="catalog-print__ref">{row.reference}</td>
-                <td className="catalog-print__cell-name">
-                  <span className="catalog-print__name">{row.name}</span>
-                </td>
-                <td className="catalog-print__num catalog-print__num--center">{row.qtySold.toLocaleString("fr-FR")}</td>
-                <td className="catalog-print__num catalog-print__num--center catalog-print__num--strong">
-                  {row.orderQty.toLocaleString("fr-FR")}
-                </td>
-                <td className="catalog-print__num">{formatUsd(row.purchasePriceUsd)}</td>
-                <td className="catalog-print__num">{formatUsd(row.lineTotalUsd)}</td>
-              </tr>
-            ))}
-          </tbody>
-          <tfoot>
-            <tr>
-              <td colSpan={4} className="catalog-print__total-label">
-                Total bon de commande
-              </td>
-              <td className="catalog-print__num catalog-print__num--center catalog-print__num--strong">
-                {payload.totalOrderQty.toLocaleString("fr-FR")}
-              </td>
-              <td />
-              <td className="catalog-print__num catalog-print__num--strong">{formatUsd(payload.totalOrderUsd)}</td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colSpan={4} className="doc-total-label">
+              Total du bon de commande
+            </td>
+            <td className="doc-num">{payload.totalOrderQty.toLocaleString("fr-FR")}</td>
+            <td />
+            <td className="doc-num">{formatUsd(payload.totalOrderUsd)}</td>
+          </tr>
+        </tfoot>
+      </table>
 
-      <footer className="catalog-print__running-foot" aria-hidden="true">
-        <span className="catalog-print__running-foot-brand">
-          <PrintBrandMark compact className="catalog-print__running-foot-logo" />
-        </span>
-        <span className="catalog-print__running-foot-meta">Bon de commande · {printedAt}</span>
-        <span className="catalog-print__running-foot-scope">{scope}</span>
-      </footer>
-    </article>
+      <DocSignatures signers={[{ role: "Établi par" }, { role: "Approuvé par" }, { role: "Fournisseur", name: payload.supplierName }]} />
+    </>
   );
 }

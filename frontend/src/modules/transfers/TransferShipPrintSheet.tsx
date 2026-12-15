@@ -1,5 +1,11 @@
-import { PrintBrandMark } from "../../components/PrintBrandMark";
-import { PrintWatermark } from "../../components/PrintWatermark";
+import {
+  DocFacts,
+  DocLetterhead,
+  DocNote,
+  DocSignatures,
+  DocTitle,
+  formatPrintedAt,
+} from "../../components/print/PrintDocument";
 import type { TransferShipPrintPayload } from "./transfer-ship-print-data";
 import { personName } from "./transfer-status";
 
@@ -9,114 +15,105 @@ type TransferShipPrintSheetProps = {
 
 export function TransferShipPrintSheet({ payload }: TransferShipPrintSheetProps) {
   const { detail } = payload;
-  const printedAt = new Date(payload.generatedAt);
-  const shippedAt = detail.shippedAt ? new Date(detail.shippedAt) : printedAt;
-  const shippedLabel = shippedAt.toLocaleString("fr-FR", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-  const printedLabel = printedAt.toLocaleString("fr-FR", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  const printedAt = formatPrintedAt(payload.generatedAt);
+  const shippedAt = formatPrintedAt(detail.shippedAt ?? payload.generatedAt);
+  const shippedBy = personName(detail.shippedBy);
 
   return (
-    <article className="transfer-ship-print" lang="fr" aria-label="Fiche de transfert">
-      <PrintWatermark />
-      <header className="transfer-ship-print__mast">
-        <div className="transfer-ship-print__brand">
-          <PrintBrandMark className="transfer-ship-print__logo" />
-        </div>
-        <div className="transfer-ship-print__doc-meta">
-          <p className="transfer-ship-print__doc-ref">{detail.reference}</p>
-          <p className="transfer-ship-print__doc-date">Expédition : {shippedLabel}</p>
-        </div>
-      </header>
+    <>
+      <DocLetterhead kind="Fiche de transfert" reference={detail.reference} dateLabel={`Édité le ${printedAt}`} />
+      <DocTitle
+        title="Fiche de transfert"
+        lead="Document d'accompagnement de la marchandise. À contrôler et signer à la réception."
+      />
 
-      <section className="transfer-ship-print__title" aria-label="Titre">
-        <h1>FICHE DE TRANSFERT</h1>
-        <p>Document d&apos;accompagnement — signatures requises</p>
-      </section>
-
-      <section className="transfer-ship-print__route" aria-label="Itinéraire">
-        <div className="transfer-ship-print__route-col">
-          <p className="transfer-ship-print__route-label">Entrepôt expéditeur</p>
-          <p className="transfer-ship-print__route-value">{detail.warehouse.name}</p>
-          <p className="transfer-ship-print__route-sub">{detail.warehouse.code}</p>
+      <div className="doc-route">
+        <div className="doc-route__stop">
+          <p className="doc-route__label">Expédié depuis l&apos;entrepôt</p>
+          <p className="doc-route__name">{detail.warehouse.name}</p>
+          <p className="doc-route__code">{detail.warehouse.code}</p>
         </div>
-        <div className="transfer-ship-print__route-arrow" aria-hidden="true">
+        <div className="doc-route__arrow" aria-hidden="true">
           →
         </div>
-        <div className="transfer-ship-print__route-col">
-          <p className="transfer-ship-print__route-label">Boutique destinataire</p>
-          <p className="transfer-ship-print__route-value">{detail.store.name}</p>
-          <p className="transfer-ship-print__route-sub">{detail.store.code}</p>
+        <div className="doc-route__stop">
+          <p className="doc-route__label">À destination de la boutique</p>
+          <p className="doc-route__name">{detail.store.name}</p>
+          <p className="doc-route__code">{detail.store.code}</p>
         </div>
-      </section>
+      </div>
+
+      <DocFacts
+        items={[
+          { label: "Expédié le", value: shippedAt },
+          { label: "Expédié par", value: shippedBy || "—" },
+          {
+            label: "Contenu",
+            value: `${detail.lineCount} ligne${detail.lineCount > 1 ? "s" : ""}, ${detail.totalShipped.toLocaleString("fr-FR")} pièce${detail.totalShipped > 1 ? "s" : ""}`,
+          },
+        ]}
+      />
 
       {detail.note ? (
-        <p className="transfer-ship-print__note">
-          <span className="transfer-ship-print__note-label">Note :</span> {detail.note}
-        </p>
+        <DocNote>
+          <strong>Note : </strong>
+          {detail.note}
+        </DocNote>
       ) : null}
 
-      <table className="transfer-ship-print__table">
+      <table className="doc-table">
+        <colgroup>
+          <col style={{ width: "7%" }} />
+          <col style={{ width: "22%" }} />
+          <col />
+          <col style={{ width: "15%" }} />
+          <col style={{ width: "15%" }} />
+        </colgroup>
         <thead>
           <tr>
+            <th scope="col" className="doc-center">
+              N°
+            </th>
             <th scope="col">Référence</th>
             <th scope="col">Désignation</th>
-            <th scope="col" className="transfer-ship-print__num">
+            <th scope="col" className="doc-num">
               Qté expédiée
+            </th>
+            <th scope="col" className="doc-num">
+              Qté reçue
             </th>
           </tr>
         </thead>
         <tbody>
-          {detail.items.map((line) => (
+          {detail.items.map((line, index) => (
             <tr key={line.id}>
-              <td className="transfer-ship-print__ref">{line.productReference}</td>
-              <td className="transfer-ship-print__cell-name">{line.productName}</td>
-              <td className="transfer-ship-print__num transfer-ship-print__num--strong">{line.quantityShipped}</td>
+              <td className="doc-center doc-muted">{index + 1}</td>
+              <td className="doc-ref">{line.productReference}</td>
+              <td className="doc-strong">{line.productName}</td>
+              <td className="doc-num doc-strong">{line.quantityShipped.toLocaleString("fr-FR")}</td>
+              {/* Laissée vide : complétée à la main au contrôle de réception. */}
+              <td />
             </tr>
           ))}
         </tbody>
         <tfoot>
           <tr>
-            <td colSpan={2} className="transfer-ship-print__total-label">
-              Total articles expédiés
+            <td colSpan={3} className="doc-total-label">
+              Total expédié
             </td>
-            <td className="transfer-ship-print__num transfer-ship-print__num--strong">{detail.totalShipped}</td>
+            <td className="doc-num">{detail.totalShipped.toLocaleString("fr-FR")}</td>
+            <td />
           </tr>
         </tfoot>
       </table>
 
-      <section className="transfer-ship-print__signatures" aria-label="Signatures">
-        <SignatureBlock role="Caissière" defaultName={null} />
-        <SignatureBlock role="Témoin" defaultName={null} />
-        <SignatureBlock role="Expéditeur" defaultName={personName(detail.shippedBy)} />
-      </section>
-
-      <footer className="transfer-ship-print__foot">
-        <span>Eyano · Document interne</span>
-        <span>Imprimé le {printedLabel}</span>
-        <span>{detail.lineCount} ligne{detail.lineCount > 1 ? "s" : ""}</span>
-      </footer>
-    </article>
-  );
-}
-
-function SignatureBlock(props: { role: string; defaultName: string | null }) {
-  return (
-    <div className="transfer-ship-print__signature">
-      <p className="transfer-ship-print__signature-role">{props.role}</p>
-      {props.defaultName ? <p className="transfer-ship-print__signature-name">{props.defaultName}</p> : null}
-      <div className="transfer-ship-print__signature-line" aria-hidden="true" />
-      <p className="transfer-ship-print__signature-hint">Nom et signature</p>
-    </div>
+      <DocSignatures
+        signers={[
+          { role: "Caissière" },
+          { role: "Témoin" },
+          { role: "Expéditeur", name: shippedBy },
+        ]}
+      />
+    </>
   );
 }

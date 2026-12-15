@@ -19,8 +19,6 @@ import { Menu } from "../../components/ui/Menu";
 import { useTheme } from "../theme/ThemeProvider";
 import { Alert } from "../../components/ui/Alert";
 import { fieldClassName, filterInputClassName, filterLabelClassName } from "../../components/ui/form-styles";
-import { PrintBrandMark } from "../../components/PrintBrandMark";
-import { PrintWatermark } from "../../components/PrintWatermark";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { formatApiErrorMessage } from "../../lib/api/errors";
 import {
@@ -46,6 +44,7 @@ import { PAYMENT_METHOD_LABELS } from "../pos/pos-payments";
 import { Pagination } from "../../components/ui/Pagination";
 import { useClientPagination } from "../../lib/pagination/client-pagination";
 import { ReportsCatalogSection } from "./ReportsCatalogSection";
+import { ReportsOverviewPrint, type ReportsOverviewPrintPayload } from "./ReportsOverviewPrint";
 import {
   REPORTS_PERIOD_OPTIONS,
   computeReportsRange,
@@ -62,6 +61,7 @@ export function ReportsPage() {
   const [storeId, setStoreId] = useState("");
   const [stockSearch, setStockSearch] = useState("");
   const [exportPending, setExportPending] = useState<"sales" | "stocks" | "pdf" | null>(null);
+  const [printPayload, setPrintPayload] = useState<ReportsOverviewPrintPayload | null>(null);
 
   const canStores = hasPermission(user, "stores.manage");
   const range = useMemo(() => computeReportsRange(period), [period]);
@@ -158,8 +158,17 @@ export function ReportsPage() {
     totalItems: cashVarianceTotalItems,
   } = useClientPagination(cashVariances, 15);
 
+  function scopeLabel(): string {
+    if (!storeId) {
+      return canStores ? "Toutes les boutiques" : "Mes boutiques";
+    }
+    const store = storeOptions.find((row) => row.id === storeId);
+    return store ? `${store.name} (${store.code})` : "Boutique sélectionnée";
+  }
+
   return (
-    <div className="reports-print-root mx-auto w-full max-w-[1440px] space-y-8">
+    <div className="mx-auto w-full max-w-[1440px] space-y-8">
+      {printPayload ? <ReportsOverviewPrint payload={printPayload} onPrinted={() => setPrintPayload(null)} /> : null}
       <div className="print:hidden">
         <PageHeader
           title="Rapport & Exports"
@@ -217,7 +226,7 @@ export function ReportsPage() {
                   },
                 ]}
               />
-              <Button disabled={!data} onClick={() => window.print()}>
+              <Button disabled={!data || printPayload !== null} onClick={() => data && setPrintPayload({ data, periodLabel: formatReportsPeriodLabel(period), scopeLabel: scopeLabel() })}>
                 Imprimer
               </Button>
             </div>
@@ -279,18 +288,6 @@ export function ReportsPage() {
 
       {data ? (
         <>
-          {/* Impression : en-tête avec logo et filigrane, comme les autres documents imprimés. */}
-          <PrintWatermark className="hidden print:flex" />
-          {/* div et non header : l'impression masque les <header> de l'interface d'administration. */}
-          <div className="hidden items-end justify-between gap-6 border-b border-line pb-3 print:flex">
-            <PrintBrandMark className="h-12 w-auto max-w-[45mm] object-contain object-left-bottom" />
-            <div className="text-right">
-              <p className="font-wide text-lg font-[750] text-fg-strong">Rapport &amp; Exports</p>
-              <p className="text-sm text-fg">{formatReportsPeriodLabel(period)}</p>
-              <p className="text-xs text-fg-muted">{formatReportGeneratedAt(data.generatedAt)}</p>
-            </div>
-          </div>
-
           <MetricStrip>
             <KpiCard
               label="Chiffre d’affaires net"
