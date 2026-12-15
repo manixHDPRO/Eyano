@@ -131,11 +131,11 @@ export function IdleLockProvider({ children }: IdleLockProviderProps) {
             <ThemePicker />
           </div>
 
-          <div className="relative z-10 w-full max-w-md space-y-5 rounded-2xl border border-[var(--eyano-line)] bg-[var(--eyano-card)] p-8 shadow-lg">
+          <div className="relative z-10 w-full max-w-md space-y-5 rounded-panel border border-[var(--eyano-line)] bg-[var(--eyano-card)] p-8 shadow-float">
             <div className="flex flex-col items-center gap-3 text-center">
               <EyanoLogo className="max-w-[10rem]" />
               <div className="space-y-1">
-                <h1 className="font-display text-xl font-bold text-[var(--eyano-text)]">Session verrouillée</h1>
+                <h1 className="font-wide text-[1.75rem] leading-tight font-[650] tracking-[-0.01em] text-fg-strong sm:text-[2rem]">Session verrouillée</h1>
                 <p className="text-sm text-[var(--eyano-muted)]">
                   {user.firstName} {user.lastName} — saisissez votre mot de passe pour continuer.
                 </p>
@@ -143,7 +143,7 @@ export function IdleLockProvider({ children }: IdleLockProviderProps) {
             </div>
 
             {error ? (
-              <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700" role="alert">
+              <div className="rounded-control border border-danger/25 bg-danger-soft p-3 text-xs text-danger" role="alert">
                 {error}
               </div>
             ) : null}
@@ -158,13 +158,13 @@ export function IdleLockProvider({ children }: IdleLockProviderProps) {
                   required
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
-                  className="w-full rounded-xl border border-[var(--eyano-line)] bg-[var(--eyano-soft)] px-3.5 py-2.5 text-sm text-[var(--eyano-text)] outline-none transition placeholder:text-[var(--eyano-faint)] focus:border-slate-400 focus:bg-[var(--eyano-card)] focus:ring-4 focus:ring-slate-900/10"
+                  className="w-full rounded-panel border border-[var(--eyano-line)] bg-[var(--eyano-soft)] px-3.5 py-2.5 text-sm text-[var(--eyano-text)] outline-none transition placeholder:text-[var(--eyano-faint)] focus:border-ink focus:bg-[var(--eyano-card)] focus:ring-4 focus:ring-focus/20"
                 />
               </label>
               <button
                 type="submit"
                 disabled={pending}
-                className="flex w-full items-center justify-center rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-slate-800 disabled:cursor-wait disabled:opacity-70"
+                className="flex w-full items-center justify-center rounded-panel bg-ink px-4 py-3 text-sm font-semibold text-on-ink transition-colors hover:bg-ink-hover disabled:cursor-wait disabled:opacity-70"
               >
                 {pending ? "Déverrouillage…" : "Déverrouiller"}
               </button>

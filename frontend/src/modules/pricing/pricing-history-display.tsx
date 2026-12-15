@@ -16,9 +16,9 @@ export function PeriodSnapshotValues({
       {items.map((item) => (
         <div
           key={item.label}
-          className="min-w-0 rounded-lg border border-[var(--eyano-line)] bg-[var(--eyano-card)] px-3 py-2.5"
+          className="min-w-0 rounded-control border border-[var(--eyano-line)] bg-[var(--eyano-card)] px-3 py-2.5"
         >
-          <dt className="text-[11px] font-medium leading-snug text-[var(--eyano-muted)]">{item.label}</dt>
+          <dt className="text-xs font-medium leading-snug text-[var(--eyano-muted)]">{item.label}</dt>
           <dd className="mt-1 text-sm font-semibold tabular-nums leading-none text-[var(--eyano-text)] sm:text-base">
             {item.value}
           </dd>
@@ -42,7 +42,7 @@ export function HistoryMeta({
   return (
     <div className="mt-3 space-y-1 border-t border-[var(--eyano-line)] pt-2.5">
       {reason ? <p className="text-xs leading-snug text-[var(--eyano-muted)]">{reason}</p> : null}
-      <p className="break-words text-[11px] leading-snug text-[var(--eyano-faint)]">
+      <p className="break-words text-xs leading-snug text-[var(--eyano-faint)]">
         {formatPeriod(from, to)}
         {author ? (
           <>
@@ -75,17 +75,17 @@ export function HistoryPeriodCard({
 }) {
   const border =
     tone === "current"
-      ? "border-emerald-500/35 bg-emerald-500/10"
+      ? "border-success/25 bg-success-soft"
       : "border-[var(--eyano-line)] bg-[var(--eyano-soft)]";
 
   return (
-    <li className={`min-w-0 rounded-xl border px-3 py-3 ${border}`}>
+    <li className={`min-w-0 rounded-panel border px-3 py-3 ${border}`}>
       <div className="mb-3 flex items-start justify-between gap-3">
         <p className="min-w-0 flex-1 text-xs font-semibold leading-snug text-[var(--eyano-text)]">{badge}</p>
         <span
-          className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase leading-none ${
+          className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold leading-none ${
             tone === "current"
-              ? "bg-emerald-600 text-white"
+              ? "bg-ink text-on-ink"
               : "bg-[var(--eyano-soft)] text-[var(--eyano-muted)] ring-1 ring-[var(--eyano-line)]"
           }`}
         >

@@ -20,23 +20,28 @@ export function Pagination({
   const safeTotalPages = Math.max(1, totalPages);
   const tokens = paginationTokens(page, safeTotalPages);
 
+  const navButton =
+    "ey-press inline-flex h-8 items-center rounded-control border border-line-strong bg-surface px-3 font-semibold text-fg-strong hover:bg-wash disabled:cursor-not-allowed disabled:opacity-40";
+
   return (
-    <div className="flex flex-col gap-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-      <p>
-        Page {page} sur {safeTotalPages} — {totalItems} {itemLabel}
+    <div className="flex flex-col gap-3 text-[0.8125rem] text-fg-muted sm:flex-row sm:items-center sm:justify-between">
+      <p className="tabular-nums">
+        {totalItems.toLocaleString("fr-FR")} {itemLabel}
+        {safeTotalPages > 1 ? `, page ${page} sur ${safeTotalPages}` : ""}
       </p>
-      <div className="flex flex-wrap gap-2">
+      {safeTotalPages <= 1 ? null : (
+      <nav aria-label="Pagination" className="flex flex-wrap items-center gap-1">
         <button
           type="button"
           disabled={page <= 1}
           onClick={() => onPageChange(Math.max(1, page - 1))}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-40"
+          className={navButton}
         >
-          Précédent
+          Précédente
         </button>
         {tokens.map((token, index) =>
           token === "gap" ? (
-            <span key={`gap-${index}`} className="px-1 py-1.5 text-slate-500">
+            <span key={`gap-${index}`} className="px-1.5 text-fg-subtle" aria-hidden>
               …
             </span>
           ) : (
@@ -44,11 +49,10 @@ export function Pagination({
               key={token}
               type="button"
               aria-current={token === page ? "page" : undefined}
+              aria-label={`Page ${token}`}
               onClick={() => onPageChange(token)}
-              className={`min-w-9 rounded-lg border px-2.5 py-1.5 font-medium tabular-nums transition ${
-                token === page
-                  ? "border-slate-900 bg-slate-900 text-white"
-                  : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+              className={`ey-press h-8 min-w-8 rounded-control px-2 font-semibold tabular-nums ${
+                token === page ? "bg-ink text-on-ink" : "text-fg hover:bg-wash"
               }`}
             >
               {token}
@@ -59,11 +63,12 @@ export function Pagination({
           type="button"
           disabled={page >= safeTotalPages}
           onClick={() => onPageChange(page + 1)}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-40"
+          className={navButton}
         >
-          Suivant
+          Suivante
         </button>
-      </div>
+      </nav>
+      )}
     </div>
   );
 }

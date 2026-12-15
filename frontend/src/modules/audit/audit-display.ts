@@ -223,21 +223,3 @@ export function formatAuditWhen(iso: string): string {
     second: "2-digit",
   });
 }
-
-export function formatAuditJson(value: unknown): string {
-  if (value === null || value === undefined) {
-    return "—";
-  }
-  try {
-    return JSON.stringify(value, null, 2);
-  } catch {
-    return String(value);
-  }
-}
-
-export function shortEntityId(id: string): string {
-  if (id.length <= 12) {
-    return id;
-  }
-  return `${id.slice(0, 8)}…`;
-}

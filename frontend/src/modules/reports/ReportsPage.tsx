@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
+import { Metric, MetricStrip } from "../../components/ui/Money";
 import { Link } from "react-router-dom";
 import {
   Bar,
@@ -12,9 +14,13 @@ import {
   YAxis,
 } from "recharts";
 import { StatusBadge } from "../../components/StatusBadge";
-import { ghostLinkClassName, linkButtonClassName } from "../../components/ui/Button";
+import { Button, ghostLinkClassName } from "../../components/ui/Button";
+import { Menu } from "../../components/ui/Menu";
+import { useTheme } from "../theme/ThemeProvider";
 import { Alert } from "../../components/ui/Alert";
-import { filterInputClassName, filterLabelClassName } from "../../components/ui/form-styles";
+import { fieldClassName, filterInputClassName, filterLabelClassName } from "../../components/ui/form-styles";
+import { PrintBrandMark } from "../../components/PrintBrandMark";
+import { PrintWatermark } from "../../components/PrintWatermark";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { formatApiErrorMessage } from "../../lib/api/errors";
 import {
@@ -49,6 +55,7 @@ import {
 } from "./reports-display";
 
 export function ReportsPage() {
+  const { theme: chartTheme } = useTheme();
   const { user } = useAuth();
   const { pushToast } = useToast();
   const [period, setPeriod] = useState<ReportsPeriodPreset>("30d");
@@ -155,74 +162,76 @@ export function ReportsPage() {
     <div className="reports-print-root mx-auto w-full max-w-[1440px] space-y-8">
       <div className="print:hidden">
         <PageHeader
-          eyebrow="Comptabilité"
           title="Rapport & Exports"
           description="Synthèses commerciales, valorisation des stocks et écarts de caisse. Les chiffres respectent votre périmètre boutique et la période sélectionnée."
           actions={
             <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                className={ghostLinkClassName}
-                onClick={() => overviewQuery.refetch()}
-                disabled={overviewQuery.isFetching}
-              >
+              <Button variant="quiet" onClick={() => void overviewQuery.refetch()} loading={overviewQuery.isFetching}>
                 {overviewQuery.isFetching ? "Actualisation…" : "Actualiser"}
-              </button>
-              <button
-                type="button"
-                className={ghostLinkClassName}
-                disabled={!data || exportPending !== null}
-                onClick={() => void runExport("sales", () => downloadReportsSalesExcel(exportParams))}
-              >
-                {exportPending === "sales" ? "Excel…" : "Excel ventes"}
-              </button>
-              <button
-                type="button"
-                className={ghostLinkClassName}
-                disabled={!data?.stock || exportPending !== null}
-                onClick={() => void runExport("stocks", () => downloadReportsStocksExcel(exportParams))}
-              >
-                {exportPending === "stocks" ? "Excel…" : "Excel stocks"}
-              </button>
-              <button
-                type="button"
-                className={ghostLinkClassName}
-                disabled={!data || exportPending !== null}
-                onClick={() => void runExport("pdf", () => downloadReportsOverviewPdf(exportParams))}
-              >
-                {exportPending === "pdf" ? "PDF…" : "PDF synthèse"}
-              </button>
-              <button
-                type="button"
-                className={ghostLinkClassName}
-                disabled={!data}
-                onClick={() => data && exportSalesCsv(data)}
-              >
-                CSV ventes
-              </button>
-              <button
-                type="button"
-                className={ghostLinkClassName}
-                disabled={!data?.stock}
-                onClick={() => data?.stock && exportStockCsv(data)}
-              >
-                CSV stocks
-              </button>
-              <button type="button" className={linkButtonClassName} disabled={!data} onClick={() => window.print()}>
+              </Button>
+              <Menu
+                label="Exporter"
+                sections={[
+                  {
+                    title: "Ventes",
+                    items: [
+                      {
+                        label: "Excel des ventes",
+                        hint: ".xlsx",
+                        disabled: !data || exportPending !== null,
+                        busy: exportPending === "sales",
+                        onSelect: () => void runExport("sales", () => downloadReportsSalesExcel(exportParams)),
+                      },
+                      { label: "CSV des ventes", hint: ".csv", disabled: !data, onSelect: () => data && exportSalesCsv(data) },
+                    ],
+                  },
+                  {
+                    title: "Stocks",
+                    items: [
+                      {
+                        label: "Excel des stocks",
+                        hint: ".xlsx",
+                        disabled: !data?.stock || exportPending !== null,
+                        busy: exportPending === "stocks",
+                        onSelect: () => void runExport("stocks", () => downloadReportsStocksExcel(exportParams)),
+                      },
+                      {
+                        label: "CSV des stocks",
+                        hint: ".csv",
+                        disabled: !data?.stock,
+                        onSelect: () => data?.stock && exportStockCsv(data),
+                      },
+                    ],
+                  },
+                  {
+                    title: "Synthèse",
+                    items: [
+                      {
+                        label: "PDF de synthèse",
+                        hint: ".pdf",
+                        disabled: !data || exportPending !== null,
+                        busy: exportPending === "pdf",
+                        onSelect: () => void runExport("pdf", () => downloadReportsOverviewPdf(exportParams)),
+                      },
+                    ],
+                  },
+                ]}
+              />
+              <Button disabled={!data} onClick={() => window.print()}>
                 Imprimer
-              </button>
+              </Button>
             </div>
           }
         />
 
-        <div className="mt-6 flex flex-wrap items-end gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="mt-6 flex flex-wrap items-end gap-4 rounded-panel border border-line bg-surface px-5 py-4">
           <div>
-            <label className={filterLabelClassName} htmlFor="reports-period">
+            <label className={`${filterLabelClassName} block`} htmlFor="reports-period">
               Période
             </label>
             <select
               id="reports-period"
-              className={filterInputClassName}
+              className={`${fieldClassName} mt-1.5 min-w-48`}
               value={period}
               onChange={(event) => setPeriod(event.target.value as ReportsPeriodPreset)}
             >
@@ -235,12 +244,12 @@ export function ReportsPage() {
           </div>
           {storeOptions.length > 0 ? (
             <div>
-              <label className={filterLabelClassName} htmlFor="reports-store">
+              <label className={`${filterLabelClassName} block`} htmlFor="reports-store">
                 Boutique
               </label>
               <select
                 id="reports-store"
-                className={filterInputClassName}
+                className={`${fieldClassName} mt-1.5 min-w-56`}
                 value={storeId}
                 onChange={(event) => setStoreId(event.target.value)}
               >
@@ -254,9 +263,9 @@ export function ReportsPage() {
             </div>
           ) : null}
           {data ? (
-            <div className="ml-auto text-right text-xs text-slate-500">
+            <div className="ml-auto text-right text-[0.8125rem] text-fg-muted">
               <p>
-                Période : <span className="font-medium text-slate-700">{formatReportsPeriodLabel(period)}</span>
+                Période : <span className="font-medium text-fg">{formatReportsPeriodLabel(period)}</span>
               </p>
               <p className="mt-0.5">Généré le {formatReportGeneratedAt(data.generatedAt)}</p>
             </div>
@@ -270,14 +279,19 @@ export function ReportsPage() {
 
       {data ? (
         <>
-          <div className="mb-4 hidden text-sm text-slate-700 print:block">
-            <p className="font-semibold">Eyano — Rapport & Exports</p>
-            <p>
-              {formatReportsPeriodLabel(period)} · {formatReportGeneratedAt(data.generatedAt)}
-            </p>
+          {/* Impression : en-tête avec logo et filigrane, comme les autres documents imprimés. */}
+          <PrintWatermark className="hidden print:flex" />
+          {/* div et non header : l'impression masque les <header> de l'interface d'administration. */}
+          <div className="hidden items-end justify-between gap-6 border-b border-line pb-3 print:flex">
+            <PrintBrandMark className="h-12 w-auto max-w-[45mm] object-contain object-left-bottom" />
+            <div className="text-right">
+              <p className="font-wide text-lg font-[750] text-fg-strong">Rapport &amp; Exports</p>
+              <p className="text-sm text-fg">{formatReportsPeriodLabel(period)}</p>
+              <p className="text-xs text-fg-muted">{formatReportGeneratedAt(data.generatedAt)}</p>
+            </div>
           </div>
 
-          <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <MetricStrip>
             <KpiCard
               label="Chiffre d’affaires net"
               value={formatUsd(data.financialSummary.revenueUsd)}
@@ -299,17 +313,17 @@ export function ReportsPage() {
               value={formatUsd(data.financialSummary.collectionsByCurrency.usd)}
               hint={`CDF collectés ${formatCdf(data.financialSummary.collectionsByCurrency.cdf)}`}
             />
-          </section>
+          </MetricStrip>
 
           {data.exchangeRates.encaissementRate || data.exchangeRates.decaissementRate ? (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-fg-muted">
               Taux actifs — encaissement{" "}
-              <span className="font-mono font-medium text-slate-700">
+              <span className="font-mono font-medium text-fg">
                 {data.exchangeRates.encaissementRate ? `${formatCdfPerUsd(data.exchangeRates.encaissementRate)} CDF` : "—"}
               </span>
               {" · "}
               décaissement{" "}
-              <span className="font-mono font-medium text-slate-700">
+              <span className="font-mono font-medium text-fg">
                 {data.exchangeRates.decaissementRate ? `${formatCdfPerUsd(data.exchangeRates.decaissementRate)} CDF` : "—"}
               </span>
               . Les dépenses CDF sont converties au taux décaissement.
@@ -317,23 +331,23 @@ export function ReportsPage() {
           ) : null}
 
           {data.activeTransfers ? (
-            <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <article className="rounded-panel border border-line bg-surface p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-base font-semibold text-slate-900">Transferts en cours</h2>
+                <h2 className="text-base font-semibold text-fg-strong">Transferts en cours</h2>
                 <Link to="/admin/transfers" className={ghostLinkClassName}>
                   Voir tous les transferts
                 </Link>
               </div>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-fg-muted">
                 {data.activeTransfers.activeCount} dossier(s) hors états reçus ou annulés.
               </p>
               {data.activeTransfers.recent.length === 0 ? (
-                <p className="mt-4 text-sm text-slate-500">Aucun transfert actif sur votre périmètre.</p>
+                <p className="mt-4 text-sm text-fg-muted">Aucun transfert actif sur votre périmètre.</p>
               ) : (
                 <div className="mt-4 overflow-x-auto">
-                  <table className="w-full min-w-[480px] text-left text-xs">
+                  <table className="ey-table min-w-[480px]">
                     <thead>
-                      <tr className="border-b border-slate-100 text-slate-500">
+                      <tr className="border-b border-line text-fg-muted">
                         <th className="py-2 pr-3 font-medium">Référence</th>
                         <th className="py-2 pr-3 font-medium">Boutique</th>
                         <th className="py-2 pr-3 font-medium">Statut</th>
@@ -342,8 +356,8 @@ export function ReportsPage() {
                     </thead>
                     <tbody>
                       {data.activeTransfers.recent.map((transfer) => (
-                        <tr key={transfer.id} className="border-b border-slate-50 text-slate-700">
-                          <td className="py-2.5 pr-3 font-mono font-medium text-slate-900">
+                        <tr key={transfer.id} className="border-b border-line text-fg">
+                          <td className="py-2.5 pr-3 font-mono font-medium text-fg-strong">
                             <Link to={`/admin/transfers/${transfer.id}`} className="hover:underline">
                               {transfer.reference}
                             </Link>
@@ -355,7 +369,7 @@ export function ReportsPage() {
                               tone="neutral"
                             />
                           </td>
-                          <td className="py-2.5 tabular-nums text-slate-500">
+                          <td className="py-2.5 tabular-nums text-fg-muted">
                             {formatReportGeneratedAt(transfer.createdAt)}
                           </td>
                         </tr>
@@ -368,43 +382,43 @@ export function ReportsPage() {
           ) : null}
 
           <div className="grid gap-6 lg:grid-cols-12">
-            <article className="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <h2 className="text-base font-semibold text-slate-900">Ventes et dépenses par boutique (USD)</h2>
+            <article className="lg:col-span-7 rounded-panel border border-line bg-surface p-5">
+              <h2 className="text-base font-semibold text-fg-strong">Ventes et dépenses par boutique (USD)</h2>
               <div className="mt-4 h-72">
                 {data.byStore.length === 0 ? (
                   <EmptyChart message="Aucune donnée sur la période." />
                 ) : (
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={data.byStore} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                      <CartesianGrid stroke={chartTheme.grid} vertical={false} />
                       <XAxis dataKey="name" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
                       <YAxis tick={{ fontSize: 11 }} axisLine={false} tickLine={false} width={48} />
                       <Tooltip
                         formatter={(value) => formatUsd(Number(value ?? 0))}
-                        contentStyle={{ borderRadius: 12, border: "1px solid #e2e8f0", fontSize: 12 }}
+                        contentStyle={{ borderRadius: 10, border: `1px solid ${chartTheme.tooltipBorder}`, background: chartTheme.tooltipBg, color: chartTheme.tooltipText, fontSize: 13 }}
                       />
                       <Legend wrapperStyle={{ fontSize: 12 }} />
-                      <Bar dataKey="revenueUsd" name="CA USD" fill="#0f172a" radius={[4, 4, 0, 0]} />
-                      <Bar dataKey="expensesUsd" name="Dépenses USD" fill="#d97706" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="revenueUsd" name="CA USD" fill={chartTheme.chartRevenue} radius={[4, 4, 0, 0]} maxBarSize={40} />
+                      <Bar dataKey="expensesUsd" name="Dépenses USD" fill={chartTheme.chartStock} radius={[4, 4, 0, 0]} maxBarSize={40} />
                     </BarChart>
                   </ResponsiveContainer>
                 )}
               </div>
             </article>
 
-            <article className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <h2 className="text-base font-semibold text-slate-900">Encaissements par moyen</h2>
-              <ul className="mt-4 divide-y divide-slate-100">
+            <article className="lg:col-span-5 rounded-panel border border-line bg-surface p-5">
+              <h2 className="text-base font-semibold text-fg-strong">Encaissements par moyen</h2>
+              <ul className="mt-4 divide-y divide-line">
                 {paymentMethodRows(data).length === 0 ? (
-                  <li className="py-8 text-center text-sm text-slate-500">Aucun paiement sur la période.</li>
+                  <li className="py-8 text-center text-sm text-fg-muted">Aucun paiement sur la période.</li>
                 ) : (
                   paymentMethodRows(data).map((row) => (
                     <li key={row.method} className="flex items-center justify-between gap-3 py-3 text-sm">
                       <div>
-                        <p className="font-semibold text-slate-900">{row.label}</p>
-                        <p className="text-xs text-slate-500">{row.count} ligne(s)</p>
+                        <p className="font-semibold text-fg-strong">{row.label}</p>
+                        <p className="text-xs text-fg-muted">{row.count} ligne(s)</p>
                       </div>
-                      <p className="font-mono font-semibold tabular-nums text-slate-900">{formatUsd(row.totalUsd)}</p>
+                      <p className="font-semibold tabular-nums text-fg-strong">{formatUsd(row.totalUsd)}</p>
                     </li>
                   ))
                 )}
@@ -412,25 +426,25 @@ export function ReportsPage() {
             </article>
           </div>
 
-          <article className="rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex flex-col gap-2 border-b border-slate-200 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-              <h2 className="text-base font-semibold text-slate-900">Top produits (CA)</h2>
+          <article className="rounded-panel border border-line bg-surface">
+            <div className="flex flex-col gap-2 border-b border-line px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+              <h2 className="text-base font-semibold text-fg-strong">Top produits (CA)</h2>
               <div className="flex flex-wrap items-center gap-3 text-xs font-medium">
-                <Link to="/admin/reports/top-selling" className="text-slate-600 hover:text-slate-900">
+                <Link to="/admin/reports/top-selling" className="text-fg-muted hover:text-fg-strong">
                   Top ventes par quantité (boutique) →
                 </Link>
-                <Link to="/admin/reports/purchase-order" className="text-slate-600 hover:text-slate-900">
+                <Link to="/admin/reports/purchase-order" className="text-fg-muted hover:text-fg-strong">
                   Bon de commande (ventes) →
                 </Link>
-                <Link to="/admin/sales" className="text-slate-600 hover:text-slate-900">
+                <Link to="/admin/sales" className="text-fg-muted hover:text-fg-strong">
                   Voir toutes les ventes →
                 </Link>
               </div>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[640px] text-left text-xs">
+              <table className="ey-table min-w-[640px]">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-slate-500">
+                  <tr className="border-b border-line bg-sunken text-fg-muted">
                     <th className="px-4 py-2.5 font-medium">Référence</th>
                     <th className="px-4 py-2.5 font-medium">Produit</th>
                     <th className="px-4 py-2.5 font-medium text-right">Qté</th>
@@ -438,21 +452,21 @@ export function ReportsPage() {
                     <th className="px-4 py-2.5 font-medium text-right">Marge USD</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-line">
                   {topProducts.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-4 py-10 text-center text-slate-500">
+                      <td colSpan={5} className="px-4 py-10 text-center text-fg-muted">
                         Aucune vente produit sur la période.
                       </td>
                     </tr>
                   ) : (
                     pagedTopProducts.map((row) => (
                       <tr key={row.productId}>
-                        <td className="px-4 py-2.5 font-mono text-slate-600">{row.reference}</td>
-                        <td className="px-4 py-2.5 font-medium text-slate-900">{row.name}</td>
-                        <td className="px-4 py-2.5 text-right font-mono tabular-nums">{row.qtySold}</td>
-                        <td className="px-4 py-2.5 text-right font-mono tabular-nums">{formatUsd(row.revenueUsd)}</td>
-                        <td className="px-4 py-2.5 text-right font-mono tabular-nums text-emerald-800">
+                        <td className="px-4 py-2.5 font-mono text-fg-muted">{row.reference}</td>
+                        <td className="px-4 py-2.5 font-medium text-fg-strong">{row.name}</td>
+                        <td className="px-4 py-2.5 text-right tabular-nums">{row.qtySold}</td>
+                        <td className="px-4 py-2.5 text-right tabular-nums">{formatUsd(row.revenueUsd)}</td>
+                        <td className="px-4 py-2.5 text-right tabular-nums text-success">
                           {formatUsd(row.marginUsd)}
                         </td>
                       </tr>
@@ -462,7 +476,7 @@ export function ReportsPage() {
               </table>
             </div>
             {topProducts.length > 0 ? (
-              <div className="border-t border-slate-200 px-5 py-3 print:hidden">
+              <div className="border-t border-line px-5 py-3 print:hidden">
                 <Pagination
                   page={topProductsPage}
                   totalPages={topProductsTotalPages}
@@ -475,11 +489,11 @@ export function ReportsPage() {
           </article>
 
           {data.stock ? (
-            <article className="rounded-xl border border-slate-200 bg-white shadow-sm">
-              <div className="flex flex-col gap-3 border-b border-slate-200 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <article className="rounded-panel border border-line bg-surface">
+              <div className="flex flex-col gap-3 border-b border-line px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h2 className="text-base font-semibold text-slate-900">Valorisation des stocks</h2>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <h2 className="text-base font-semibold text-fg-strong">Valorisation des stocks</h2>
+                  <p className="mt-0.5 text-xs text-fg-muted">
                     {formatUsd(data.stock.totalValuationUsd)} · {data.stock.totalUnits.toLocaleString("fr-FR")} unités
                     {data.stock.truncated ? " · export limité aux 300 premiers articles" : ""}
                   </p>
@@ -498,9 +512,9 @@ export function ReportsPage() {
                 </div>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[720px] text-left text-xs">
+                <table className="ey-table min-w-[720px]">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-slate-500">
+                    <tr className="border-b border-line bg-sunken text-fg-muted">
                       <th className="px-4 py-2.5 font-medium">Référence</th>
                       <th className="px-4 py-2.5 font-medium">Produit</th>
                       {data.stock.showWarehouse ? (
@@ -511,24 +525,24 @@ export function ReportsPage() {
                       <th className="px-4 py-2.5 font-medium text-right">Valorisation</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-line">
                     {filteredStock.length === 0 ? (
                       <tr>
-                        <td colSpan={data.stock.showWarehouse ? 6 : 5} className="px-4 py-10 text-center text-slate-500">
+                        <td colSpan={data.stock.showWarehouse ? 6 : 5} className="px-4 py-10 text-center text-fg-muted">
                           Aucun article à afficher.
                         </td>
                       </tr>
                     ) : (
                       pagedStockRows.map((row) => (
                         <tr key={row.productId}>
-                          <td className="px-4 py-2.5 font-mono text-slate-600">{row.reference}</td>
-                          <td className="px-4 py-2.5 font-medium text-slate-900">{row.name}</td>
+                          <td className="px-4 py-2.5 font-mono text-fg-muted">{row.reference}</td>
+                          <td className="px-4 py-2.5 font-medium text-fg-strong">{row.name}</td>
                           {data.stock!.showWarehouse ? (
-                            <td className="px-4 py-2.5 text-right font-mono tabular-nums">{row.warehouseQty}</td>
+                            <td className="px-4 py-2.5 text-right tabular-nums">{row.warehouseQty}</td>
                           ) : null}
-                          <td className="px-4 py-2.5 text-right font-mono tabular-nums">{row.storesQty}</td>
-                          <td className="px-4 py-2.5 text-right font-mono font-semibold tabular-nums">{row.totalQty}</td>
-                          <td className="px-4 py-2.5 text-right font-mono tabular-nums">{formatUsd(row.valuationUsd)}</td>
+                          <td className="px-4 py-2.5 text-right tabular-nums">{row.storesQty}</td>
+                          <td className="px-4 py-2.5 text-right font-semibold tabular-nums">{row.totalQty}</td>
+                          <td className="px-4 py-2.5 text-right tabular-nums">{formatUsd(row.valuationUsd)}</td>
                         </tr>
                       ))
                     )}
@@ -536,7 +550,7 @@ export function ReportsPage() {
                 </table>
               </div>
               {filteredStock.length > 0 ? (
-                <div className="border-t border-slate-200 px-5 py-3 print:hidden">
+                <div className="border-t border-line px-5 py-3 print:hidden">
                   <Pagination
                     page={stockPage}
                     totalPages={stockTotalPages}
@@ -550,38 +564,38 @@ export function ReportsPage() {
           ) : null}
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <article className="rounded-xl border border-slate-200 bg-white shadow-sm">
-              <div className="border-b border-slate-200 px-5 py-3.5">
-                <h2 className="text-base font-semibold text-slate-900">Écarts de clôture caisse</h2>
+            <article className="rounded-panel border border-line bg-surface">
+              <div className="border-b border-line px-5 py-3.5">
+                <h2 className="text-base font-semibold text-fg-strong">Écarts de clôture caisse</h2>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="ey-table">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-slate-500">
+                    <tr className="border-b border-line bg-sunken text-fg-muted">
                       <th className="px-4 py-2.5 font-medium">Boutique</th>
                       <th className="px-4 py-2.5 font-medium">Caisse</th>
                       <th className="px-4 py-2.5 font-medium">Clôture</th>
                       <th className="px-4 py-2.5 font-medium text-right">Écart</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-line">
                     {cashVariances.length === 0 ? (
                       <tr>
-                        <td colSpan={4} className="px-4 py-10 text-center text-slate-500">
+                        <td colSpan={4} className="px-4 py-10 text-center text-fg-muted">
                           Aucune session clôturée sur la période.
                         </td>
                       </tr>
                     ) : (
                       pagedCashVariances.map((row) => (
                         <tr key={row.sessionId}>
-                          <td className="px-4 py-2.5 text-slate-800">{row.storeName}</td>
-                          <td className="px-4 py-2.5 text-slate-600">{row.registerLabel}</td>
-                          <td className="px-4 py-2.5 text-slate-600">
+                          <td className="px-4 py-2.5 text-fg-strong">{row.storeName}</td>
+                          <td className="px-4 py-2.5 text-fg-muted">{row.registerLabel}</td>
+                          <td className="px-4 py-2.5 text-fg-muted">
                             {new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short" }).format(
                               new Date(row.closedAt),
                             )}
                           </td>
-                          <td className="px-4 py-2.5 text-right font-mono tabular-nums">
+                          <td className="px-4 py-2.5 text-right tabular-nums">
                             <VarianceBadge usd={row.varianceUsd} cdf={row.varianceCdf} />
                           </td>
                         </tr>
@@ -591,7 +605,7 @@ export function ReportsPage() {
                 </table>
               </div>
               {cashVariances.length > 0 ? (
-                <div className="border-t border-slate-200 px-5 py-3 print:hidden">
+                <div className="border-t border-line px-5 py-3 print:hidden">
                   <Pagination
                     page={cashVariancePage}
                     totalPages={cashVarianceTotalPages}
@@ -601,35 +615,35 @@ export function ReportsPage() {
                   />
                 </div>
               ) : null}
-              <div className="border-t border-slate-100 px-5 py-2.5">
-                <Link to="/admin/cash-sessions" className="text-xs font-medium text-slate-600 hover:text-slate-900">
+              <div className="border-t border-line px-5 py-2.5">
+                <Link to="/admin/cash-sessions" className="text-xs font-medium text-fg-muted hover:text-fg-strong">
                   Sessions de caisse →
                 </Link>
               </div>
             </article>
 
-            <article className="rounded-xl border border-slate-200 bg-white shadow-sm">
-              <div className="border-b border-slate-200 px-5 py-3.5">
-                <h2 className="text-base font-semibold text-slate-900">Dernières ventes (période)</h2>
+            <article className="rounded-panel border border-line bg-surface">
+              <div className="border-b border-line px-5 py-3.5">
+                <h2 className="text-base font-semibold text-fg-strong">Dernières ventes (période)</h2>
               </div>
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-line">
                 {data.recentSales.length === 0 ? (
-                  <li className="px-5 py-10 text-center text-sm text-slate-500">Aucune vente récente.</li>
+                  <li className="px-5 py-10 text-center text-sm text-fg-muted">Aucune vente récente.</li>
                 ) : (
                   data.recentSales.map((row) => (
                     <li key={row.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
                       <div className="min-w-0">
                         <Link
                           to={`/admin/sales/${row.id}`}
-                          className="font-mono font-semibold text-slate-900 hover:underline"
+                          className="font-mono font-semibold text-fg-strong hover:underline"
                         >
                           {row.saleNumber}
                         </Link>
-                        <p className="truncate text-xs text-slate-500">{row.storeName}</p>
+                        <p className="truncate text-xs text-fg-muted">{row.storeName}</p>
                       </div>
                       <div className="shrink-0 text-right">
-                        <p className="font-mono font-semibold tabular-nums text-slate-900">{formatUsd(row.totalUsd)}</p>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="font-semibold tabular-nums text-fg-strong">{formatUsd(row.totalUsd)}</p>
+                        <p className="text-xs text-fg-muted">
                           {new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short" }).format(
                             new Date(row.completedAt),
                           )}
@@ -693,27 +707,21 @@ function KpiCard({
   value,
   hint,
   emphasize = false,
+  accent = false,
+  tone,
 }: {
   label: string;
-  value: string;
-  hint: string;
+  value: ReactNode;
+  hint?: ReactNode;
   emphasize?: boolean;
+  accent?: boolean;
+  tone?: string;
 }) {
-  return (
-    <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-      <p className="text-xs font-medium text-slate-500">{label}</p>
-      <p
-        className={`mt-2 font-mono text-2xl font-bold tabular-nums tracking-tight ${
-          emphasize ? "text-emerald-800" : "text-slate-900"
-        }`}
-      >
-        {value}
-      </p>
-      <p className="mt-1 text-xs leading-relaxed text-slate-500">{hint}</p>
-    </article>
-  );
+  // Indicateur du design system : une cellule de MetricStrip.
+  const metricTone =
+    tone === "danger" ? "danger" : tone === "warning" || tone === "warn" ? "warn" : emphasize || accent || tone === "success" ? "success" : "default";
+  return <Metric label={label} value={value ?? "—"} hint={hint} tone={metricTone} />;
 }
-
 function VarianceBadge({ usd, cdf }: { usd: number; cdf: number }) {
   const hasGap = Math.abs(usd) > 0.01 || Math.abs(cdf) > 0;
   if (!hasGap) {
@@ -723,14 +731,14 @@ function VarianceBadge({ usd, cdf }: { usd: number; cdf: number }) {
   return (
     <span className="inline-flex flex-col items-end gap-0.5">
       <StatusBadge label={formatUsd(usd)} tone={tone} compact />
-      <span className="text-[11px] font-mono text-slate-500">{formatCdf(cdf)}</span>
+      <span className="text-xs font-mono text-fg-muted">{formatCdf(cdf)}</span>
     </span>
   );
 }
 
 function EmptyChart({ message }: { message: string }) {
   return (
-    <div className="flex h-full items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-sm text-slate-500">
+    <div className="flex h-full items-center justify-center rounded-control border border-dashed border-line bg-sunken text-sm text-fg-muted">
       {message}
     </div>
   );
@@ -740,7 +748,7 @@ function ReportsSkeleton() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {Array.from({ length: 4 }).map((_, index) => (
-        <div key={index} className="h-28 animate-pulse rounded-xl border border-slate-200 bg-white" />
+        <div key={index} className="h-28 animate-pulse rounded-panel border border-line bg-surface" />
       ))}
     </div>
   );

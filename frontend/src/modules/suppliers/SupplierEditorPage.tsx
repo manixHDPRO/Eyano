@@ -73,9 +73,8 @@ export function SupplierEditorPage() {
   const loadError = detailQuery.isError ? formatApiErrorMessage(detailQuery.error, "Chargement impossible.") : null;
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <PageHeader
-        eyebrow="Réseau"
         title={isNew ? "Nouveau fournisseur" : (detailQuery.data?.name ?? "Fournisseur")}
         description="Coordonnées utilisées sur les bons de réception. Le statut inactif bloque les nouvelles réceptions."
         actions={
@@ -95,7 +94,7 @@ export function SupplierEditorPage() {
       ) : null}
 
       <form
-        className="max-w-2xl space-y-4 rounded-2xl border border-slate-200 bg-white p-6"
+        className="max-w-2xl space-y-4 rounded-panel border border-line bg-surface p-6"
         onSubmit={(event) => {
           event.preventDefault();
           void saveMutation.mutateAsync();

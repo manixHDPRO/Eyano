@@ -21,7 +21,7 @@ export function Code128Bars({ code, className = "", height = 64 }: Code128BarsPr
 
   if (!encoded) {
     return (
-      <div className={`grid place-items-center bg-white text-xs text-slate-400 ${className}`}>
+      <div className={`grid place-items-center bg-surface text-xs text-fg-subtle ${className}`}>
         Code 128 illisible
       </div>
     );

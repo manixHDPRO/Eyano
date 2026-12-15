@@ -88,7 +88,7 @@ export function ExchangeRatesPage() {
       : "Encaissement (ventes) et décaissement (dépenses). Les ventes figent le taux d’encaissement sur chaque ligne CDF.";
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <PageHeader eyebrow="Finance" title="Taux de change" description={headerDescription} />
 
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
@@ -100,11 +100,11 @@ export function ExchangeRatesPage() {
           </div>
         ) : null}
 
-        <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-5">
-          <h2 className="text-base font-semibold text-slate-900">Taux de change USD ↔ CDF</h2>
+        <div className="space-y-4 rounded-panel border border-line bg-surface p-5 lg:col-span-5">
+          <h2 className="text-base font-semibold text-fg-strong">Taux de change USD ↔ CDF</h2>
           <form onSubmit={handleUpdateRates} className="space-y-3 text-sm">
             <div>
-              <label className="mb-1 block font-medium text-slate-700">Taux d’encaissement (1 USD → CDF)</label>
+              <label className="mb-1 block font-medium text-fg">Taux d’encaissement (1 USD → CDF)</label>
               <input
                 type="number"
                 min={1}
@@ -116,7 +116,7 @@ export function ExchangeRatesPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block font-medium text-slate-700">Taux de décaissement (1 USD → CDF)</label>
+              <label className="mb-1 block font-medium text-fg">Taux de décaissement (1 USD → CDF)</label>
               <input
                 type="number"
                 min={1}
@@ -130,7 +130,7 @@ export function ExchangeRatesPage() {
             {canUpdate ? (
               <>
                 <div>
-                  <label className="mb-1 block font-medium text-slate-700">Note</label>
+                  <label className="mb-1 block font-medium text-fg">Note</label>
                   <input
                     type="text"
                     value={rateNotes}
@@ -142,7 +142,7 @@ export function ExchangeRatesPage() {
                 <button
                   type="submit"
                   disabled={updateMutation.isPending}
-                  className="w-full rounded-lg bg-slate-900 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+                  className="w-full rounded-control bg-ink py-2 text-sm font-semibold text-on-ink hover:bg-ink-hover disabled:opacity-60"
                 >
                   Enregistrer les nouveaux taux
                 </button>
@@ -153,34 +153,34 @@ export function ExchangeRatesPage() {
           </form>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-7">
-          <h2 className="mb-3 text-base font-semibold text-slate-900">Historique des taux de change</h2>
+        <div className="rounded-panel border border-line bg-surface p-5 lg:col-span-7">
+          <h2 className="mb-3 text-base font-semibold text-fg-strong">Historique des taux de change</h2>
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-xs">
+            <table className="ey-table">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-500">
+                <tr className="border-b border-line text-fg-muted">
                   <th className="py-2 font-medium">Date</th>
                   <th className="py-2 text-right font-medium">Encaissement</th>
                   <th className="py-2 text-right font-medium">Décaissement</th>
                   <th className="py-2 pl-3 font-medium">Note</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {pagedRevisions.map((row) => (
                   <tr key={row.validFrom}>
-                    <td className="py-2 font-mono text-slate-500">{new Date(row.validFrom).toLocaleString("fr-FR")}</td>
-                    <td className="py-2 text-right font-mono tabular-nums font-semibold">
+                    <td className="py-2 font-mono text-fg-muted">{new Date(row.validFrom).toLocaleString("fr-FR")}</td>
+                    <td className="py-2 text-right tabular-nums font-semibold">
                       {row.encaissementRate.toLocaleString("fr-FR")} CDF
                     </td>
-                    <td className="py-2 text-right font-mono tabular-nums">
+                    <td className="py-2 text-right tabular-nums">
                       {row.decaissementRate != null ? `${row.decaissementRate.toLocaleString("fr-FR")} CDF` : "—"}
                     </td>
-                    <td className="py-2 pl-3 text-slate-600">{row.note?.trim() || "—"}</td>
+                    <td className="py-2 pl-3 text-fg-muted">{row.note?.trim() || "—"}</td>
                   </tr>
                 ))}
                 {!revisionsQuery.isLoading && revisionRows.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="py-4 text-center text-slate-500">
+                    <td colSpan={4} className="py-4 text-center text-fg-muted">
                       Aucun historique.
                     </td>
                   </tr>
@@ -189,7 +189,7 @@ export function ExchangeRatesPage() {
             </table>
           </div>
           {revisionRows.length > 0 ? (
-            <div className="mt-4 border-t border-slate-100 pt-3">
+            <div className="mt-4 border-t border-line pt-3">
               <Pagination
                 page={revisionsPage}
                 totalPages={revisionsTotalPages}

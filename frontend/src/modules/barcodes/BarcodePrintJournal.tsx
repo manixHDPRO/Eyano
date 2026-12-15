@@ -23,9 +23,9 @@ export function BarcodePrintJournal({ productId }: BarcodePrintJournalProps) {
   const items = logsQuery.data?.items ?? [];
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-lg shadow-sm">
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Journal d’impression</p>
-      <p className="mt-1 text-sm text-slate-400">
+    <section className="rounded-panel border border-line bg-surface p-4 shadow-float">
+      <p className="text-xs font-medium text-fg-muted">Journal d’impression</p>
+      <p className="mt-1 text-sm text-fg-subtle">
         Chaque réimpression est tracée : auteur, nombre de copies, contexte unitaire ou lot. Le code lui-même ne change pas.
       </p>
       {errorMessage ? (
@@ -37,16 +37,16 @@ export function BarcodePrintJournal({ productId }: BarcodePrintJournalProps) {
         {items.map((row) => (
           <li key={row.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-slate-900">
+              <p className="truncate text-sm font-medium text-fg-strong">
                 {row.product.reference} — {row.product.name}
               </p>
-              <p className="mt-0.5 font-mono text-xs tracking-wider text-slate-600">{row.barcode.code}</p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-0.5 font-mono text-xs tracking-wider text-fg-muted">{row.barcode.code}</p>
+              <p className="mt-1 text-xs text-fg-muted">
                 {row.printedByName} · {formatPrintWhen(row.createdAt)}
               </p>
             </div>
-            <div className="text-right text-xs text-slate-400">
-              <p className="font-medium text-slate-700">
+            <div className="text-right text-xs text-fg-subtle">
+              <p className="font-medium text-fg">
                 {row.copies} {row.copies > 1 ? "copies" : "copie"}
               </p>
               <p className="mt-0.5">{printContextLabel(row.context)}</p>
@@ -54,11 +54,11 @@ export function BarcodePrintJournal({ productId }: BarcodePrintJournalProps) {
           </li>
         ))}
         {items.length === 0 && !logsQuery.isLoading ? (
-          <li className="py-10 text-center text-sm text-slate-500">Aucune impression pour le moment.</li>
+          <li className="py-10 text-center text-sm text-fg-muted">Aucune impression pour le moment.</li>
         ) : null}
       </ul>
       {logsQuery.data ? (
-        <div className="mt-4 border-t border-slate-100 pt-4">
+        <div className="mt-4 border-t border-line pt-4">
           <Pagination
             page={logsQuery.data.page}
             totalPages={logsQuery.data.totalPages}

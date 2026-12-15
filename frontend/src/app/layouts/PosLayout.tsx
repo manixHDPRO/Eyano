@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { POS_BAR_SLOT_ID } from "../../modules/pos/pos-bar";
 import { Link, Outlet } from "react-router-dom";
 import { EyanoLogo } from "../../components/EyanoLogo";
 import { SessionActions } from "../../components/SessionActions";
@@ -10,7 +11,6 @@ import { LIVE_SYNC_STALE_TIME_MS, resolvePosRefetchInterval } from "../../lib/qu
 import { canReadAppNotifications } from "../../lib/auth/notification-access";
 import { hasPermission } from "../../lib/auth/permissions";
 import { useAuth } from "../../modules/auth/AuthProvider";
-import { ThemePicker } from "../../modules/theme/ThemeProvider";
 
 export function PosLayout() {
   const { user } = useAuth();
@@ -96,41 +96,43 @@ export function PosLayout() {
             : "Notifications";
 
   return (
-    <div className="flex min-h-dvh flex-col bg-gradient-to-b from-slate-100 to-slate-50 text-slate-900">
-      <header className="sticky top-0 z-30 shrink-0 border-b border-slate-200 bg-white">
-        <div className="flex h-16 items-center justify-between gap-3 px-4 md:px-6">
-          <div className="flex min-w-0 items-center gap-3">
-            <EyanoLogo compact onLight />
-            <div className="hidden min-w-0 sm:block">
-              <p className="text-[10px] font-semibold tracking-[0.2em] text-[#f47a12] uppercase">Eyano</p>
-              <p className="truncate text-sm font-semibold text-slate-900">Caisse &amp; ventes</p>
-            </div>
-          </div>
-          <div className="flex min-w-0 items-center gap-2">
-            <div className="hidden items-center gap-3 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 md:flex">
-              <ThemePicker compact />
-              <span className="h-4 w-px bg-slate-200" aria-hidden />
-              <p className="font-mono text-xs tabular-nums text-slate-600">1 USD = {formatCdfPerUsd(enc)} CDF</p>
-            </div>
-            <Link
-              to={bellHref}
-              className="relative grid size-9 place-items-center rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50"
-              aria-label={bellTitle}
-              title={bellTitle}
-            >
-              <BellIcon />
-              {bellCount > 0 ? (
-                <span
-                  className={`absolute -top-1 -right-1 flex min-h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white ${
-                    internalIssueAlertCount > 0 && transferAlertCount === 0 ? "bg-amber-700" : "bg-emerald-700"
-                  }`}
-                >
-                  {bellCount > 9 ? "9+" : bellCount}
-                </span>
-              ) : null}
-            </Link>
-            <SessionActions variant="cluster" onLight />
-          </div>
+    <div className="flex min-h-dvh flex-col bg-page text-fg">
+      <header className="ey-nav-ink ey-ink-scope sticky top-0 z-30 shrink-0 bg-nav text-nav-fg">
+        <div className="flex h-15 items-center gap-3 px-3 sm:px-4 lg:gap-4 lg:px-5">
+          <Link to="/pos" className="w-24 shrink-0 sm:w-28" aria-label="Accueil caisse">
+            <EyanoLogo compact tone="onDark" />
+          </Link>
+          <span className="hidden h-7 w-px bg-nav-line sm:block" aria-hidden />
+          {/* Emplacement rempli par l'écran de caisse (boutique, terminal, actions de session). */}
+          <div id={POS_BAR_SLOT_ID} className="peer flex min-w-0 flex-1 items-center gap-3 empty:hidden" />
+          <p className="hidden min-w-0 flex-1 truncate font-wide text-base font-[650] text-nav-strong peer-empty:sm:block">
+            Caisse et ventes
+          </p>
+          <p
+            className="hidden shrink-0 rounded-full bg-nav-hover px-3 py-1.5 text-[0.8125rem] text-nav-fg tabular-nums xl:block"
+            title="Taux d’encaissement en vigueur"
+          >
+            1 USD = <strong className="font-semibold text-nav-strong">{formatCdfPerUsd(enc)}</strong> CDF
+          </p>
+          <Link
+            to={bellHref}
+            className="ey-press relative grid size-10 shrink-0 place-items-center rounded-control border border-nav-line text-nav-fg hover:bg-nav-hover hover:text-nav-strong"
+            aria-label={bellCount > 0 ? `${bellTitle} : ${bellCount}` : bellTitle}
+            title={bellTitle}
+          >
+            <BellIcon />
+            {bellCount > 0 ? (
+              <span
+                className={`absolute -top-1.5 -right-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[0.6875rem] font-bold text-white tabular-nums ring-2 ring-nav ${
+                  internalIssueAlertCount > 0 && transferAlertCount === 0 ? "bg-[#a86a12]" : "bg-[#1e6b44]"
+                }`}
+              >
+                {bellCount > 9 ? "9+" : bellCount}
+              </span>
+            ) : null}
+          </Link>
+          <span className="hidden h-7 w-px bg-nav-line md:block" aria-hidden />
+          <SessionActions variant="cluster" onLight />
         </div>
       </header>
       <Outlet />
@@ -140,7 +142,7 @@ export function PosLayout() {
 
 function BellIcon() {
   return (
-    <svg className="size-4" viewBox="0 0 24 24" fill="none" aria-hidden>
+    <svg className="size-[18px]" viewBox="0 0 24 24" fill="none" aria-hidden>
       <path
         d="M6 10a6 6 0 1112 0c0 5 2 5 2 5H4s2 0 2-5"
         stroke="currentColor"

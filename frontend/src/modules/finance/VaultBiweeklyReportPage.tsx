@@ -30,9 +30,8 @@ export function VaultBiweeklyReportPage() {
   const report = reportQuery.data;
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <PageHeader
-        eyebrow="Finance"
         title="Rapport quinzaine"
         description="Consolidation bihebdomadaire pour le comptable : caisses remisées, dépenses agent et journal du coffre."
         actions={
@@ -93,12 +92,12 @@ export function VaultBiweeklyReportPage() {
             />
           </div>
 
-          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-            <header className="border-b border-slate-200 px-4 py-3 text-sm font-semibold">
+          <section className="overflow-hidden rounded-panel border border-line bg-surface">
+            <header className="border-b border-line px-4 py-3 text-sm font-semibold">
               Bordereaux déposés ({report.remittances.length})
             </header>
-            <table className="min-w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+            <table className="ey-table">
+              <thead className="bg-sunken text-xs text-fg-muted">
                 <tr>
                   <th className="px-4 py-2">N°</th>
                   <th className="px-4 py-2">Agent</th>
@@ -110,7 +109,7 @@ export function VaultBiweeklyReportPage() {
               </thead>
               <tbody>
                 {report.remittances.map((row) => (
-                  <tr key={row.id} className="border-t border-slate-100">
+                  <tr key={row.id} className="border-t border-line">
                     <td className="px-4 py-2">
                       <Link to={`/admin/cash-remittances/${row.id}`} className="underline">
                         {row.number}
@@ -133,7 +132,7 @@ export function VaultBiweeklyReportPage() {
                 ))}
                 {report.remittances.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-6 text-center text-slate-500">
+                    <td colSpan={6} className="px-4 py-6 text-center text-fg-muted">
                       Aucun dépôt sur la période.
                     </td>
                   </tr>
@@ -142,12 +141,12 @@ export function VaultBiweeklyReportPage() {
             </table>
           </section>
 
-          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-            <header className="border-b border-slate-200 px-4 py-3 text-sm font-semibold">
+          <section className="overflow-hidden rounded-panel border border-line bg-surface">
+            <header className="border-b border-line px-4 py-3 text-sm font-semibold">
               Journal coffre ({report.movements.length})
             </header>
-            <table className="min-w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+            <table className="ey-table">
+              <thead className="bg-sunken text-xs text-fg-muted">
                 <tr>
                   <th className="px-4 py-2">Date</th>
                   <th className="px-4 py-2">Type</th>
@@ -158,7 +157,7 @@ export function VaultBiweeklyReportPage() {
               </thead>
               <tbody>
                 {report.movements.map((row) => (
-                  <tr key={row.id} className="border-t border-slate-100">
+                  <tr key={row.id} className="border-t border-line">
                     <td className="px-4 py-2 whitespace-nowrap">
                       {new Date(row.occurredAt).toLocaleString("fr-FR")}
                     </td>
@@ -171,7 +170,7 @@ export function VaultBiweeklyReportPage() {
                       {row.direction === "OUT" ? "−" : "+"}
                       {formatCdf(row.amountCdf)}
                     </td>
-                    <td className="px-4 py-2 text-slate-600">
+                    <td className="px-4 py-2 text-fg-muted">
                       {[row.remittance?.number, row.store?.code, row.note].filter(Boolean).join(" · ") || "—"}
                     </td>
                   </tr>
@@ -187,9 +186,9 @@ export function VaultBiweeklyReportPage() {
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4">
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
-      <p className="mt-2 font-mono text-sm text-slate-900">{value}</p>
+    <div className="rounded-panel border border-line bg-surface p-4">
+      <p className="text-xs font-medium text-fg-muted">{label}</p>
+      <p className="mt-2 font-mono text-sm text-fg-strong">{value}</p>
     </div>
   );
 }

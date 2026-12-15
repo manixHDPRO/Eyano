@@ -86,9 +86,8 @@ export function CashRemittancesPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <PageHeader
-        eyebrow="Finance"
         title="Recouvrements"
         description="Tournées de l’agent : caisses remisées, dépenses avant/après dépôt, dépôt net au coffre."
         actions={
@@ -111,11 +110,11 @@ export function CashRemittancesPage() {
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
 
       {showCreate ? (
-        <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
-          <h2 className="text-base font-semibold text-slate-900">Sessions éligibles</h2>
-          <div className="overflow-hidden rounded-lg border border-slate-200">
-            <table className="min-w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+        <section className="space-y-4 rounded-panel border border-line bg-surface p-5">
+          <h2 className="text-base font-semibold text-fg-strong">Sessions éligibles</h2>
+          <div className="overflow-hidden rounded-control border border-line">
+            <table className="ey-table">
+              <thead className="bg-sunken text-xs text-fg-muted">
                 <tr>
                   <th className="px-3 py-2"> </th>
                   <th className="px-3 py-2">Boutique</th>
@@ -129,7 +128,7 @@ export function CashRemittancesPage() {
                 {(eligibleQuery.data?.items ?? []).map((session) => {
                   const checked = Boolean(selected[session.id]);
                   return (
-                    <tr key={session.id} className="border-t border-slate-100">
+                    <tr key={session.id} className="border-t border-line">
                       <td className="px-3 py-2">
                         <input type="checkbox" checked={checked} onChange={() => toggleSession(session)} />
                       </td>
@@ -183,7 +182,7 @@ export function CashRemittancesPage() {
                 })}
                 {!eligibleQuery.isLoading && (eligibleQuery.data?.items.length ?? 0) === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-3 py-6 text-center text-slate-500">
+                    <td colSpan={6} className="px-3 py-6 text-center text-fg-muted">
                       Aucune session close non remisée.
                     </td>
                   </tr>
@@ -229,9 +228,9 @@ export function CashRemittancesPage() {
         </select>
       </label>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <table className="min-w-full text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+      <div className="overflow-hidden rounded-panel border border-line bg-surface">
+        <table className="ey-table">
+          <thead className="border-b border-line bg-sunken text-xs text-fg-muted">
             <tr>
               <th className="px-4 py-3 font-medium">N°</th>
               <th className="px-4 py-3 font-medium">Statut</th>
@@ -243,8 +242,8 @@ export function CashRemittancesPage() {
           </thead>
           <tbody>
             {(listQuery.data?.items ?? []).map((row) => (
-              <tr key={row.id} className="border-b border-slate-100 last:border-0">
-                <td className="px-4 py-3 font-medium text-slate-900">{row.number}</td>
+              <tr key={row.id} className="border-b border-line last:border-0">
+                <td className="px-4 py-3 font-medium text-fg-strong">{row.number}</td>
                 <td className="px-4 py-3">
                   <StatusBadge
                     label={remittanceStatusLabel(row.status)}
@@ -252,7 +251,7 @@ export function CashRemittancesPage() {
                     compact
                   />
                 </td>
-                <td className="px-4 py-3 text-slate-600">{row.agentName}</td>
+                <td className="px-4 py-3 text-fg-muted">{row.agentName}</td>
                 <td className="px-4 py-3 font-mono text-xs">
                   {formatUsd(row.collectedUsd)} / {formatCdf(row.collectedCdf)}
                 </td>
@@ -260,7 +259,7 @@ export function CashRemittancesPage() {
                   {formatUsd(row.depositedUsd)} / {formatCdf(row.depositedCdf)}
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <Link to={`/admin/cash-remittances/${row.id}`} className="text-sm font-medium text-slate-900 underline">
+                  <Link to={`/admin/cash-remittances/${row.id}`} className="text-sm font-medium text-fg-strong underline">
                     Ouvrir
                   </Link>
                 </td>
@@ -268,7 +267,7 @@ export function CashRemittancesPage() {
             ))}
             {!listQuery.isLoading && (listQuery.data?.items.length ?? 0) === 0 ? (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
+                <td colSpan={6} className="px-4 py-8 text-center text-fg-muted">
                   Aucun bordereau.
                 </td>
               </tr>

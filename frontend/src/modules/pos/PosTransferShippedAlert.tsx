@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { PosAlertBanner } from "./PosAlertBanner";
 import { fetchNotifications } from "../../lib/api/notifications";
 import { resolvePosRefetchInterval } from "../../lib/query/live-sync";
 
@@ -37,30 +37,12 @@ export function PosTransferShippedAlert({
   }
 
   return (
-    <section className="rounded-xl border border-emerald-200 bg-emerald-50/90 p-4 text-xs text-emerald-950 shadow-sm">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <p className="font-semibold text-emerald-900">
-            {items.length === 1
-              ? "Un transfert expédié attend votre confirmation de réception"
-              : `${items.length} transferts expédiés attendent la réception boutique`}
-          </p>
-          <ul className="mt-2 space-y-1 text-emerald-900/90">
-            {items.map((item) => (
-              <li key={item.id}>
-                <span className="font-medium">{item.title}</span>
-                <span className="text-emerald-800/80"> — {item.body}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <Link
-          to="/pos/receive-transfers?status=SHIPPED"
-          className="inline-flex shrink-0 items-center justify-center rounded-lg bg-emerald-800 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-900"
-        >
-          Vérifier et réceptionner
-        </Link>
-      </div>
-    </section>
+    <PosAlertBanner
+      icon={<svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="1" y="6" width="13" height="11" rx="1" /><path d="M14 9h4l3 3v5h-7" /><circle cx="6" cy="18" r="2" /><circle cx="17" cy="18" r="2" /></svg>}
+      title={items.length === 1 ? "1 transfert expédié attend votre réception" : `${items.length} transferts expédiés attendent votre réception`}
+      items={items}
+      actionTo="/pos/receive-transfers?status=SHIPPED"
+      actionLabel="Réceptionner"
+    />
   );
 }

@@ -1,36 +1,45 @@
-import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 
-type ButtonVariant = "primary" | "ghost" | "danger";
+import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { buttonClassName, type ButtonSize, type ButtonVariant } from "./button-styles";
+
+export type { ButtonSize, ButtonVariant } from "./button-styles";
+// Compatibilité : ces classes étaient exportées depuis ce fichier.
+export { ghostLinkClassName, linkButtonClassName } from "./button-styles";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant;
+  size?: ButtonSize;
+  /** Affiche un indicateur et désactive le bouton pendant une opération. */
+  loading?: boolean;
+  /** Icône placée avant le libellé. */
+  icon?: ReactNode;
   children: ReactNode;
 };
 
-const variantClasses: Record<ButtonVariant, string> = {
-  primary: "bg-slate-900 text-white hover:bg-slate-800",
-  ghost: "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50",
-  danger: "border border-red-200 bg-red-50 text-red-700 hover:bg-red-100",
-};
-
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = "primary", className = "", children, type = "button", ...props },
+  { variant = "primary", size = "md", loading = false, icon, className = "", children, type = "button", disabled, ...props },
   ref,
 ) {
   return (
     <button
       ref={ref}
       type={type}
-      className={`inline-flex items-center justify-center rounded-lg px-4 py-2 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${variantClasses[variant]} ${className}`}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      className={buttonClassName({ variant, size, className })}
       {...props}
     >
+      {loading ? <Spinner /> : icon}
       {children}
     </button>
   );
 });
 
-export const linkButtonClassName =
-  "inline-flex items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-800";
-
-export const ghostLinkClassName =
-  "inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50";
+export function Spinner({ className = "size-3.5" }: { className?: string }) {
+  return (
+    <span
+      className={`${className} inline-block shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none`}
+      aria-hidden
+    />
+  );
+}

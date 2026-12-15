@@ -192,13 +192,12 @@ export function PurchaseOrderFromSalesPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       {printPayload ? (
         <PurchaseOrderFromSalesPrint payload={printPayload} onPrinted={() => setPrintPayload(null)} />
       ) : null}
 
       <PageHeader
-        eyebrow="Rapports"
         title="Bon de commande (ventes)"
         description="Propose les quantités à commander à partir des ventes enregistrées, avec stock entrepôt en référence."
         actions={
@@ -208,7 +207,7 @@ export function PurchaseOrderFromSalesPage() {
         }
       />
 
-      <div className="flex flex-wrap items-end gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="flex flex-wrap items-end gap-4 rounded-panel border border-line bg-surface p-4">
         <div>
           <label className={filterLabelClassName} htmlFor="po-period">
             Période
@@ -297,7 +296,7 @@ export function PurchaseOrderFromSalesPage() {
           </Button>
         ) : null}
         {reportQuery.data ? (
-          <p className="ml-auto text-xs text-slate-500">
+          <p className="ml-auto text-xs text-fg-muted">
             {periodLabel} · {reportQuery.data.scopeLabel} · Généré le{" "}
             {formatReportGeneratedAt(reportQuery.data.generatedAt)}
           </p>
@@ -307,22 +306,22 @@ export function PurchaseOrderFromSalesPage() {
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
 
       {reportQuery.isLoading ? (
-        <div className="h-48 animate-pulse rounded-xl border border-slate-200 bg-white" />
+        <div className="h-48 animate-pulse rounded-panel border border-line bg-surface" />
       ) : null}
 
       {reportQuery.data ? (
-        <article className="rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="border-b border-slate-200 px-5 py-3.5">
-            <h2 className="text-base font-semibold text-slate-900">{reportQuery.data.scopeLabel}</h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+        <article className="rounded-panel border border-line bg-surface">
+          <div className="border-b border-line px-5 py-3.5">
+            <h2 className="text-base font-semibold text-fg-strong">{reportQuery.data.scopeLabel}</h2>
+            <p className="mt-0.5 text-xs text-fg-muted">
               {lines.length.toLocaleString("fr-FR")} ligne{lines.length > 1 ? "s" : ""} ·{" "}
               {totalOrderQty.toLocaleString("fr-FR")} unités à commander · {formatUsd(totalOrderUsd)} estimés
             </p>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-left text-xs">
+            <table className="ey-table min-w-[720px]">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-slate-500">
+                <tr className="border-b border-line bg-sunken text-fg-muted">
                   <th className="px-4 py-2.5 font-medium">Référence</th>
                   <th className="px-4 py-2.5 font-medium">Produit</th>
                   <th className="px-4 py-2.5 font-medium text-right">Vendu</th>
@@ -332,20 +331,20 @@ export function PurchaseOrderFromSalesPage() {
                   <th className="px-4 py-2.5 font-medium text-right">Total USD</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {lines.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-4 py-10 text-center text-slate-500">
+                    <td colSpan={7} className="px-4 py-10 text-center text-fg-muted">
                       Aucune vente sur cette période, ou aucune quantité à commander avec le calcul choisi.
                     </td>
                   </tr>
                 ) : (
                   slice.map((row) => (
                     <tr key={row.productId}>
-                      <td className="px-4 py-2.5 font-mono text-slate-600">{row.reference}</td>
-                      <td className="px-4 py-2.5 font-medium text-slate-900">{row.name}</td>
-                      <td className="px-4 py-2.5 text-right font-mono tabular-nums">{row.qtySold.toLocaleString("fr-FR")}</td>
-                      <td className="px-4 py-2.5 text-right font-mono tabular-nums text-slate-600">
+                      <td className="px-4 py-2.5 font-mono text-fg-muted">{row.reference}</td>
+                      <td className="px-4 py-2.5 font-medium text-fg-strong">{row.name}</td>
+                      <td className="px-4 py-2.5 text-right tabular-nums">{row.qtySold.toLocaleString("fr-FR")}</td>
+                      <td className="px-4 py-2.5 text-right tabular-nums text-fg-muted">
                         {row.warehouseQty.toLocaleString("fr-FR")}
                       </td>
                       <td className="px-4 py-2.5 text-right">
@@ -355,11 +354,11 @@ export function PurchaseOrderFromSalesPage() {
                           step={1}
                           value={row.orderQty}
                           onChange={(event) => updateLineQty(row.productId, event.target.value)}
-                          className="w-20 rounded-md border border-slate-300 px-2 py-1 text-right font-mono text-sm tabular-nums"
+                          className="w-20 rounded-control border border-line-strong px-2 py-1 text-right text-sm tabular-nums"
                         />
                       </td>
-                      <td className="px-4 py-2.5 text-right font-mono tabular-nums">{formatUsd(row.purchasePriceUsd)}</td>
-                      <td className="px-4 py-2.5 text-right font-mono tabular-nums font-semibold text-slate-900">
+                      <td className="px-4 py-2.5 text-right tabular-nums">{formatUsd(row.purchasePriceUsd)}</td>
+                      <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-fg-strong">
                         {formatUsd(row.lineTotalUsd)}
                       </td>
                     </tr>
@@ -369,7 +368,7 @@ export function PurchaseOrderFromSalesPage() {
             </table>
           </div>
           {lines.length > 0 ? (
-            <div className="border-t border-slate-200 px-5 py-3">
+            <div className="border-t border-line px-5 py-3">
               <Pagination
                 page={page}
                 totalPages={totalPages}

@@ -67,13 +67,13 @@ export function ProductStoreAuthorizations({ productId, canManage }: ProductStor
       description="Cocher une boutique n’écrit pas de stock. Cela ouvre seulement la commercialisation en caisse."
     >
       {storesQuery.isError ? (
-        <p className="text-sm text-red-300">Impossible de charger les boutiques.</p>
+        <p className="text-sm text-danger">Impossible de charger les boutiques.</p>
       ) : storesQuery.isLoading ? (
-        <p className="text-sm text-slate-500">Chargement des boutiques…</p>
+        <p className="text-sm text-fg-muted">Chargement des boutiques…</p>
       ) : items.length === 0 ? (
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-fg-muted">
           Aucune boutique active. Créez-en une dans{" "}
-          <Link to="/admin/stores" className="font-medium text-slate-600 underline-offset-2 hover:underline">
+          <Link to="/admin/stores" className="font-medium text-fg-muted underline-offset-2 hover:underline">
             Réseau → Boutiques
           </Link>
           .
@@ -86,7 +86,7 @@ export function ProductStoreAuthorizations({ productId, canManage }: ProductStor
             return (
               <label
                 key={store.storeId}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-sm text-slate-700"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-panel border border-line bg-sunken px-3 py-2 text-sm text-fg"
               >
                 <span className="flex items-center gap-2">
                   <input
@@ -98,16 +98,16 @@ export function ProductStoreAuthorizations({ productId, canManage }: ProductStor
                     }}
                   />
                   <span>
-                    {store.name} <span className="text-xs text-slate-500">({store.code})</span>
+                    {store.name} <span className="text-xs text-fg-muted">({store.code})</span>
                   </span>
                 </span>
-                {inactive ? <span className="text-[11px] text-amber-200/80">Inactive — déjà autorisée</span> : null}
+                {inactive ? <span className="text-xs text-warn">Inactive — déjà autorisée</span> : null}
               </label>
             );
           })}
         </div>
       )}
-      <p className="mt-3 text-xs text-slate-500">
+      <p className="mt-3 text-xs text-fg-muted">
         {authorizedCount === 0
           ? "Aucune boutique cochée. Un caissier ne verra pas cet article."
           : `${authorizedCount} boutique${authorizedCount > 1 ? "s" : ""} cochée${authorizedCount > 1 ? "s" : ""}.`}

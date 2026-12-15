@@ -23,16 +23,17 @@ export function AdminRailNav({ groups, onNavigate }: MenuVariantProps) {
   }, [pathname]);
 
   return (
-    <div className="flex h-full min-h-0">
+    <div className="ey-nav-plain flex h-full min-h-0">
       <div className="flex w-[4.75rem] shrink-0 flex-col items-center gap-1 overflow-y-auto px-1.5 py-3">
         {groups.map((group) => {
           const active = group.id === selectedId;
           const only = group.items.length === 1 ? group.items[0] : null;
-          const className = `flex w-full flex-col items-center gap-1 rounded-xl px-1 py-2 text-[10px] leading-tight font-medium ${
-            active ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"
+          const className = `relative flex w-full flex-col items-center gap-1 rounded-control px-1 py-2 text-[0.6875rem] leading-tight font-semibold transition-colors ${
+            active ? "bg-nav-active text-nav-strong" : "text-nav-fg hover:bg-nav-hover hover:text-nav-strong"
           }`;
           const inner = (
             <>
+              {active ? <span className="absolute top-2 bottom-2 left-0 w-[3px] rounded-full bg-signal" aria-hidden /> : null}
               <AdminNavGroupIcon groupId={group.id} active={active} />
               <span className="line-clamp-2 text-center">{group.label}</span>
             </>
@@ -58,10 +59,8 @@ export function AdminRailNav({ groups, onNavigate }: MenuVariantProps) {
         })}
       </div>
       {selected && selected.items.length > 1 ? (
-        <div className="flex w-52 min-h-0 flex-col border-l border-slate-200 py-4 pr-3 pl-3">
-          <p className="px-1.5 text-[10px] font-semibold tracking-widest text-slate-500 uppercase">
-            {selected.label}
-          </p>
+        <div className="flex w-56 min-h-0 flex-col border-l border-line py-4 pr-3 pl-3">
+          <p className="px-2.5 text-[0.9375rem] font-[650] text-fg-strong">{selected.label}</p>
           <div className="mt-2 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
             {selected.items.map((item) => (
               <AdminNavItemLink key={item.id} item={item} onNavigate={onNavigate} nested />
@@ -85,13 +84,13 @@ export function AdminTopNav({ groups }: { groups: AdminNavGroup[] }) {
   }, [pathname]);
 
   return (
-    <div className="border-b border-slate-200 bg-white">
+    <div className="ey-nav-plain border-b border-line bg-surface">
       <div className="flex gap-1 overflow-x-auto px-4 py-2 lg:px-8">
         {groups.map((group) => {
           const active = group.id === selectedId;
           const only = group.items.length === 1 ? group.items[0] : null;
-          const className = `shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
-            active ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"
+          const className = `shrink-0 rounded-control px-3 py-1.5 text-sm whitespace-nowrap transition-colors ${
+            active ? "bg-selected font-semibold text-fg-strong" : "font-medium text-fg-muted hover:bg-wash hover:text-fg-strong"
           }`;
           if (only) {
             return (
@@ -108,15 +107,18 @@ export function AdminTopNav({ groups }: { groups: AdminNavGroup[] }) {
         })}
       </div>
       {selected && selected.items.length > 1 ? (
-        <div className="flex gap-1 overflow-x-auto border-t border-slate-100 px-4 py-2 lg:px-8">
+        <div className="flex gap-1 overflow-x-auto border-t border-line px-4 py-2 lg:px-8">
           {selected.items.map((item) => {
             const active = isItemActive(item, pathname);
             return (
               <Link
                 key={item.id}
                 to={item.to}
-                className={`shrink-0 rounded-md px-2.5 py-1 text-xs whitespace-nowrap ${
-                  active ? "bg-slate-100 font-semibold text-slate-900" : "text-slate-600 hover:bg-slate-50"
+                aria-current={active ? "page" : undefined}
+                className={`relative shrink-0 rounded-control px-2.5 py-1.5 text-[0.8125rem] whitespace-nowrap transition-colors ${
+                  active
+                    ? "font-semibold text-fg-strong after:absolute after:inset-x-2.5 after:-bottom-2 after:h-[3px] after:rounded-full after:bg-signal"
+                    : "font-medium text-fg-muted hover:bg-wash hover:text-fg-strong"
                 }`}
               >
                 {item.label}

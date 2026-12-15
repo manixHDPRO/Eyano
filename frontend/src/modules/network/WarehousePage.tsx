@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
+import { Metric, MetricStrip } from "../../components/ui/Money";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { StatusBadge } from "../../components/StatusBadge";
@@ -99,16 +101,16 @@ export function WarehousePage() {
   const showOpsKpis = canStock && dashboard && !dashboardQuery.isError;
 
   return (
-    <div className="space-y-5">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <div>
-        <h2 className="text-base font-semibold text-slate-900">Entrepôt</h2>
-        <p className="mt-0.5 max-w-2xl text-sm leading-relaxed text-slate-500">
+        <h2 className="text-base font-semibold text-fg-strong">Entrepôt</h2>
+        <p className="mt-0.5 max-w-2xl text-sm leading-relaxed text-fg-muted">
           Nœud logistique unique du réseau — référentiel pour réceptions, transferts boutique et valorisation des stocks.
         </p>
       </div>
 
       {showOpsKpis ? (
-        <section className="grid gap-3 sm:grid-cols-3">
+        <MetricStrip>
           <Kpi label="Unités en main" value={formatQty(dashboard.totalUnits)} hint="Stock entrepôt" />
           <Kpi label="Valorisation" value={formatUsd(dashboard.totalValuationUsd)} hint="Prix d’achat" />
           <Kpi
@@ -117,13 +119,13 @@ export function WarehousePage() {
             hint={dashboard.lowStockCount > 0 ? "Sous seuil ou rupture" : "Situation normale"}
             tone={dashboard.lowStockCount > 0 ? "warning" : "neutral"}
           />
-        </section>
+        </MetricStrip>
       ) : null}
 
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
 
       {warehouseQuery.isLoading ? (
-        <p className="text-sm text-slate-500">Chargement de la fiche…</p>
+        <p className="text-sm text-fg-muted">Chargement de la fiche…</p>
       ) : !warehouse ? (
         <Alert tone="error">Aucun entrepôt n’est encore seedé. Relancez le seed structurel.</Alert>
       ) : (
@@ -177,22 +179,22 @@ function WarehouseFormLayout({
 
   return (
     <form className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,18.5rem)] lg:items-start" onSubmit={onSubmit}>
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 bg-gradient-to-br from-slate-50 to-white px-5 py-5 sm:px-6">
+      <section className="overflow-hidden rounded-panel border border-line bg-surface">
+        <div className="border-b border-line bg-gradient-to-br from-slate-50 to-white px-5 py-5 sm:px-6">
           <div className="flex flex-wrap items-start gap-4">
             <WarehouseMonogram code={warehouse.code} inactive={inactive} />
             <div className="min-w-0 flex-1">
-              <h3 className="text-lg font-semibold tracking-tight text-slate-900">{warehouse.name}</h3>
+              <h3 className="text-lg font-semibold tracking-tight text-fg-strong">{warehouse.name}</h3>
               <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                <span className="font-mono text-xs tracking-wide text-slate-500">{warehouse.code}</span>
+                <span className="font-mono text-xs tracking-wide text-fg-muted">{warehouse.code}</span>
                 <StatusBadge
                   label={referentialStatusLabel(warehouse.status)}
                   tone={referentialStatusTone(warehouse.status)}
                 />
               </div>
-              {warehouse.address ? <p className="mt-2 text-sm text-slate-600">{warehouse.address}</p> : null}
+              {warehouse.address ? <p className="mt-2 text-sm text-fg-muted">{warehouse.address}</p> : null}
               {updatedLabel ? (
-                <p className="mt-2 text-[11px] text-slate-400">Dernière mise à jour — {updatedLabel}</p>
+                <p className="mt-2 text-xs text-fg-subtle">Dernière mise à jour — {updatedLabel}</p>
               ) : null}
             </div>
           </div>
@@ -243,11 +245,11 @@ function WarehouseFormLayout({
           </FormSection>
 
           {canManage ? (
-            <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-5">
+            <div className="flex flex-wrap items-center gap-3 border-t border-line pt-5">
               <Button type="submit" disabled={pending}>
                 {pending ? "Enregistrement…" : "Enregistrer la fiche"}
               </Button>
-              <p className="text-xs text-slate-500">Les réceptions et transferts conservent l’identifiant technique.</p>
+              <p className="text-xs text-fg-muted">Les réceptions et transferts conservent l’identifiant technique.</p>
             </div>
           ) : (
             <Alert tone="info">Votre profil peut consulter l’entrepôt, pas modifier la fiche.</Alert>
@@ -257,9 +259,9 @@ function WarehouseFormLayout({
 
       <aside className="space-y-4">
         <QuickLinksCard canManage={canManage} canStock={canStock} />
-        <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-4 text-xs leading-relaxed text-slate-500">
+        <div className="rounded-panel border border-dashed border-line bg-sunken px-4 py-4 text-xs leading-relaxed text-fg-muted">
           Les opérations stock (réceptions, ajustements, expéditions) se font depuis{" "}
-          <strong className="font-medium text-slate-700">Stocks → Entrepôt central</strong>. Cette page ne gère que la fiche
+          <strong className="font-medium text-fg">Stocks → Entrepôt central</strong>. Cette page ne gère que la fiche
           référentielle.
         </div>
       </aside>
@@ -282,20 +284,20 @@ function QuickLinksCard({ canManage, canStock }: { canManage: boolean; canStock:
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div className="border-b border-slate-200 px-4 py-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Aller plus loin</p>
+    <div className="overflow-hidden rounded-panel border border-line bg-surface">
+      <div className="border-b border-line px-4 py-3">
+        <p className="text-xs font-semibold text-fg-muted">Aller plus loin</p>
       </div>
-      <ul className="divide-y divide-slate-100">
+      <ul className="divide-y divide-line">
         {links.map((link) => (
           <li key={link.to}>
             <Link
               to={link.to}
-              className="flex items-center justify-between gap-3 px-4 py-3 text-sm transition hover:bg-slate-50"
+              className="flex items-center justify-between gap-3 px-4 py-3 text-sm transition hover:bg-wash"
             >
               <span>
-                <span className="block font-medium text-slate-900">{link.label}</span>
-                <span className="mt-0.5 block text-[11px] text-slate-500">{link.hint}</span>
+                <span className="block font-medium text-fg-strong">{link.label}</span>
+                <span className="mt-0.5 block text-xs text-fg-muted">{link.hint}</span>
               </span>
               <ChevronIcon />
             </Link>
@@ -310,10 +312,10 @@ function WarehouseMonogram({ code, inactive }: { code: string; inactive: boolean
   const glyph = code.replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase() || "WH";
   return (
     <span
-      className={`grid size-14 shrink-0 place-items-center rounded-2xl font-mono text-xs font-semibold tracking-wide ${
+      className={`grid size-14 shrink-0 place-items-center rounded-panel font-mono text-xs font-semibold tracking-wide ${
         inactive
-          ? "border border-slate-200 bg-slate-100 text-slate-500"
-          : "border border-orange-200/80 bg-gradient-to-br from-slate-900 to-slate-800 text-white shadow-sm"
+          ? "border border-line bg-sunken text-fg-muted"
+          : "border border-warn/25 bg-gradient-to-br from-slate-900 to-slate-800 text-white"
       }`}
       aria-hidden
     >
@@ -326,30 +328,29 @@ function Kpi({
   label,
   value,
   hint,
-  tone = "neutral",
+  emphasize = false,
+  accent = false,
+  tone,
 }: {
   label: string;
-  value: string;
-  hint: string;
-  tone?: "neutral" | "warning";
+  value: ReactNode;
+  hint?: ReactNode;
+  emphasize?: boolean;
+  accent?: boolean;
+  tone?: string;
 }) {
-  const valueClass = tone === "warning" ? "text-amber-900" : "text-slate-900";
-  return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">{label}</p>
-      <p className={`mt-1 font-mono text-xl tabular-nums tracking-tight ${valueClass}`}>{value}</p>
-      <p className="mt-1 text-[11px] text-slate-500">{hint}</p>
-    </div>
-  );
+  // Indicateur du design system : une cellule de MetricStrip.
+  const metricTone =
+    tone === "danger" ? "danger" : tone === "warning" || tone === "warn" ? "warn" : emphasize || accent || tone === "success" ? "success" : "default";
+  return <Metric label={label} value={value ?? "—"} hint={hint} tone={metricTone} />;
 }
-
 function formatQty(value: number): string {
   return new Intl.NumberFormat("fr-FR").format(Math.round(value));
 }
 
 function ChevronIcon() {
   return (
-    <svg className="size-3.5 shrink-0 text-slate-400" viewBox="0 0 16 16" fill="none" aria-hidden>
+    <svg className="size-3.5 shrink-0 text-fg-subtle" viewBox="0 0 16 16" fill="none" aria-hidden>
       <path d="M6 4.5 10.5 8 6 11.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );

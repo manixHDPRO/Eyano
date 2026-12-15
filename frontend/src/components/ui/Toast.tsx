@@ -200,21 +200,20 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: () => vo
   return (
     <div
       role={toast.tone === "error" ? "alert" : "status"}
-      className="eyano-toast pointer-events-auto flex w-full max-w-sm overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_12px_40px_-16px_rgba(15,23,42,0.45)]"
+      className="eyano-toast pointer-events-auto flex w-full max-w-sm overflow-hidden rounded-panel border border-line bg-surface shadow-float"
     >
-      <span className={`w-1.5 shrink-0 ${theme.bar}`} aria-hidden />
-      <div className="flex min-w-0 flex-1 items-start gap-3 px-3.5 py-3">
-        <span className={`mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg ${theme.iconWrap}`}>
+      <div className="flex min-w-0 flex-1 items-start gap-3 px-4 py-3.5">
+        <span className={`mt-0.5 grid size-7 shrink-0 place-items-center rounded-full ${theme.iconWrap}`}>
           <ToastIcon tone={toast.tone} />
         </span>
         <div className="min-w-0 flex-1 pt-0.5">
-          <p className="text-sm font-semibold tracking-tight text-slate-900">{toast.title}</p>
-          <p className="mt-0.5 text-sm leading-relaxed text-slate-700">{toast.message}</p>
+          <p className="text-sm font-semibold text-fg-strong">{toast.title}</p>
+          <p className="mt-0.5 text-[0.8125rem] leading-relaxed text-fg-muted">{toast.message}</p>
         </div>
         <button
           type="button"
           onClick={onDismiss}
-          className="rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+          className="rounded-control p-1 text-fg-subtle transition hover:bg-wash hover:text-fg-strong"
           aria-label="Fermer"
         >
           <svg className="size-4" viewBox="0 0 16 16" fill="none" aria-hidden>
@@ -239,7 +238,7 @@ function ConfirmModal({ dialog, onDismiss }: { dialog: ConfirmDialog; onDismiss:
   }, [dialog, isDanger]);
 
   return createPortal(
-    <div className="eyano-dialog-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]">
+    <div className="eyano-dialog-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4">
       <button
         type="button"
         aria-label="Fermer"
@@ -251,24 +250,24 @@ function ConfirmModal({ dialog, onDismiss }: { dialog: ConfirmDialog; onDismiss:
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={messageId}
-        className="eyano-dialog-panel relative w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_24px_64px_-20px_rgba(15,23,42,0.55)]"
+        className="eyano-dialog-panel relative w-full max-w-md overflow-hidden rounded-dialog border border-line bg-surface shadow-float"
       >
         <div className="px-6 pb-5 pt-6">
           <div className="flex items-start gap-3">
             {isDanger ? (
-              <span className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl bg-red-50 text-red-700 ring-1 ring-red-100">
+              <span className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-full bg-danger-soft text-danger">
                 <ConfirmWarningIcon />
               </span>
             ) : (
-              <span className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-700 ring-1 ring-slate-200">
+              <span className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-full bg-info-soft text-info">
                 <ConfirmInfoIcon />
               </span>
             )}
             <div className="min-w-0 flex-1">
-              <h2 id={titleId} className="text-lg font-semibold tracking-tight text-slate-900">
+              <h2 id={titleId} className="text-lg font-semibold text-fg-strong">
                 {dialog.title}
               </h2>
-              <p id={messageId} className="mt-2 text-[0.9375rem] leading-relaxed text-slate-700">
+              <p id={messageId} className="mt-2 text-[0.9375rem] leading-relaxed text-fg-muted">
                 {dialog.message}
               </p>
             </div>
@@ -345,23 +344,14 @@ function ConfirmInfoIcon() {
   );
 }
 
-function toastTheme(tone: ToastTone): { bar: string; iconWrap: string } {
+function toastTheme(tone: ToastTone): { iconWrap: string } {
   switch (tone) {
     case "success":
-      return {
-        bar: "bg-teal-600",
-        iconWrap: "bg-teal-50 text-teal-700",
-      };
+      return { iconWrap: "bg-success-soft text-success" };
     case "error":
-      return {
-        bar: "bg-red-600",
-        iconWrap: "bg-red-50 text-red-700",
-      };
+      return { iconWrap: "bg-danger-soft text-danger" };
     case "info":
-      return {
-        bar: "bg-sky-600",
-        iconWrap: "bg-sky-50 text-sky-800",
-      };
+      return { iconWrap: "bg-info-soft text-info" };
     default: {
       const unexpected: never = tone;
       return unexpected;

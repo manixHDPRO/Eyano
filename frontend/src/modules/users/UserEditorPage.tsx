@@ -162,37 +162,37 @@ export function UserEditorPage() {
   }
 
   if (userQuery.isLoading) {
-    return <p className="py-16 text-center text-sm text-slate-500">Ouverture de la fiche…</p>;
+    return <p className="py-16 text-center text-sm text-fg-muted">Ouverture de la fiche…</p>;
   }
 
   return (
-    <div className="space-y-5">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <div>
-        <Link to="/admin/users" className="text-sm text-slate-500 transition hover:text-slate-800">
+        <Link to="/admin/users" className="text-sm text-fg-muted transition hover:text-fg-strong">
           ← Retour à Utilisateurs & Rôles
         </Link>
       </div>
 
       {loadError ? <Alert tone="error">{loadError}</Alert> : null}
 
-      <header className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <header className="flex flex-col gap-4 rounded-panel border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-start gap-3 sm:items-center">
           <span
-            className={`grid size-12 shrink-0 place-items-center rounded-xl text-sm font-semibold tracking-wide ${
+            className={`grid size-12 shrink-0 place-items-center rounded-panel text-sm font-semibold tracking-wide ${
               inactive
-                ? "border border-slate-200 bg-slate-100 text-slate-500"
-                : "border border-slate-800/10 bg-slate-900 text-white"
+                ? "border border-line bg-sunken text-fg-muted"
+                : "border border-line bg-ink text-on-ink"
             }`}
             aria-hidden
           >
             {userInitials({ firstName, lastName })}
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">Fiche utilisateur</p>
-            <h1 className="mt-0.5 truncate text-xl font-bold tracking-tight text-slate-900">
+            <p className="text-xs font-medium text-fg-muted">Fiche utilisateur</p>
+            <h1 className="font-wide text-[1.75rem] leading-tight font-[650] tracking-[-0.01em] text-fg-strong sm:text-[2rem] mt-0.5 truncate">
               {userFullName({ firstName, lastName }) || "Utilisateur"}
             </h1>
-            <p className="mt-1 truncate font-mono text-xs text-slate-500">{email || "—"}</p>
+            <p className="mt-1 truncate font-mono text-xs text-fg-muted">{email || "—"}</p>
             {userQuery.data ? (
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <StatusBadge
@@ -202,17 +202,17 @@ export function UserEditorPage() {
                 />
                 {selectedRole ? (
                   <span
-                    className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-medium ${roleChipClassName(selectedRole.code)}`}
+                    className={`inline-flex rounded-full border px-2 py-0.5 text-xs font-medium ${roleChipClassName(selectedRole.code)}`}
                   >
                     {selectedRole.name}
                   </span>
                 ) : null}
                 {targetIsSuperAdmin ? (
-                  <span className="rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-900">
+                  <span className="rounded-control border border-warn/25 bg-warn-soft px-2 py-0.5 text-xs font-medium text-warn">
                     Compte protégé
                   </span>
                 ) : null}
-                <span className="text-[11px] text-slate-400">
+                <span className="text-xs text-fg-subtle">
                   {selectedStoreCount} boutique{selectedStoreCount > 1 ? "s" : ""}
                 </span>
               </div>
@@ -252,7 +252,7 @@ export function UserEditorPage() {
                     required
                     readOnly
                     value={email}
-                    className={`${compactInputClassName} bg-slate-50 text-slate-600`}
+                    className={`${compactInputClassName} bg-sunken text-fg-muted`}
                     autoComplete="email"
                   />
                 </FormField>
@@ -285,14 +285,14 @@ export function UserEditorPage() {
               </div>
             </FormSection>
 
-            <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <div className="border-b border-slate-200 px-5 py-4">
+            <section className="overflow-hidden rounded-panel border border-line bg-surface">
+              <div className="border-b border-line px-5 py-4">
                 <div className="flex flex-wrap items-end justify-between gap-2">
                   <div>
-                    <h2 className="text-sm font-semibold text-slate-900">Boutiques affectées</h2>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <h2 className="text-sm font-semibold text-fg-strong">Boutiques affectées</h2>
+                    <p className="mt-1 text-xs text-fg-muted">
                       Obligatoire pour les caissiers.{" "}
-                      <span className="tabular-nums text-slate-700">
+                      <span className="tabular-nums text-fg">
                         {selectedStoreCount} sélectionnée{selectedStoreCount > 1 ? "s" : ""}.
                       </span>
                     </p>
@@ -301,22 +301,22 @@ export function UserEditorPage() {
               </div>
 
               {storeItems.length === 0 ? (
-                <p className="px-5 py-10 text-center text-sm text-slate-500">
+                <p className="px-5 py-10 text-center text-sm text-fg-muted">
                   Aucune boutique active — créez-en une dans{" "}
-                  <Link to="/admin/stores" className="font-medium text-slate-700 hover:text-slate-900">
+                  <Link to="/admin/stores" className="font-medium text-fg hover:text-fg-strong">
                     Administration → Boutiques
                   </Link>
                   .
                 </p>
               ) : (
-                <ul className="divide-y divide-slate-100">
+                <ul className="divide-y divide-line">
                   {storeItems.map((store) => {
                     const checked = Boolean(selectedStores[store.id]);
                     return (
                       <li
                         key={store.id}
                         className={`flex flex-col gap-2 px-5 py-3 sm:flex-row sm:items-center sm:justify-between ${
-                          checked ? "bg-slate-50/70" : ""
+                          checked ? "bg-sunken" : ""
                         }`}
                       >
                         <label className="flex min-w-0 cursor-pointer items-center gap-3">
@@ -328,25 +328,25 @@ export function UserEditorPage() {
                             className="size-3.5"
                           />
                           <span
-                            className={`grid size-9 shrink-0 place-items-center rounded-lg font-mono text-[10px] font-semibold ${
+                            className={`grid size-9 shrink-0 place-items-center rounded-control font-mono text-[0.6875rem] font-semibold ${
                               checked
-                                ? "bg-slate-900 text-white"
-                                : "border border-slate-200 bg-slate-50 text-slate-500"
+                                ? "bg-ink text-on-ink"
+                                : "border border-line bg-sunken text-fg-muted"
                             }`}
                             aria-hidden
                           >
                             {storeMonogram(store.code)}
                           </span>
                           <span className="min-w-0">
-                            <span className="block truncate text-sm font-medium text-slate-900">{store.name}</span>
-                            <span className="mt-0.5 block truncate text-[11px] text-slate-500">
+                            <span className="block truncate text-sm font-medium text-fg-strong">{store.name}</span>
+                            <span className="mt-0.5 block truncate text-xs text-fg-muted">
                               <span className="font-mono">{store.code}</span>
                               {store.city ? ` · ${store.city}` : ""}
                             </span>
                           </span>
                         </label>
                         {checked ? (
-                          <label className="flex shrink-0 cursor-pointer items-center gap-2 self-end text-xs font-medium text-slate-600 sm:self-center">
+                          <label className="flex shrink-0 cursor-pointer items-center gap-2 self-end text-xs font-medium text-fg-muted sm:self-center">
                             <input
                               type="radio"
                               name="primaryStore"
@@ -372,7 +372,7 @@ export function UserEditorPage() {
           ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-line bg-surface px-4 py-3">
           <Link to="/admin/users" className={ghostLinkClassName}>
             Annuler
           </Link>

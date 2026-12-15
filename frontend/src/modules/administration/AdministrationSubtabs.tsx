@@ -29,7 +29,7 @@ export function AdministrationSubtabs() {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1">
+    <div className="flex flex-wrap items-center gap-1 rounded-control bg-sunken p-1">
       {items.map((item) => (
         <NavLink
           key={item.id}
@@ -37,7 +37,7 @@ export function AdministrationSubtabs() {
           end={item.end}
           className={({ isActive }) => tabClass(isActive)}
         >
-          {renderNavIcon(item.id, "inline-flex size-3.5 shrink-0 items-center justify-center")}
+          {renderNavIcon(item.id, "inline-flex size-4 shrink-0 items-center justify-center")}
           <span>{item.label}</span>
         </NavLink>
       ))}

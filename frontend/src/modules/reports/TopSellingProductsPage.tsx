@@ -79,13 +79,12 @@ export function TopSellingProductsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       {printPayload ? (
         <TopSellingProductsPrint payload={printPayload} onPrinted={() => setPrintPayload(null)} />
       ) : null}
 
       <PageHeader
-        eyebrow="Rapports"
         title="Top ventes par quantité"
         description="Classement des articles les plus vendus pour une boutique, sur la période choisie."
         actions={
@@ -97,7 +96,7 @@ export function TopSellingProductsPage() {
 
       <h1 className="sr-only">Top ventes par quantité — boutique</h1>
 
-      <div className="flex flex-wrap items-end gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="flex flex-wrap items-end gap-4 rounded-panel border border-line bg-surface p-4">
         <div>
           <label className={filterLabelClassName} htmlFor="top-selling-period">
             Période
@@ -117,7 +116,7 @@ export function TopSellingProductsPage() {
         </div>
         <div>
           <label className={filterLabelClassName} htmlFor="top-selling-store">
-            Boutique <span className="text-red-600">*</span>
+            Boutique <span className="text-danger">*</span>
           </label>
           <select
             id="top-selling-store"
@@ -143,7 +142,7 @@ export function TopSellingProductsPage() {
           Imprimer le classement
         </button>
         {reportQuery.data ? (
-          <p className="ml-auto text-xs text-slate-500">
+          <p className="ml-auto text-xs text-fg-muted">
             {periodLabel} · Généré le {formatReportGeneratedAt(reportQuery.data.generatedAt)}
           </p>
         ) : null}
@@ -156,25 +155,25 @@ export function TopSellingProductsPage() {
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
 
       {storeId && reportQuery.isLoading ? (
-        <div className="h-48 animate-pulse rounded-xl border border-slate-200 bg-white" />
+        <div className="h-48 animate-pulse rounded-panel border border-line bg-surface" />
       ) : null}
 
       {storeId && reportQuery.data ? (
-        <article className="rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="border-b border-slate-200 px-5 py-3.5">
-            <h2 className="text-base font-semibold text-slate-900">
+        <article className="rounded-panel border border-line bg-surface">
+          <div className="border-b border-line px-5 py-3.5">
+            <h2 className="text-base font-semibold text-fg-strong">
               {reportQuery.data.store.code} — {reportQuery.data.store.name}
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-fg-muted">
               {items.length.toLocaleString("fr-FR")} produit{items.length > 1 ? "s" : ""} ·{" "}
               {reportQuery.data.totalQtySold.toLocaleString("fr-FR")} unités vendues · CA{" "}
               {formatUsd(reportQuery.data.totalRevenueUsd)}
             </p>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-left text-xs">
+            <table className="ey-table min-w-[560px]">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-slate-500">
+                <tr className="border-b border-line bg-sunken text-fg-muted">
                   <th className="w-12 px-4 py-2.5 font-medium">#</th>
                   <th className="px-4 py-2.5 font-medium">Référence</th>
                   <th className="px-4 py-2.5 font-medium">Produit</th>
@@ -183,26 +182,26 @@ export function TopSellingProductsPage() {
                   <th className="px-4 py-2.5 font-medium text-right">Marge USD</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {items.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-10 text-center text-slate-500">
+                    <td colSpan={6} className="px-4 py-10 text-center text-fg-muted">
                       Aucune vente enregistrée sur cette période pour cette boutique.
                     </td>
                   </tr>
                 ) : (
                   slice.map((row, index) => (
                     <tr key={row.productId}>
-                      <td className="px-4 py-2.5 font-mono tabular-nums text-slate-500">
+                      <td className="px-4 py-2.5 tabular-nums text-fg-muted">
                         {(page - 1) * 20 + index + 1}
                       </td>
-                      <td className="px-4 py-2.5 font-mono text-slate-600">{row.reference}</td>
-                      <td className="px-4 py-2.5 font-medium text-slate-900">{row.name}</td>
-                      <td className="px-4 py-2.5 text-right font-mono text-base font-semibold tabular-nums text-slate-900">
+                      <td className="px-4 py-2.5 font-mono text-fg-muted">{row.reference}</td>
+                      <td className="px-4 py-2.5 font-medium text-fg-strong">{row.name}</td>
+                      <td className="px-4 py-2.5 text-right text-base font-semibold tabular-nums text-fg-strong">
                         {row.qtySold.toLocaleString("fr-FR")}
                       </td>
-                      <td className="px-4 py-2.5 text-right font-mono tabular-nums">{formatUsd(row.revenueUsd)}</td>
-                      <td className="px-4 py-2.5 text-right font-mono tabular-nums text-emerald-800">
+                      <td className="px-4 py-2.5 text-right tabular-nums">{formatUsd(row.revenueUsd)}</td>
+                      <td className="px-4 py-2.5 text-right tabular-nums text-success">
                         {formatUsd(row.marginUsd)}
                       </td>
                     </tr>
@@ -212,7 +211,7 @@ export function TopSellingProductsPage() {
             </table>
           </div>
           {items.length > 0 ? (
-            <div className="border-t border-slate-200 px-5 py-3">
+            <div className="border-t border-line px-5 py-3">
               <Pagination page={page} totalPages={totalPages} totalItems={totalItems} onPageChange={setPage} itemLabel="produits" />
             </div>
           ) : null}

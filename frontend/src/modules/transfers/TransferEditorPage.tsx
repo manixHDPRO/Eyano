@@ -4,7 +4,9 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { StatusBadge } from "../../components/StatusBadge";
 import { Alert } from "../../components/ui/Alert";
 import { Button, ghostLinkClassName } from "../../components/ui/Button";
-import { FormField, inputClassName } from "../../components/ui/FormField";
+import { EmptyState } from "../../components/ui/EmptyState";
+import { FormField, inputClassName, textareaClassName } from "../../components/ui/FormField";
+import { fieldClassName } from "../../components/ui/form-styles";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { useToast } from "../../components/ui/Toast";
 import { formatApiErrorMessage } from "../../lib/api/errors";
@@ -381,22 +383,17 @@ export function TransferEditorPage() {
     !canReceiveThisTransfer;
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6 pb-4">
       {shipPrintPayload ? (
         <TransferShipPrint payload={shipPrintPayload} onPrinted={() => setShipPrintPayload(null)} />
       ) : null}
       <PageHeader
-        eyebrow="Stocks"
         title={title}
         description={pageDescription}
         actions={
           <>
             {canReceiveThisTransfer ? (
-              <Button
-                disabled={receiveMutation.isPending}
-                className="bg-emerald-800 hover:bg-emerald-900"
-                onClick={() => setShowReceiveModal(true)}
-              >
+              <Button disabled={receiveMutation.isPending} onClick={() => setShowReceiveModal(true)}>
                 Confirmer la réception
               </Button>
             ) : null}
@@ -413,7 +410,7 @@ export function TransferEditorPage() {
         <div className="flex flex-wrap items-center gap-3">
           <StatusBadge label={transferStatusLabel(detailQuery.data.status)} tone={transferStatusTone(detailQuery.data.status)} />
           {detailQuery.data.hasVariance ? <StatusBadge label="Écart signalé" tone="danger" /> : null}
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-fg-muted">
             Créé par {personName(detailQuery.data.createdBy)}
             {detailQuery.data.validatedBy ? ` · validé par ${personName(detailQuery.data.validatedBy)}` : ""}
           </p>
@@ -421,28 +418,24 @@ export function TransferEditorPage() {
       ) : null}
 
       {canReceiveThisTransfer ? (
-        <section className="flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/90 p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <section className="flex flex-col gap-3 rounded-panel border border-success/25 bg-success-soft p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-sm font-semibold text-emerald-950">Expédition reçue en boutique ?</p>
-            <p className="mt-0.5 text-xs leading-relaxed text-emerald-900/90">
+            <p className="text-sm font-semibold text-success">Expédition reçue en boutique ?</p>
+            <p className="mt-0.5 text-[0.8125rem] leading-relaxed text-fg">
               En tant que réceptionnaire, contrôlez les quantités expédiées vers{" "}
               <span className="font-medium">{detailQuery.data?.store.name}</span> puis confirmez pour mettre à jour le
               stock.
             </p>
           </div>
-          <Button
-            disabled={receiveMutation.isPending}
-            className="shrink-0 bg-emerald-800 px-5 py-2.5 hover:bg-emerald-900"
-            onClick={() => setShowReceiveModal(true)}
-          >
+          <Button size="lg" disabled={receiveMutation.isPending} onClick={() => setShowReceiveModal(true)}>
             Confirmer la réception
           </Button>
         </section>
       ) : null}
 
       <section className="grid gap-4 lg:grid-cols-12">
-        <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 lg:col-span-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Trajet</p>
+        <div className="flex flex-col gap-4 self-start rounded-panel border border-line bg-surface p-5 lg:col-span-4">
+          <h2 className="text-[1.0625rem] font-[650] text-fg-strong">Trajet</h2>
           <FormField label="Entrepôt source" htmlFor="transfer-warehouse">
             <select
               id="transfer-warehouse"
@@ -459,8 +452,10 @@ export function TransferEditorPage() {
               ))}
             </select>
           </FormField>
-          <div className="flex justify-center text-slate-500" aria-hidden>
-            ↓
+          <div className="-my-1 flex justify-center text-signal-fg" aria-hidden>
+            <svg className="size-5" viewBox="0 0 24 24" fill="none">
+              <path d="M12 5v14M6 13l6 6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </div>
           <FormField
             label="Boutique destinataire"
@@ -491,7 +486,7 @@ export function TransferEditorPage() {
               value={note}
               disabled={!isDraft}
               onChange={(event) => setNote(event.target.value)}
-              className={inputClassName}
+              className={textareaClassName}
               rows={3}
             />
           </FormField>
@@ -500,12 +495,12 @@ export function TransferEditorPage() {
           ) : null}
         </div>
 
-        <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 lg:col-span-8">
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Lignes</p>
+        <div className="flex min-w-0 flex-col gap-4 rounded-panel border border-line bg-surface p-5 lg:col-span-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-[1.0625rem] font-[650] text-fg-strong">Articles</h2>
             {isDraft && storeId && warehouseId ? (
-              <p className="text-xs text-slate-500">
-                Recherchez un article autorisé avec stock entrepôt &gt; 0 — le disponible s’affiche.
+              <p className="text-xs text-fg-muted">
+                Seuls les articles autorisés et disponibles à l’entrepôt sont proposés.
               </p>
             ) : null}
           </div>
@@ -524,20 +519,20 @@ export function TransferEditorPage() {
           ) : null}
 
           {isDraft && catalogQuery.data?.items.length ? (
-            <ul className="overflow-hidden rounded-xl border border-slate-200 bg-black/25">
+            <ul className="-mt-2 divide-y divide-line overflow-hidden rounded-panel border border-line bg-surface shadow-float">
               {catalogQuery.data.items.map((product) => (
                 <li key={product.productId}>
                   <button
                     type="button"
-                    className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-sm hover:bg-slate-100"
+                    className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-sm hover:bg-wash"
                     onClick={() => addProduct(product)}
                   >
                     <span>
-                      <span className="font-mono text-xs text-slate-500">{product.reference}</span>
-                      <span className="ml-2 text-slate-900">{product.name}</span>
+                      <span className="font-mono text-xs text-fg-muted">{product.reference}</span>
+                      <span className="ml-2 text-fg-strong">{product.name}</span>
                     </span>
-                    <span className={`text-xs tabular-nums ${product.quantityAvailable > 0 ? "text-emerald-300" : "text-red-300"}`}>
-                      Dispo {product.quantityAvailable}
+                    <span className={`text-xs font-semibold tabular-nums ${product.quantityAvailable > 0 ? "text-success" : "text-danger"}`}>
+                      {product.quantityAvailable} disponible(s)
                     </span>
                   </button>
                 </li>
@@ -545,24 +540,28 @@ export function TransferEditorPage() {
             </ul>
           ) : null}
 
-          <div className="overflow-x-auto">
+          <div className="-mx-5 overflow-x-auto border-y border-line">
             {isDraft ? (
-              <table className="w-full min-w-[28rem] text-sm">
+              <table className="ey-table min-w-[28rem]">
                 <thead>
-                  <tr className="text-left text-[11px] uppercase tracking-wide text-slate-500">
-                    <th className="pb-2">Produit</th>
-                    <th className="w-24 pb-2">Demandé</th>
-                    <th className="w-16 pb-2" />
+                  <tr>
+                    <th scope="col">Article</th>
+                    <th scope="col" className="w-32 is-num">
+                      Quantité demandée
+                    </th>
+                    <th scope="col" className="w-20">
+                      <span className="sr-only">Actions</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {pagedDraftLines.map((line) => (
-                    <tr key={line.productId} className="border-t border-slate-100">
-                      <td className="py-2.5">
-                        <p className="font-mono text-xs text-slate-500">{line.productReference}</p>
-                        <p className="text-slate-900">{line.productName}</p>
+                    <tr key={line.productId}>
+                      <td>
+                        <p className="font-semibold text-fg-strong">{line.productName}</p>
+                        <p className="font-mono text-[0.6875rem] text-fg-muted">{line.productReference}</p>
                       </td>
-                      <td className="py-2.5">
+                      <td className="is-num">
                         <input
                           type="number"
                           min={1}
@@ -576,13 +575,14 @@ export function TransferEditorPage() {
                               ),
                             )
                           }
-                          className={inputClassName}
+                          className={`${fieldClassName} ml-auto w-24 text-right tabular-nums`}
+                          aria-label={`Quantité demandée pour ${line.productName}`}
                         />
                       </td>
-                      <td className="py-2.5 text-right">
+                      <td className="text-right">
                         <button
                           type="button"
-                          className="text-xs text-red-300 hover:underline"
+                          className="rounded-control px-2 py-1 text-[0.8125rem] font-semibold text-danger hover:bg-danger-soft"
                           onClick={() =>
                             setLines((current) => current.filter((item) => item.productId !== line.productId))
                           }
@@ -595,14 +595,22 @@ export function TransferEditorPage() {
                 </tbody>
               </table>
             ) : (
-              <table className="w-full min-w-[32rem] text-sm">
+              <table className="ey-table min-w-[32rem]">
                 <thead>
-                  <tr className="text-left text-[11px] uppercase tracking-wide text-slate-500">
-                    <th className="pb-2">Produit</th>
-                    <th className="w-24 pb-2">Demandé</th>
-                    <th className="w-24 pb-2">Expédié</th>
-                    <th className="w-28 pb-2">Reçu</th>
-                    <th className="w-24 pb-2">Écart</th>
+                  <tr>
+                    <th scope="col">Article</th>
+                    <th scope="col" className="is-num">
+                      Demandé
+                    </th>
+                    <th scope="col" className="is-num">
+                      Expédié
+                    </th>
+                    <th scope="col" className="is-num">
+                      Reçu
+                    </th>
+                    <th scope="col" className="is-num">
+                      Écart
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -611,14 +619,14 @@ export function TransferEditorPage() {
                     const received = isReceiving ? Number(receivedQty[line.productId] ?? 0) : line.quantityReceived;
                     const variance = isReceiving || status === "RECEIVED" ? received - line.quantityShipped : null;
                     return (
-                      <tr key={line.productId} className="border-t border-slate-100">
-                        <td className="py-2.5">
-                          <p className="font-mono text-xs text-slate-500">{line.productReference}</p>
-                          <p className="text-slate-900">{line.productName}</p>
+                      <tr key={line.productId}>
+                        <td>
+                          <p className="font-semibold text-fg-strong">{line.productName}</p>
+                          <p className="font-mono text-[0.6875rem] text-fg-muted">{line.productReference}</p>
                         </td>
-                        <td className="py-2.5 tabular-nums">{line.quantityRequested}</td>
-                        <td className="py-2.5 tabular-nums text-slate-600">{line.quantityShipped}</td>
-                        <td className="py-2.5">
+                        <td className="is-num">{line.quantityRequested}</td>
+                        <td className="is-num">{line.quantityShipped}</td>
+                        <td className="is-num">
                           {isReceiving && canReceive ? (
                             <input
                               type="number"
@@ -630,17 +638,18 @@ export function TransferEditorPage() {
                                   [line.productId]: Number(event.target.value),
                                 }))
                               }
-                              className={inputClassName}
+                              className={`${fieldClassName} ml-auto w-24 text-right tabular-nums`}
+                              aria-label={`Quantité reçue pour ${line.productName}`}
                             />
                           ) : (
-                            <span className="tabular-nums">{line.quantityReceived}</span>
+                            <span>{line.quantityReceived}</span>
                           )}
                         </td>
-                        <td className="py-2.5">
+                        <td className="is-num font-semibold">
                           {variance === null ? (
-                            <span className="text-slate-600">—</span>
+                            <span className="font-normal text-fg-subtle">—</span>
                           ) : (
-                            <span className={`tabular-nums ${variance === 0 ? "text-emerald-300" : "text-amber-300"}`}>
+                            <span className={variance === 0 ? "text-success" : "text-warn"}>
                               {variance > 0 ? `+${variance}` : variance}
                             </span>
                           )}
@@ -653,7 +662,7 @@ export function TransferEditorPage() {
             )}
           </div>
           {isDraft && lines.length > 0 ? (
-            <div className="mt-3">
+            <div>
               <Pagination
                 page={draftLinesPage}
                 totalPages={draftLinesTotalPages}
@@ -664,7 +673,7 @@ export function TransferEditorPage() {
             </div>
           ) : null}
           {!isDraft && transferItems.length > 0 ? (
-            <div className="mt-3">
+            <div>
               <Pagination
                 page={transferItemsPage}
                 totalPages={transferItemsTotalPages}
@@ -675,11 +684,15 @@ export function TransferEditorPage() {
             </div>
           ) : null}
           {lines.length === 0 && isDraft ? (
-            <p className="text-sm text-slate-500">
-              {!storeId
-                ? "Choisissez d’abord la boutique, puis ajoutez des articles autorisés."
-                : "Aucun article pour l’instant. Recherchez un produit déjà autorisé dans cette boutique — le disponible entrepôt s’affiche."}
-            </p>
+            <EmptyState
+              compact
+              title={!storeId ? "Choisissez d’abord la boutique destinataire" : "Aucun article pour l’instant"}
+              description={
+                !storeId
+                  ? "Les articles proposés dépendent des autorisations de la boutique."
+                  : "Recherchez un produit autorisé dans cette boutique : son stock disponible à l’entrepôt s’affiche."
+              }
+            />
           ) : null}
 
           {!cashierReceiveOnly &&
@@ -700,13 +713,9 @@ export function TransferEditorPage() {
         </div>
       </section>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+      <div className="sticky bottom-3 z-10 flex flex-wrap items-center gap-3 rounded-panel border border-line bg-surface p-3 shadow-float sm:p-4">
         {canReceiveThisTransfer ? (
-          <Button
-            disabled={receiveMutation.isPending}
-            className="bg-emerald-800 hover:bg-emerald-900"
-            onClick={() => setShowReceiveModal(true)}
-          >
+          <Button disabled={receiveMutation.isPending} onClick={() => setShowReceiveModal(true)}>
             Confirmer la réception
           </Button>
         ) : null}
@@ -736,18 +745,18 @@ export function TransferEditorPage() {
 
         {status === "VALIDATED" && canShip ? (
           <>
-            <Button disabled={prepareMutation.isPending} onClick={() => void prepareMutation.mutateAsync()}>
+            <Button variant="secondary" disabled={prepareMutation.isPending} onClick={() => void prepareMutation.mutateAsync()}>
               Passer en préparation
             </Button>
             <Button disabled={shipMutation.isPending} onClick={() => void handleShip()}>
-              Expédier (déduire entrepôt)
+              Expédier (déduire de l’entrepôt)
             </Button>
           </>
         ) : null}
 
         {status === "PREPARING" && canShip ? (
           <Button disabled={shipMutation.isPending} onClick={() => void handleShip()}>
-            Expédier (déduire entrepôt)
+            Expédier (déduire de l’entrepôt)
           </Button>
         ) : null}
 
@@ -766,11 +775,12 @@ export function TransferEditorPage() {
                 value={cancelReason}
                 onChange={(event) => setCancelReason(event.target.value)}
                 placeholder="Motif d’annulation"
-                className={`${inputClassName} max-w-xs`}
+                aria-label="Motif d’annulation"
+                className={`${fieldClassName} w-full max-w-xs`}
               />
             )}
             <Button variant="danger" disabled={cancelMutation.isPending} onClick={() => void handleCancel()}>
-              Annuler
+              Annuler le transfert
             </Button>
           </div>
         ) : null}

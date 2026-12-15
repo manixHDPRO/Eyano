@@ -62,33 +62,33 @@ export function AdministrationSystemPage() {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-fg-muted">
         État du serveur Eyano et sauvegardes PostgreSQL (fichiers compressés, rétention 30 jours).
       </p>
 
       {settingsError ? <Alert tone="error">{settingsError}</Alert> : null}
 
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="text-sm font-semibold text-slate-900">Santé technique</h2>
-        <p className="mt-0.5 text-xs text-slate-500">Vérification automatique toutes les 60 secondes sur cette page.</p>
+      <section className="rounded-panel border border-line bg-surface p-5">
+        <h2 className="text-sm font-semibold text-fg-strong">Santé technique</h2>
+        <p className="mt-0.5 text-xs text-fg-muted">Vérification automatique toutes les 60 secondes sur cette page.</p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <StatusBadge label={apiLabel} tone={apiTone} />
           {healthQuery.data?.database.status === "up" ? (
-            <span className="text-sm text-slate-600">
-              PostgreSQL — <span className="font-mono tabular-nums">{healthQuery.data.database.latencyMs ?? "—"} ms</span>
+            <span className="text-sm text-fg-muted">
+              PostgreSQL — <span className="tabular-nums">{healthQuery.data.database.latencyMs ?? "—"} ms</span>
             </span>
           ) : healthQuery.data?.database.status === "down" ? (
-            <span className="text-sm font-medium text-red-700">Base de données injoignable</span>
+            <span className="text-sm font-medium text-danger">Base de données injoignable</span>
           ) : null}
         </div>
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <section className="rounded-panel border border-line bg-surface p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">Sauvegarde PostgreSQL</h2>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Dump compressé (.sql.gz). En production, complétez avec le cron <code className="font-mono text-[11px]">backup-postgres.sh</code>.
+            <h2 className="text-sm font-semibold text-fg-strong">Sauvegarde PostgreSQL</h2>
+            <p className="mt-0.5 text-xs text-fg-muted">
+              Dump compressé (.sql.gz). En production, complétez avec le cron <code className="font-mono text-xs">backup-postgres.sh</code>.
             </p>
           </div>
           {canRunBackup ? (
@@ -105,7 +105,7 @@ export function AdministrationSystemPage() {
           <BackupStatusPanel backup={backup} loading={settingsQuery.isLoading} />
         </div>
         {!canRunBackup ? (
-          <p className="mt-3 text-xs text-slate-500">
+          <p className="mt-3 text-xs text-fg-muted">
             Seuls les profils avec permission « paramètres critiques » peuvent lancer une sauvegarde manuelle.
           </p>
         ) : null}
@@ -116,12 +116,12 @@ export function AdministrationSystemPage() {
 
 function BackupStatusPanel({ backup, loading }: { backup: BackupStatusSnapshot | null; loading: boolean }) {
   if (loading) {
-    return <p className="text-sm text-slate-500">Lecture de l’état…</p>;
+    return <p className="text-sm text-fg-muted">Lecture de l’état…</p>;
   }
 
   if (!backup) {
     return (
-      <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+      <div className="rounded-control border border-dashed border-line bg-sunken px-4 py-3 text-sm text-fg-muted">
         Aucune sauvegarde enregistrée pour l’instant. Lancez une sauvegarde manuelle ou configurez{" "}
         <code className="font-mono text-xs">BACKUP_STATUS_FILE</code> sur le VPS après le cron.
       </div>
@@ -129,11 +129,11 @@ function BackupStatusPanel({ backup, loading }: { backup: BackupStatusSnapshot |
   }
 
   const tone = backup.stale
-    ? "border-amber-200 bg-amber-50 text-amber-900"
-    : "border-emerald-200 bg-emerald-50 text-emerald-900";
+    ? "border-warn/25 bg-warn-soft text-warn"
+    : "border-success/25 bg-success-soft text-success";
 
   return (
-    <div className={`rounded-lg border px-4 py-3 text-sm ${tone}`}>
+    <div className={`rounded-control border px-4 py-3 text-sm ${tone}`}>
       <p className="font-semibold">Dernière sauvegarde réussie</p>
       <p className="mt-1">
         {backup.lastSuccessAt
@@ -147,7 +147,7 @@ function BackupStatusPanel({ backup, loading }: { backup: BackupStatusSnapshot |
         ) : null}
       </p>
       {backup.stale ? (
-        <p className="mt-1 text-amber-800">Alerte : aucune sauvegarde récente (plus de 36 h).</p>
+        <p className="mt-1 text-warn">Alerte : aucune sauvegarde récente (plus de 36 h).</p>
       ) : null}
     </div>
   );

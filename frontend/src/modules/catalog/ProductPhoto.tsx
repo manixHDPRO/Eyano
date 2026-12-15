@@ -2,24 +2,26 @@ type ProductPhotoProps = {
   url: string | null;
   name: string;
   className?: string;
+  /** "contain" montre la photo entière (bandes neutres si le format diffère du cadre). */
+  fit?: "cover" | "contain";
 };
 
-export function ProductPhoto({ url, name, className = "" }: ProductPhotoProps) {
+export function ProductPhoto({ url, name, className = "", fit = "cover" }: ProductPhotoProps) {
   if (url) {
     return (
       <img
         src={url}
         alt={name}
-        className={`h-full w-full object-cover ${className}`}
+        className={`h-full w-full ${fit === "contain" ? "object-contain" : "object-cover"} ${className}`}
       />
     );
   }
 
   return (
-    <div className={`grid h-full w-full place-items-center bg-gradient-to-br from-white to-[var(--color-eyano-ink)] ${className}`}>
-      <span className="flex flex-col items-center gap-2 text-slate-600/70">
+    <div className={`grid h-full w-full place-items-center bg-sunken ${className}`}>
+      <span className="flex flex-col items-center gap-2 text-fg-subtle">
         <PackageIcon />
-        <span className="text-[10px] font-medium uppercase tracking-widest text-slate-500">Sans visuel</span>
+        <span className="text-xs font-medium text-fg-muted">Sans visuel</span>
       </span>
     </div>
   );

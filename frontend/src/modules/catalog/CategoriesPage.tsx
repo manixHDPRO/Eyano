@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useState, type FormEvent } from "react";
+import type { ReactNode } from "react";
+import { Metric, MetricStrip } from "../../components/ui/Money";
 import { Link } from "react-router-dom";
 import { StatusBadge } from "../../components/StatusBadge";
 import { Alert } from "../../components/ui/Alert";
@@ -202,9 +204,8 @@ export function CategoriesPage() {
       : "Sélectionnez une catégorie";
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <PageHeader
-        eyebrow="Catalogue"
         title="Catégories"
         description="Deux niveaux seulement : une famille, puis ses feuilles. Les produits se classent exclusivement sur une feuille."
         actions={
@@ -214,39 +215,39 @@ export function CategoriesPage() {
         }
       />
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <MetricStrip>
         <StatCard label="Familles" value={stats?.roots} />
         <StatCard label="Sous-catégories" value={stats?.children} />
         <StatCard label="Feuilles actives" value={stats?.leaves} hint="Rattachement produits" />
         <StatCard label="Archivées" value={stats?.archived} />
-      </section>
+      </MetricStrip>
 
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
 
       <div className="grid gap-4 xl:grid-cols-[minmax(280px,0.9fr)_minmax(0,1.2fr)]">
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-lg shadow-sm">
+        <section className="rounded-panel border border-line bg-surface p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-slate-900">Arborescence</h2>
+            <h2 className="text-sm font-semibold text-fg-strong">Arborescence</h2>
             <div className="flex flex-wrap items-center gap-2">
               {items.some((root) => root.children.length > 0) ? (
                 <>
                   <button
                     type="button"
                     onClick={expandAllRoots}
-                    className="rounded-md px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    className="rounded-control px-2 py-1 text-xs font-medium text-fg-muted hover:bg-wash hover:text-fg-strong"
                   >
                     Tout déplier
                   </button>
                   <button
                     type="button"
                     onClick={collapseAllRoots}
-                    className="rounded-md px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    className="rounded-control px-2 py-1 text-xs font-medium text-fg-muted hover:bg-wash hover:text-fg-strong"
                   >
                     Tout replier
                   </button>
                 </>
               ) : null}
-              <label className="flex items-center gap-2 text-xs text-slate-500">
+              <label className="flex items-center gap-2 text-xs text-fg-muted">
                 <input
                   type="checkbox"
                   checked={showArchived}
@@ -258,11 +259,11 @@ export function CategoriesPage() {
             </div>
           </div>
           {treeQuery.isLoading ? (
-            <p className="px-2 py-10 text-center text-sm text-slate-500">Chargement de l’arbre…</p>
+            <p className="px-2 py-10 text-center text-sm text-fg-muted">Chargement de l’arbre…</p>
           ) : items.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-300 px-4 py-10 text-center">
-              <p className="font-medium text-slate-900">Aucune famille pour l’instant</p>
-              <p className="mt-1 text-sm text-slate-400">Créez « Boissons », puis une feuille « Eaux ».</p>
+            <div className="rounded-panel border border-dashed border-line-strong px-4 py-10 text-center">
+              <p className="font-medium text-fg-strong">Aucune famille pour l’instant</p>
+              <p className="mt-1 text-sm text-fg-subtle">Créez « Boissons », puis une feuille « Eaux ».</p>
             </div>
           ) : (
             <ul className="space-y-1">
@@ -281,12 +282,12 @@ export function CategoriesPage() {
           )}
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-5 shadow-lg shadow-sm">
+        <section className="rounded-panel border border-line bg-gradient-to-br from-slate-50 to-white p-5">
           {!draft && !selected ? (
             <div className="grid min-h-72 place-items-center text-center">
               <div>
-                <p className="text-lg font-medium text-slate-900">Construisez le rayon</p>
-                <p className="mx-auto mt-2 max-w-sm text-sm text-slate-400">
+                <p className="text-lg font-medium text-fg-strong">Construisez le rayon</p>
+                <p className="mx-auto mt-2 max-w-sm text-sm text-fg-subtle">
                   Une famille peut recevoir des produits tant qu’elle n’a pas de sous-catégorie. Dès qu’une feuille existe,
                   les articles y descendent.
                 </p>
@@ -296,12 +297,12 @@ export function CategoriesPage() {
             <form className="space-y-5" onSubmit={onSubmit}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-slate-600">
+                  <p className="text-xs font-medium text-fg-muted">
                     {draft ? "Création" : selected?.depth === 1 ? "Famille" : "Feuille"}
                   </p>
-                  <h2 className="mt-1 text-xl font-semibold text-slate-900">{inspectorTitle}</h2>
+                  <h2 className="mt-1 text-xl font-semibold text-fg-strong">{inspectorTitle}</h2>
                   {selected && !draft ? (
-                    <p className="mt-1 font-mono text-xs text-slate-500">{selected.slug}</p>
+                    <p className="mt-1 font-mono text-xs text-fg-muted">{selected.slug}</p>
                   ) : null}
                 </div>
                 {selected && !draft ? (
@@ -336,22 +337,22 @@ export function CategoriesPage() {
               </div>
 
               {selected && !draft ? (
-                <div className="flex flex-wrap gap-2 text-xs text-slate-400">
-                  <span className="rounded-full border border-slate-200 px-2.5 py-1">
+                <div className="flex flex-wrap gap-2 text-xs text-fg-subtle">
+                  <span className="rounded-full border border-line px-2.5 py-1">
                     {selected.productCount} produit{selected.productCount > 1 ? "s" : ""}
                   </span>
-                  <span className="rounded-full border border-slate-200 px-2.5 py-1">
+                  <span className="rounded-full border border-line px-2.5 py-1">
                     {selected.activeProductCount} actif{selected.activeProductCount > 1 ? "s" : ""}
                   </span>
                   {selected.childCount === 0 ? (
                     <Link
                       to={`/admin/products?categoryId=${selected.id}`}
-                      className="rounded-full border border-slate-200 px-2.5 py-1 text-slate-600 hover:bg-slate-100"
+                      className="rounded-full border border-line px-2.5 py-1 text-fg-muted hover:bg-wash"
                     >
                       Voir les produits
                     </Link>
                   ) : (
-                    <span className="rounded-full border border-slate-200 px-2.5 py-1">
+                    <span className="rounded-full border border-line px-2.5 py-1">
                       {selected.childCount} sous-catégorie{selected.childCount > 1 ? "s" : ""}
                     </span>
                   )}
@@ -452,10 +453,10 @@ function TreeNode({
   return (
     <li>
       <div
-        className={`group flex items-center gap-2 rounded-xl border px-3 py-2.5 transition ${
+        className={`group flex items-center gap-2 rounded-panel border px-3 py-2.5 transition ${
           selected
-            ? "border-slate-200 bg-slate-100"
-            : "border-transparent hover:border-slate-200 hover:bg-slate-50"
+            ? "border-line bg-sunken"
+            : "border-transparent hover:border-line hover:bg-wash"
         } ${archived ? "opacity-60" : ""}`}
       >
         {isFamily && hasChildren ? (
@@ -464,7 +465,7 @@ function TreeNode({
             aria-expanded={!collapsed}
             aria-label={collapsed ? `Déplier ${node.name}` : `Replier ${node.name}`}
             onClick={() => onToggleRoot(node.id)}
-            className="grid size-7 shrink-0 place-items-center rounded-lg text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-800"
+            className="grid size-7 shrink-0 place-items-center rounded-control text-fg-muted transition hover:bg-wash hover:text-fg-strong"
           >
             <svg
               className={`size-4 transition-transform ${collapsed ? "" : "rotate-90"}`}
@@ -485,8 +486,8 @@ function TreeNode({
           <span className="size-7 shrink-0" aria-hidden />
         ) : null}
         <button type="button" onClick={() => onSelect(node)} className="min-w-0 flex-1 text-left">
-          <span className="block truncate text-sm font-medium text-slate-900">{node.name}</span>
-          <span className="mt-0.5 block text-[11px] text-slate-500">
+          <span className="block truncate text-sm font-medium text-fg-strong">{node.name}</span>
+          <span className="mt-0.5 block text-xs text-fg-muted">
             {node.childCount > 0
               ? `${node.childCount} feuille${node.childCount > 1 ? "s" : ""}`
               : `${node.productCount} produit${node.productCount > 1 ? "s" : ""}`}
@@ -497,14 +498,14 @@ function TreeNode({
             type="button"
             title="Ajouter une sous-catégorie"
             onClick={() => onAddChild(node)}
-            className="rounded-lg border border-slate-200 px-2 py-1 text-xs text-slate-400 transition hover:border-slate-200 hover:text-slate-600"
+            className="rounded-control border border-line px-2 py-1 text-xs text-fg-subtle transition hover:border-line hover:text-fg"
           >
             + Feuille
           </button>
         ) : null}
       </div>
       {hasChildren && !collapsed ? (
-        <ul className="ml-4 mt-1 space-y-1 border-l border-slate-200 pl-3">
+        <ul className="ml-4 mt-1 space-y-1 border-l border-line pl-3">
           {node.children.map((child) => (
             <TreeNode
               key={child.id}
@@ -545,12 +546,23 @@ function categoryFamilyHasProducts(node: CategoryNode): boolean {
   return node.children.some((child) => categoryFamilyHasProducts(child));
 }
 
-function StatCard({ label, value, hint }: { label: string; value: number | undefined; hint?: string }) {
-  return (
-    <article className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white/30 p-4 shadow-lg shadow-sm">
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
-      <p className="mt-2 text-3xl font-semibold tabular-nums text-slate-900">{value ?? "—"}</p>
-      {hint ? <p className="mt-1 text-xs text-slate-500">{hint}</p> : null}
-    </article>
-  );
+function StatCard({
+  label,
+  value,
+  hint,
+  emphasize = false,
+  accent = false,
+  tone,
+}: {
+  label: string;
+  value: ReactNode;
+  hint?: ReactNode;
+  emphasize?: boolean;
+  accent?: boolean;
+  tone?: string;
+}) {
+  // Indicateur du design system : une cellule de MetricStrip.
+  const metricTone =
+    tone === "danger" ? "danger" : tone === "warning" || tone === "warn" ? "warn" : emphasize || accent || tone === "success" ? "success" : "default";
+  return <Metric label={label} value={value ?? "—"} hint={hint} tone={metricTone} />;
 }

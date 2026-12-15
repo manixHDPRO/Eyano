@@ -39,11 +39,11 @@ export function ChangePasswordPage() {
     : null;
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-slate-50 px-4 py-12">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-sunken px-4 py-12">
       <PageCard>
         <EyanoLogo onLight />
-        <h1 className="mt-6 text-lg font-semibold text-slate-900">Changer mon mot de passe</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <h1 className="font-wide text-[1.75rem] leading-tight font-[650] tracking-[-0.01em] text-fg-strong sm:text-[2rem] mt-6">Changer mon mot de passe</h1>
+        <p className="mt-1 text-sm text-fg-muted">
           Minimum 10 caractères. Le nouveau mot de passe remplace immédiatement l&apos;ancien.
         </p>
 
@@ -76,18 +76,18 @@ export function ChangePasswordPage() {
           <button
             type="submit"
             disabled={mutation.isPending || mismatch || newPassword.length < 10 || !currentPassword}
-            className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+            className="w-full rounded-control bg-ink px-4 py-2.5 text-sm font-semibold text-on-ink hover:bg-ink-hover disabled:opacity-50"
           >
             {mutation.isPending ? "Enregistrement…" : "Enregistrer"}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-xs text-slate-500">
-          <Link to="/admin" className="font-medium text-slate-700 hover:text-slate-900">
+        <p className="mt-6 text-center text-xs text-fg-muted">
+          <Link to="/admin" className="font-medium text-fg hover:text-fg-strong">
             Retour à l&apos;administration
           </Link>
           <span className="mx-2">·</span>
-          <Link to="/pos" className="font-medium text-slate-700 hover:text-slate-900">
+          <Link to="/pos" className="font-medium text-fg hover:text-fg-strong">
             Caisse
           </Link>
         </p>
@@ -98,7 +98,7 @@ export function ChangePasswordPage() {
 
 function PageCard({ children }: { children: ReactNode }) {
   return (
-    <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">{children}</div>
+    <div className="w-full max-w-md rounded-panel border border-line bg-surface p-8">{children}</div>
   );
 }
 
@@ -117,15 +117,15 @@ function PasswordField({
 }) {
   return (
     <label className="block space-y-1">
-      <span className="text-xs font-medium text-slate-600">{label}</span>
+      <span className="text-xs font-medium text-fg-muted">{label}</span>
       <input
         type="password"
-        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-500 focus:outline-none focus:ring-1 focus:ring-slate-500"
+        className="w-full rounded-control border border-line-strong px-3 py-2 text-sm text-fg-strong focus:border-fg-subtle focus:outline-none focus:ring-1 focus:ring-line-strong"
         value={value}
         autoComplete={autoComplete}
         onChange={(event) => onChange(event.target.value)}
       />
-      {error ? <span className="text-xs text-red-600">{error}</span> : null}
+      {error ? <span className="text-xs text-danger">{error}</span> : null}
     </label>
   );
 }

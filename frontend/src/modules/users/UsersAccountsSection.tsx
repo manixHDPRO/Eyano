@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
+import { Metric, MetricStrip } from "../../components/ui/Money";
 import { Link, useSearchParams } from "react-router-dom";
 import { StatusBadge } from "../../components/StatusBadge";
 import { Alert } from "../../components/ui/Alert";
@@ -77,7 +79,7 @@ export function UsersAccountsSection({ onNewUser }: UsersAccountsSectionProps) {
         cell: (row) => (
           <div className="flex items-center gap-3">
             <span
-              className="grid size-9 shrink-0 place-items-center rounded-full bg-slate-900 text-xs font-semibold text-white"
+              className="grid size-9 shrink-0 place-items-center rounded-full bg-ink text-xs font-semibold text-on-ink"
               aria-hidden
             >
               {userInitials(row)}
@@ -108,7 +110,7 @@ export function UsersAccountsSection({ onNewUser }: UsersAccountsSectionProps) {
         id: "stores",
         header: "Boutiques",
         cell: (row) => (
-          <span className="tabular-nums text-slate-600">
+          <span className="tabular-nums text-fg-muted">
             {row.storeCount > 0 ? row.storeCount : "—"}
           </span>
         ),
@@ -121,7 +123,7 @@ export function UsersAccountsSection({ onNewUser }: UsersAccountsSectionProps) {
         cell: (row) => (
           <Link
             to={`/admin/users/${row.id}`}
-            className="inline-flex items-center gap-1 text-sm font-medium text-slate-600 transition hover:text-slate-900"
+            className="inline-flex items-center gap-1 text-sm font-medium text-fg-muted transition hover:text-fg-strong"
           >
             Ouvrir
             <span aria-hidden>→</span>
@@ -149,32 +151,32 @@ export function UsersAccountsSection({ onNewUser }: UsersAccountsSectionProps) {
     <div className="space-y-4">
       {canManageUsers ? (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-fg-muted">
             Création, modification et affectation aux boutiques. Les super administrateurs ne sont modifiables que par
             leurs pairs.
           </p>
           <button
             type="button"
             onClick={onNewUser}
-            className="inline-flex shrink-0 items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-800"
+            className="inline-flex shrink-0 items-center justify-center rounded-control bg-ink px-4 py-2 text-xs font-semibold text-on-ink transition hover:bg-ink-hover"
           >
             Nouvel utilisateur
           </button>
         </div>
       ) : (
-        <p className="text-sm text-slate-500">Consultation des comptes — droits de gestion limités.</p>
+        <p className="text-sm text-fg-muted">Consultation des comptes — droits de gestion limités.</p>
       )}
 
-      <section className="grid gap-3 sm:grid-cols-3">
+      <MetricStrip>
         <Stat label="Comptes" value={usersQuery.data?.total} />
         <Stat label="Actifs" value={activeCountQuery.data?.total} />
         <Stat label="Rôles" value={rolesQuery.data?.items.length} />
-      </section>
+      </MetricStrip>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-4">
+      <section className="rounded-panel border border-line bg-surface p-4">
         <div className="grid gap-3 md:grid-cols-4">
           <label className="md:col-span-2">
-            <span className="text-xs font-medium uppercase tracking-wide text-slate-500">Recherche</span>
+            <span className="text-xs font-medium text-fg-muted">Recherche</span>
             <input
               type="search"
               value={search}
@@ -187,7 +189,7 @@ export function UsersAccountsSection({ onNewUser }: UsersAccountsSectionProps) {
             />
           </label>
           <label>
-            <span className="text-xs font-medium uppercase tracking-wide text-slate-500">Statut</span>
+            <span className="text-xs font-medium text-fg-muted">Statut</span>
             <select
               value={status}
               onChange={(event) => {
@@ -203,7 +205,7 @@ export function UsersAccountsSection({ onNewUser }: UsersAccountsSectionProps) {
             </select>
           </label>
           <label>
-            <span className="text-xs font-medium uppercase tracking-wide text-slate-500">Rôle</span>
+            <span className="text-xs font-medium text-fg-muted">Rôle</span>
             <select
               value={roleId}
               onChange={(event) => updateRoleFilter(event.target.value)}
@@ -247,17 +249,29 @@ export function UsersAccountsSection({ onNewUser }: UsersAccountsSectionProps) {
 function UserIdentity({ row }: { row: UserListItem }) {
   return (
     <div className="min-w-0">
-      <p className="truncate font-medium text-slate-900">{userFullName(row)}</p>
-      <p className="truncate text-xs text-slate-500">{row.email}</p>
+      <p className="truncate font-medium text-fg-strong">{userFullName(row)}</p>
+      <p className="truncate text-xs text-fg-muted">{row.email}</p>
     </div>
   );
 }
 
-function Stat({ label, value }: { label: string; value?: number }) {
-  return (
-    <div className="rounded-xl border border-slate-200 bg-white px-4 py-3">
-      <dt className="text-xs uppercase tracking-wide text-slate-500">{label}</dt>
-      <dd className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{value ?? "—"}</dd>
-    </div>
-  );
+function Stat({
+  label,
+  value,
+  hint,
+  emphasize = false,
+  accent = false,
+  tone,
+}: {
+  label: string;
+  value: ReactNode;
+  hint?: ReactNode;
+  emphasize?: boolean;
+  accent?: boolean;
+  tone?: string;
+}) {
+  // Indicateur du design system : une cellule de MetricStrip.
+  const metricTone =
+    tone === "danger" ? "danger" : tone === "warning" || tone === "warn" ? "warn" : emphasize || accent || tone === "success" ? "success" : "default";
+  return <Metric label={label} value={value ?? "—"} hint={hint} tone={metricTone} />;
 }

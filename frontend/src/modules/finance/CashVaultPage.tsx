@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ghostLinkClassName, linkButtonClassName } from "../../components/ui/Button";
 import { Alert } from "../../components/ui/Alert";
-import { filterInputClassName, filterLabelClassName } from "../../components/ui/form-styles";
+import { fieldClassName, filterLabelClassName } from "../../components/ui/form-styles";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { Pagination } from "../../components/ui/Pagination";
 import { formatApiErrorMessage } from "../../lib/api/errors";
@@ -91,9 +91,8 @@ export function CashVaultPage() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <PageHeader
-        eyebrow="Finance"
         title="Coffre-fort"
         description="Solde central et journal des mouvements (recouvrements, versements, achats, fonds boutique)."
         actions={
@@ -105,8 +104,13 @@ export function CashVaultPage() {
               Rapport quinzaine
             </Link>
             {allowedTypes.length > 0 ? (
-              <button type="button" className={linkButtonClassName} onClick={() => setShowForm((v) => !v)}>
-                {showForm ? "Fermer" : "Nouveau mouvement"}
+              <button
+                type="button"
+                className={showForm ? ghostLinkClassName : linkButtonClassName}
+                onClick={() => setShowForm((v) => !v)}
+                aria-expanded={showForm}
+              >
+                {showForm ? "Fermer le formulaire" : "Nouveau mouvement"}
               </button>
             ) : null}
           </div>
@@ -115,24 +119,28 @@ export function CashVaultPage() {
 
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Solde USD</p>
-          <p className="mt-2 font-mono text-2xl font-semibold text-slate-900">
+      <section
+        aria-label="Solde du coffre-fort"
+        className="ey-nav-ink relative grid overflow-hidden rounded-panel bg-nav text-nav-fg sm:grid-cols-2"
+      >
+        <div className="px-6 py-6 sm:px-8">
+          <p className="text-[0.8125rem] font-medium text-nav-muted">Solde en dollars</p>
+          <p className="mt-2 font-wide text-[2.5rem] leading-none font-[640] text-nav-strong tabular-nums sm:text-[3rem]">
             {vaultQuery.data ? formatUsd(vaultQuery.data.balanceUsd) : "—"}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Solde CDF</p>
-          <p className="mt-2 font-mono text-2xl font-semibold text-slate-900">
+        <div className="border-t border-nav-line px-6 py-6 sm:border-t-0 sm:border-l sm:px-8">
+          <p className="text-[0.8125rem] font-medium text-nav-muted">Solde en francs congolais</p>
+          <p className="mt-2 font-wide text-[2.5rem] leading-none font-[640] text-nav-strong tabular-nums sm:text-[3rem]">
             {vaultQuery.data ? formatCdf(vaultQuery.data.balanceCdf) : "—"}
           </p>
         </div>
-      </div>
+        <span className="absolute inset-x-0 bottom-0 h-1 bg-signal" aria-hidden />
+      </section>
 
       {showForm ? (
         <form
-          className="space-y-4 rounded-xl border border-slate-200 bg-white p-5"
+          className="space-y-4 rounded-panel border border-line bg-surface p-5 sm:p-6"
           onSubmit={(event) => {
             event.preventDefault();
             createMutation.mutate({
@@ -149,7 +157,7 @@ export function CashVaultPage() {
             <label className="block">
               <span className={filterLabelClassName}>Type</span>
               <select
-                className={filterInputClassName}
+                className={`${fieldClassName} mt-1.5 w-full`}
                 value={formType}
                 onChange={(e) => setFormType(e.target.value as (typeof OUT_TYPES)[number])}
               >
@@ -163,7 +171,7 @@ export function CashVaultPage() {
             <label className="block">
               <span className={filterLabelClassName}>Montant USD</span>
               <input
-                className={filterInputClassName}
+                className={`${fieldClassName} mt-1.5 w-full`}
                 type="number"
                 min={0}
                 step={0.01}
@@ -174,7 +182,7 @@ export function CashVaultPage() {
             <label className="block">
               <span className={filterLabelClassName}>Montant CDF</span>
               <input
-                className={filterInputClassName}
+                className={`${fieldClassName} mt-1.5 w-full`}
                 type="number"
                 min={0}
                 step={1}
@@ -186,7 +194,7 @@ export function CashVaultPage() {
               <label className="block sm:col-span-2">
                 <span className={filterLabelClassName}>Boutique</span>
                 <select
-                  className={filterInputClassName}
+                  className={`${fieldClassName} mt-1.5 w-full`}
                   value={storeId}
                   onChange={(e) => setStoreId(e.target.value)}
                   required
@@ -203,14 +211,14 @@ export function CashVaultPage() {
             <label className="block">
               <span className={filterLabelClassName}>Référence</span>
               <input
-                className={filterInputClassName}
+                className={`${fieldClassName} mt-1.5 w-full`}
                 value={reference}
                 onChange={(e) => setReference(e.target.value)}
               />
             </label>
             <label className="block sm:col-span-2">
               <span className={filterLabelClassName}>Note</span>
-              <input className={filterInputClassName} value={note} onChange={(e) => setNote(e.target.value)} />
+              <input className={`${fieldClassName} mt-1.5 w-full`} value={note} onChange={(e) => setNote(e.target.value)} />
             </label>
           </div>
           <button type="submit" className={linkButtonClassName} disabled={createMutation.isPending}>
@@ -223,7 +231,7 @@ export function CashVaultPage() {
         <label className="block">
           <span className={filterLabelClassName}>Filtrer par type</span>
           <select
-            className={filterInputClassName}
+            className={`${fieldClassName} mt-1.5 w-full`}
             value={typeFilter}
             onChange={(e) => {
               setTypeFilter(e.target.value as VaultMovementType | "");
@@ -246,9 +254,9 @@ export function CashVaultPage() {
         </label>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <table className="min-w-full text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+      <div className="overflow-hidden rounded-panel border border-line bg-surface">
+        <table className="ey-table">
+          <thead className="border-b border-line bg-sunken text-xs text-fg-muted">
             <tr>
               <th className="px-4 py-3 font-medium">Date</th>
               <th className="px-4 py-3 font-medium">Type</th>
@@ -259,11 +267,11 @@ export function CashVaultPage() {
           </thead>
           <tbody>
             {(movementsQuery.data?.items ?? []).map((row) => (
-              <tr key={row.id} className="border-b border-slate-100 last:border-0">
-                <td className="px-4 py-3 whitespace-nowrap text-slate-600">
+              <tr key={row.id} className="border-b border-line last:border-0">
+                <td className="px-4 py-3 whitespace-nowrap text-fg-muted">
                   {new Date(row.occurredAt).toLocaleString("fr-FR")}
                 </td>
-                <td className="px-4 py-3 text-slate-900">{vaultMovementTypeLabel(row.type)}</td>
+                <td className="px-4 py-3 text-fg-strong">{vaultMovementTypeLabel(row.type)}</td>
                 <td className="px-4 py-3 font-mono">
                   {row.direction === "OUT" ? "−" : "+"}
                   {formatUsd(row.amountUsd)}
@@ -272,7 +280,7 @@ export function CashVaultPage() {
                   {row.direction === "OUT" ? "−" : "+"}
                   {formatCdf(row.amountCdf)}
                 </td>
-                <td className="px-4 py-3 text-slate-600">
+                <td className="px-4 py-3 text-fg-muted">
                   {[row.store ? `${row.store.code}` : null, row.remittance?.number, row.reference, row.note]
                     .filter(Boolean)
                     .join(" · ") || "—"}
@@ -281,7 +289,7 @@ export function CashVaultPage() {
             ))}
             {!movementsQuery.isLoading && (movementsQuery.data?.items.length ?? 0) === 0 ? (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
+                <td colSpan={5} className="px-4 py-8 text-center text-fg-muted">
                   Aucun mouvement pour le moment.
                 </td>
               </tr>

@@ -1,11 +1,17 @@
 import { NavLink } from "react-router-dom";
 import type { AdminNavItem } from "../../lib/navigation/admin-nav";
-import { AdminNavItemIcon, renderNavIcon } from "./AdminNavIcons";
+import { AdminNavItemIcon } from "./AdminNavIcons";
 
+/**
+ * Lien de navigation de la barre latérale.
+ * L'élément actif reçoit un fond teinté et un trait orange à gauche (rappel de la virgule du logo).
+ */
 function navLinkClass(isActive: boolean, nested: boolean) {
-  const padding = nested ? "py-0.5 pl-1.5 pr-1.5" : "px-1.5 py-1";
-  return `flex items-center justify-between gap-1.5 rounded-lg ${padding} text-xs font-medium leading-snug transition-colors ${
-    isActive ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+  const size = nested ? "h-[2.125rem] px-2.5" : "h-9 gap-2.5 px-2.5";
+  return `group relative flex items-center justify-between gap-2 rounded-control ${size} text-sm leading-snug transition-colors ${
+    isActive
+      ? "bg-nav-active font-semibold text-nav-strong"
+      : "font-medium text-nav-fg hover:bg-nav-hover hover:text-nav-strong"
   }`;
 }
 
@@ -20,18 +26,18 @@ export function AdminNavItemLink({ item, onNavigate, nested = false }: AdminNavI
     <NavLink to={item.to} end={item.end} onClick={onNavigate} className={({ isActive }) => navLinkClass(isActive, nested)}>
       {({ isActive }) => (
         <>
-          <span className={`flex min-w-0 flex-1 items-center ${nested ? "gap-2" : "gap-2"}`}>
-            {nested ? (
-              <span className={isActive ? "text-white" : "text-slate-500"}>
-                {renderNavIcon(item.id)}
-              </span>
-            ) : (
-              <AdminNavItemIcon itemId={item.id} active={isActive} />
-            )}
+          {isActive ? (
+            <span
+              className={`absolute top-2 bottom-2 w-[3px] rounded-full bg-signal ${nested ? "-left-[11.5px]" : "left-0"}`}
+              aria-hidden
+            />
+          ) : null}
+          <span className="flex min-w-0 flex-1 items-center gap-2.5">
+            {nested ? null : <AdminNavItemIcon itemId={item.id} active={isActive} />}
             <span className="truncate">{item.label}</span>
           </span>
           {item.palier && !item.implemented ? (
-            <span className="shrink-0 rounded-md bg-slate-100 px-1 py-0.5 text-[10px] font-medium text-slate-500">
+            <span className="shrink-0 rounded-full bg-nav-hover px-1.5 py-0.5 text-[0.6875rem] font-semibold text-nav-muted">
               P{item.palier}
             </span>
           ) : null}

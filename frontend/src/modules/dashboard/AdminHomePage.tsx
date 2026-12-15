@@ -10,6 +10,13 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { Alert } from "../../components/ui/Alert";
+import { buttonClassName } from "../../components/ui/button-styles";
+import { EmptyState } from "../../components/ui/EmptyState";
+import { Metric, MetricStrip, Money } from "../../components/ui/Money";
+import { formatUsdAmount } from "../../lib/money/format-amount";
+import { Pagination } from "../../components/ui/Pagination";
+import { Panel, panelLinkClassName } from "../../components/ui/Panel";
 import { fetchAdminDashboard } from "../../lib/api/dashboard";
 import { formatApiErrorMessage } from "../../lib/api/errors";
 import { hasPermission } from "../../lib/auth/permissions";
@@ -22,21 +29,14 @@ import {
   formatRecentSalePayment,
   resolveDashboardRates,
 } from "./dashboard-display";
-import {
-  AlertIcon,
-  ArrowRightIcon,
-  PackageIcon,
-  StoreIcon,
-  TrendingUpIcon,
-  WalletIcon,
-} from "./DashboardIcons";
-import { Pagination } from "../../components/ui/Pagination";
 import { useClientPagination } from "../../lib/pagination/client-pagination";
 import { DashboardTodayExpensesSection } from "./DashboardTodayExpensesSection";
 import { useDashboardTheme } from "./DashboardTheme";
 import { usePresentation } from "../presentation/PresentationProvider";
 import type { DashboardModelId } from "../presentation/presentation";
 import type { AdminDashboardPayload } from "../../lib/api/dashboard";
+
+type Rates = ReturnType<typeof resolveDashboardRates>;
 
 export function AdminHomePage() {
   const { themeId, theme } = useDashboardTheme();
@@ -68,59 +68,51 @@ export function AdminHomePage() {
   if (dashboardQuery.isError || !dashboardQuery.data) {
     return (
       <DashboardFrame themeId={themeId} styleId={dashboard}>
-        <div className="dash-card p-6 text-sm dash-danger">
+        <Alert tone="error">
           {formatApiErrorMessage(dashboardQuery.error, "Impossible de charger les données du tableau de bord.")}
-        </div>
+        </Alert>
       </DashboardFrame>
     );
   }
 
   const data = dashboardQuery.data;
-  const { kpis } = data;
-  const { encaissementRate, decaissementRate } = resolveDashboardRates(data);
-  const showWarehouse = kpis.warehouseValueUsd !== null;
+  const rates = resolveDashboardRates(data);
+  const showWarehouse = data.kpis.warehouseValueUsd !== null;
 
   return (
     <DashboardFrame themeId={themeId} styleId={dashboard}>
-      <div className="dash-hero flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <p className="text-[11px] font-semibold tracking-[0.18em] uppercase dash-accent-text">Tableau de bord</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight">Administration centrale</h1>
-          <p className="mt-1 text-sm dash-muted">
-            Vue consolidée multi-boutiques
-            {showWarehouse ? " · Entrepôt central" : ""}
-            {" · "}
-            Taux actif :{" "}
-            <span className="font-mono font-medium dash-text">{formatCdfPerUsd(encaissementRate)} CDF</span>{" "}
-            (encaissement) /{" "}
-            <span className="font-mono font-medium dash-text">{formatCdfPerUsd(decaissementRate)} CDF</span>{" "}
-            (décaissement)
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="font-wide text-[1.75rem] leading-tight font-[650] tracking-[-0.01em] text-fg-strong sm:text-[2rem]">
+            Tableau de bord
+          </h1>
+          <p className="mt-1.5 max-w-3xl text-[0.9375rem] leading-relaxed text-fg-muted">
+            {data.kpis.activeStoresCount} boutique{data.kpis.activeStoresCount > 1 ? "s" : ""}
+            {showWarehouse ? " et l’entrepôt central" : ""}. Taux du jour : 1 USD ={" "}
+            <span className="font-semibold text-fg-strong tabular-nums">{formatCdfPerUsd(rates.encaissementRate)} CDF</span>{" "}
+            à l’encaissement,{" "}
+            <span className="font-semibold text-fg-strong tabular-nums">{formatCdfPerUsd(rates.decaissementRate)} CDF</span>{" "}
+            au décaissement.
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-3">
-            {canTransfers ? (
-              <Link
-                to="/admin/transfers"
-                className="dash-btn whitespace-nowrap px-4 py-2 text-xs font-medium"
-              >
-                Nouveau transfert
-              </Link>
-            ) : null}
-            {canPos ? (
-              <Link
-                to="/pos"
-                className="dash-btn-primary inline-flex items-center gap-2 whitespace-nowrap px-4 py-2 text-xs font-semibold"
-              >
-                Ouvrir Caisse POS
-                <ArrowRightIcon />
-              </Link>
-            ) : null}
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {canTransfers ? (
+            <Link to="/admin/transfers" className={buttonClassName({ variant: "secondary" })}>
+              Nouveau transfert
+            </Link>
+          ) : null}
+          {canPos ? (
+            <Link to="/pos" className={buttonClassName({ variant: "signal" })}>
+              Ouvrir la caisse POS
+            </Link>
+          ) : null}
         </div>
-      </div>
+      </header>
 
       <DashboardModel
         model={dashboard}
         data={data}
+        rates={rates}
         theme={theme}
         canStock={canStock}
         canTransfers={canTransfers}
@@ -135,6 +127,7 @@ export function AdminHomePage() {
 function DashboardModel({
   model,
   data,
+  rates,
   theme,
   canStock,
   canTransfers,
@@ -144,6 +137,7 @@ function DashboardModel({
 }: {
   model: DashboardModelId;
   data: AdminDashboardPayload;
+  rates: Rates;
   theme: ReturnType<typeof useDashboardTheme>["theme"];
   canStock: boolean;
   canTransfers: boolean;
@@ -154,46 +148,73 @@ function DashboardModel({
   const { kpis, salesByStore, lowStockAlerts, recentSales, recentTransfers } = data;
   const showWarehouse = kpis.warehouseValueUsd !== null;
 
+  const stockMetric = (
+    <Metric
+      label={showWarehouse ? "Valorisation entrepôt" : "Stock réseau"}
+      value={
+        showWarehouse ? (
+          <>
+            {formatUsdAmount(kpis.warehouseValueUsd ?? 0)} <Unit>USD</Unit>
+          </>
+        ) : (
+          <>
+            {formatUnits(networkStockUnits(kpis, salesByStore))} <Unit>u.</Unit>
+          </>
+        )
+      }
+      hint={
+        showWarehouse
+          ? `${formatUnits(kpis.totalWarehouseUnits ?? 0)} unités en stock central`
+          : "Unités en boutiques de votre périmètre"
+      }
+    />
+  );
+  const storesMetric = (
+    <Metric
+      label="Boutiques actives"
+      value={formatUnits(kpis.activeStoresCount)}
+      hint="Établissements de votre périmètre"
+    />
+  );
+  const alertsMetric = (
+    <Metric
+      label="Alertes de stock"
+      value={formatUnits(kpis.lowStockCount)}
+      tone={kpis.lowStockCount > 0 ? "warn" : "default"}
+      hint={
+        kpis.stockoutCount > 0 ? (
+          <span className="font-semibold text-danger">Dont {kpis.stockoutCount} en rupture totale</span>
+        ) : (
+          "Aucune rupture totale"
+        )
+      }
+    />
+  );
+  const sessionsMetric = (
+    <Metric
+      label="Sessions de caisse ouvertes"
+      value={formatUnits(kpis.openCashSessions)}
+      hint="Encore ouvertes dans le périmètre"
+    />
+  );
+
   switch (model) {
     case "pilotage":
     case "glace":
       return (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <KpiCard
-              label="Chiffre d'affaires global"
-              icon={<TrendingUpIcon className="dash-faint" />}
-              value={formatUsd(kpis.totalSalesUsd)}
-              hint={`${kpis.salesCount} vente(s) · Remises : ${formatUsd(kpis.totalDiscountsUsd)}`}
-            />
-            <KpiCard
-              label={showWarehouse ? "Valorisation entrepôt" : "Stock réseau (unités)"}
-              icon={<PackageIcon className="dash-faint" />}
-              value={showWarehouse ? formatUsd(kpis.warehouseValueUsd ?? 0) : `${formatUnits(networkStockUnits(kpis, salesByStore))} u.`}
-              hint={
-                showWarehouse
-                  ? `${formatUnits(kpis.totalWarehouseUnits ?? 0)} unités en stock central`
-                  : "Somme des unités en boutiques de votre périmètre"
-              }
-            />
-            <KpiCard
-              label="Réseau boutiques"
-              icon={<StoreIcon className="dash-faint" />}
-              value={`${kpis.activeStoresCount} boutiques`}
-              hint="Établissements actifs dans votre périmètre"
-            />
-            <KpiCard
-              label="Alertes stock & ruptures"
-              icon={<AlertIcon className="dash-warn" />}
-              value={`${kpis.lowStockCount} alerte(s)`}
-              hint={<span className="dash-danger">Dont {kpis.stockoutCount} rupture(s) totale(s) (stock = 0)</span>}
-            />
-          </div>
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <StoreChart data={salesByStore} theme={theme} canReports={canReports} />
+          <RevenueHero data={data} rates={rates} />
+          <MetricStrip label="Indicateurs du réseau">
+            {stockMetric}
+            {storesMetric}
+            {alertsMetric}
+            {sessionsMetric}
+          </MetricStrip>
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+            <div className="min-w-0 xl:col-span-7">
+              <StorePerformancePanel data={salesByStore} theme={theme} canReports={canReports} />
             </div>
-            <div className="lg:col-span-5">
+            <div className="min-w-0 xl:col-span-5">
               <AlertsPanel alerts={lowStockAlerts} canStock={canStock} />
             </div>
           </div>
@@ -209,41 +230,42 @@ function DashboardModel({
     case "jour":
       return (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <KpiCard
-              label="Sessions de caisse ouvertes"
-              icon={<WalletIcon className="dash-faint" />}
-              value={String(kpis.openCashSessions)}
-              hint="Sessions encore ouvertes dans le périmètre"
-            />
-            <KpiCard
+          <RevenueHero data={data} rates={rates} />
+          <MetricStrip label="Indicateurs de la journée">
+            {sessionsMetric}
+            <Metric
               label="Dépenses du jour"
-              icon={<AlertIcon className="dash-faint" />}
-              value={formatUsd(data.todayExpenses.summary.amountUsd)}
+              value={
+                <>
+                  {formatUsdAmount(data.todayExpenses.summary.amountUsd)} <Unit>USD</Unit>
+                </>
+              }
               hint={`${data.todayExpenses.summary.count} dépense(s) enregistrée(s) aujourd’hui`}
             />
-            <KpiCard
-              label="Chiffre d'affaires"
-              icon={<TrendingUpIcon className="dash-faint" />}
-              value={formatUsd(kpis.totalSalesUsd)}
-              hint={`${kpis.salesCount} vente(s) au total`}
+            <Metric
+              label="Ventes"
+              value={formatUnits(kpis.salesCount)}
+              hint={`Remises accordées : ${formatUsd(kpis.totalDiscountsUsd)}`}
             />
-            <KpiCard
-              label="Dépenses"
-              icon={<PackageIcon className="dash-faint" />}
-              value={formatUsd(kpis.totalExpensesUsd)}
+            <Metric
+              label="Dépenses cumulées"
+              value={
+                <>
+                  {formatUsdAmount(kpis.totalExpensesUsd)} <Unit>USD</Unit>
+                </>
+              }
               hint="Total des charges du périmètre"
             />
-          </div>
+          </MetricStrip>
           <SalesPanel sales={recentSales} />
           {canExpenses ? (
             <DashboardTodayExpensesSection todayExpenses={data.todayExpenses} canManage={canManageExpenses} />
           ) : null}
-          <div className="flex flex-wrap gap-3">
-            <Link to="/admin/cash-sessions" className="dash-btn px-4 py-2 text-xs font-medium">
+          <div className="flex flex-wrap gap-2">
+            <Link to="/admin/cash-sessions" className={buttonClassName({ variant: "secondary" })}>
               Sessions de caisse
             </Link>
-            <Link to="/admin/payments" className="dash-btn px-4 py-2 text-xs font-medium">
+            <Link to="/admin/payments" className={buttonClassName({ variant: "secondary" })}>
               Encaissements
             </Link>
           </div>
@@ -252,76 +274,60 @@ function DashboardModel({
     case "stock":
       return (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <KpiCard
+          <MetricStrip label="Indicateurs de stock">
+            <Metric
               label="Ruptures"
-              icon={<AlertIcon className="dash-warn" />}
-              value={String(kpis.stockoutCount)}
+              value={formatUnits(kpis.stockoutCount)}
+              tone={kpis.stockoutCount > 0 ? "danger" : "default"}
               hint="Produits à stock nul"
             />
-            <KpiCard
+            <Metric
               label="Sous le seuil"
-              icon={<AlertIcon className="dash-faint" />}
-              value={String(kpis.lowStockCount)}
+              value={formatUnits(kpis.lowStockCount)}
+              tone={kpis.lowStockCount > 0 ? "warn" : "default"}
               hint="Alertes de réapprovisionnement"
             />
-            <KpiCard
+            <Metric
               label="Transferts en cours"
-              icon={<StoreIcon className="dash-faint" />}
-              value={String(kpis.pendingTransfersCount)}
-              hint="Entrepôt vers boutiques"
+              value={formatUnits(kpis.pendingTransfersCount)}
+              hint="De l’entrepôt vers les boutiques"
             />
-            <KpiCard
-              label={showWarehouse ? "Unités entrepôt" : "Unités réseau"}
-              icon={<PackageIcon className="dash-faint" />}
+            <Metric
+              label={showWarehouse ? "Unités en entrepôt" : "Unités en réseau"}
               value={formatUnits(showWarehouse ? (kpis.totalWarehouseUnits ?? 0) : networkStockUnits(kpis, salesByStore))}
               hint={showWarehouse ? "Stock central" : "Unités des boutiques du périmètre"}
             />
+          </MetricStrip>
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+            <AlertsPanel alerts={lowStockAlerts} canStock={canStock} />
+            <TransfersPanel transfers={recentTransfers} canTransfers={canTransfers} />
           </div>
-          <AlertsPanel alerts={lowStockAlerts} canStock={canStock} />
-          <TransfersPanel transfers={recentTransfers} canTransfers={canTransfers} />
-          <StoreChart data={salesByStore} theme={theme} canReports={canReports} />
+          <StorePerformancePanel data={salesByStore} theme={theme} canReports={canReports} />
         </>
       );
     case "atelier":
       return (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <article className="dash-card dash-feature flex flex-col justify-between p-6 lg:col-span-7">
-            <p className="text-[11px] font-semibold tracking-[0.2em] uppercase dash-accent-text">Chiffre d&apos;affaires</p>
-            <p className="mt-4 font-mono text-4xl font-bold tracking-tight tabular-nums sm:text-5xl">
-              {formatUsd(kpis.totalSalesUsd)}
-            </p>
-            <p className="mt-3 text-sm dash-muted">
-              {kpis.salesCount} vente(s) · Remises {formatUsd(kpis.totalDiscountsUsd)}
-            </p>
-          </article>
-          <div className="grid gap-4 lg:col-span-5">
-            <KpiCard
-              label="Réseau boutiques"
-              icon={<StoreIcon className="dash-faint" />}
-              value={`${kpis.activeStoresCount} boutiques`}
-              hint="Établissements actifs dans votre périmètre"
-            />
-            <KpiCard
-              label="Alertes stock"
-              icon={<AlertIcon className="dash-warn" />}
-              value={`${kpis.lowStockCount} alerte(s)`}
-              hint={<span className="dash-danger">{kpis.stockoutCount} rupture(s)</span>}
-            />
+        <>
+          <RevenueHero data={data} rates={rates} />
+          <MetricStrip label="Indicateurs du réseau">
+            {storesMetric}
+            {alertsMetric}
+            {sessionsMetric}
+            {stockMetric}
+          </MetricStrip>
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+            <div className="min-w-0 xl:col-span-8">
+              <StorePerformancePanel data={salesByStore} theme={theme} canReports={canReports} />
+            </div>
+            <div className="min-w-0 xl:col-span-4">
+              <AlertsPanel alerts={lowStockAlerts} canStock={canStock} />
+            </div>
           </div>
-          <div className="lg:col-span-8">
-            <StoreChart data={salesByStore} theme={theme} canReports={canReports} />
-          </div>
-          <div className="lg:col-span-4">
-            <AlertsPanel alerts={lowStockAlerts} canStock={canStock} />
-          </div>
-          <div className="lg:col-span-6">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <SalesPanel sales={recentSales} />
-          </div>
-          <div className="lg:col-span-6">
             <TransfersPanel transfers={recentTransfers} canTransfers={canTransfers} />
           </div>
-        </div>
+        </>
       );
     default: {
       const unknown: never = model;
@@ -330,7 +336,71 @@ function DashboardModel({
   }
 }
 
-function StoreChart({
+function Unit({ children }: { children: ReactNode }) {
+  return <span className="font-sans text-sm font-semibold text-fg-muted [font-stretch:100%]">{children}</span>;
+}
+
+/**
+ * Le chiffre d'affaires en grand, avec son équivalent CDF,
+ * et la contribution de chaque boutique.
+ */
+function RevenueHero({ data, rates }: { data: AdminDashboardPayload; rates: Rates }) {
+  const { kpis, salesByStore } = data;
+  const ranked = [...salesByStore].sort((a, b) => b.revenueUsd - a.revenueUsd).slice(0, 5);
+  const maxRevenue = Math.max(1, ...ranked.map((row) => row.revenueUsd));
+
+  return (
+    <section className="ey-panel grid overflow-hidden rounded-panel border border-line bg-surface lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <div className="flex flex-col justify-center gap-1 px-6 py-6 sm:px-8 sm:py-7">
+        <h2 className="text-[0.9375rem] font-semibold text-fg-muted">Chiffre d’affaires encaissé</h2>
+        <Money
+          usd={kpis.totalSalesUsd}
+          cdfRate={rates.encaissementRate}
+          cdfSuffix="au taux d’encaissement"
+          size="hero"
+          className="mt-2"
+        />
+        <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-fg-muted">
+          <span className="rounded-control bg-sunken px-2 py-0.5 font-semibold text-fg-strong tabular-nums">
+            {formatUnits(kpis.salesCount)} vente{kpis.salesCount > 1 ? "s" : ""}
+          </span>
+          <span className="tabular-nums">Remises accordées : {formatUsd(kpis.totalDiscountsUsd)}</span>
+        </p>
+      </div>
+      <div className="border-t border-line px-6 py-6 sm:px-8 lg:border-t-0 lg:border-l">
+        <h3 className="text-[0.8125rem] font-semibold text-fg-muted">Contribution par boutique</h3>
+        {ranked.length === 0 ? (
+          <p className="mt-6 text-sm text-fg-muted">Aucune boutique active dans votre périmètre.</p>
+        ) : (
+          <ul className="mt-4 flex flex-col gap-3.5">
+            {ranked.map((store, index) => {
+              const share = kpis.totalSalesUsd > 0 ? (store.revenueUsd / kpis.totalSalesUsd) * 100 : 0;
+              return (
+                <li key={store.storeId}>
+                  <div className="flex items-baseline justify-between gap-3 text-[0.8125rem]">
+                    <span className="truncate font-semibold text-fg-strong">{store.name}</span>
+                    <span className="shrink-0 text-fg-muted tabular-nums">
+                      <span className="font-semibold text-fg-strong">{formatUsdAmount(store.revenueUsd)}</span> USD
+                      <span className="ml-2 inline-block w-10 text-right">{Math.round(share)} %</span>
+                    </span>
+                  </div>
+                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-sunken" aria-hidden>
+                    <div
+                      className={`h-full rounded-full ${index === 0 ? "bg-signal" : "bg-ink/80"}`}
+                      style={{ width: `${Math.max(2, (store.revenueUsd / maxRevenue) * 100)}%` }}
+                    />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function StorePerformancePanel({
   data,
   theme,
   canReports,
@@ -339,56 +409,112 @@ function StoreChart({
   theme: ReturnType<typeof useDashboardTheme>["theme"];
   canReports: boolean;
 }) {
+  const totals = data.reduce(
+    (acc, row) => ({
+      sales: acc.sales + row.salesCount,
+      revenue: acc.revenue + row.revenueUsd,
+      stock: acc.stock + row.stockUnits,
+    }),
+    { sales: 0, revenue: 0, stock: 0 },
+  );
+
   return (
-    <section className="dash-card p-5">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <div>
-          <h2 className="text-base font-semibold">Performance et stock par boutique</h2>
-          <p className="text-xs dash-muted">Ventes encaissées (USD) et unités disponibles par établissement</p>
-        </div>
-        {canReports ? (
-          <Link to="/admin/sales" className="dash-link whitespace-nowrap text-xs">
-            Voir historique ventes
+    <Panel
+      title="Performance par boutique"
+      description="Ventes encaissées et unités disponibles par établissement"
+      padding="flush"
+      className="ey-panel"
+      actions={
+        canReports ? (
+          <Link to="/admin/sales" className={panelLinkClassName}>
+            Historique des ventes
           </Link>
-        ) : null}
-      </div>
+        ) : null
+      }
+    >
       {data.length === 0 ? (
-        <p className="py-16 text-center text-xs dash-muted">Aucune boutique active dans votre périmètre.</p>
+        <EmptyState title="Aucune boutique active dans votre périmètre." compact />
       ) : (
         <>
-          <div className="h-64 w-full">
+          <div className="h-60 w-full px-3 pt-4">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke={theme.grid} vertical={false} />
+              <BarChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }} barGap={4}>
+                <CartesianGrid stroke={theme.grid} vertical={false} />
                 <XAxis dataKey="code" tick={{ fontSize: 12, fill: theme.tick }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: theme.tick }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 12, fill: theme.tick }} axisLine={false} tickLine={false} width={48} />
                 <Tooltip
+                  cursor={{ fill: theme.grid, opacity: 0.4 }}
                   contentStyle={{
-                    borderRadius: "8px",
+                    borderRadius: "10px",
                     border: `1px solid ${theme.tooltipBorder}`,
                     background: theme.tooltipBg,
                     color: theme.tooltipText,
-                    fontSize: "12px",
+                    fontSize: "13px",
+                    boxShadow: "0 12px 32px rgb(11 27 77 / 0.16)",
                   }}
                 />
-                <Bar dataKey="revenueUsd" name="Ventes (USD)" fill={theme.chartRevenue} radius={[4, 4, 0, 0]} />
-                <Bar dataKey="stockUnits" name="Unités en stock" fill={theme.chartStock} radius={[4, 4, 0, 0]} />
+                <Bar dataKey="revenueUsd" name="Ventes (USD)" fill={theme.chartRevenue} radius={[4, 4, 0, 0]} maxBarSize={36} />
+                <Bar dataKey="stockUnits" name="Unités en stock" fill={theme.chartStock} radius={[4, 4, 0, 0]} maxBarSize={36} />
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <div className="mt-4 grid grid-cols-1 gap-4 border-t dash-line pt-4 sm:grid-cols-3">
-            {data.map((store) => (
-              <div key={store.storeId} className="text-xs">
-                <div className="truncate font-semibold">{store.name}</div>
-                <div className="mt-0.5 font-mono tabular-nums dash-muted">
-                  {formatUsd(store.revenueUsd)} · {store.stockUnits} u.
-                </div>
-              </div>
-            ))}
+          <div className="flex flex-wrap gap-4 px-5 pb-3 text-xs text-fg-muted">
+            <LegendDot color={theme.chartRevenue} label="Ventes (USD)" />
+            <LegendDot color={theme.chartStock} label="Unités en stock" />
+          </div>
+          <div className="overflow-x-auto border-t border-line">
+            <table className="ey-table min-w-[520px]">
+              <thead>
+                <tr>
+                  <th scope="col">Boutique</th>
+                  <th scope="col" className="is-num">
+                    Ventes
+                  </th>
+                  <th scope="col" className="is-num">
+                    Encaissé (USD)
+                  </th>
+                  <th scope="col" className="is-num">
+                    Stock disponible
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.map((store) => (
+                  <tr key={store.storeId}>
+                    <th scope="row" className="font-normal">
+                      <span className="block font-semibold text-fg-strong">{store.name}</span>
+                      <span className="block font-mono text-[0.6875rem] text-fg-muted">{store.code}</span>
+                    </th>
+                    <td className="is-num">{formatUnits(store.salesCount)}</td>
+                    <td className="is-num font-semibold text-fg-strong">{formatUsdAmount(store.revenueUsd)}</td>
+                    <td className="is-num">{formatUnits(store.stockUnits)} u.</td>
+                  </tr>
+                ))}
+              </tbody>
+              {data.length > 1 ? (
+                <tfoot>
+                  <tr>
+                    <th scope="row">Total</th>
+                    <td className="is-num">{formatUnits(totals.sales)}</td>
+                    <td className="is-num">{formatUsdAmount(totals.revenue)}</td>
+                    <td className="is-num">{formatUnits(totals.stock)} u.</td>
+                  </tr>
+                </tfoot>
+              ) : null}
+            </table>
           </div>
         </>
       )}
-    </section>
+    </Panel>
+  );
+}
+
+function LegendDot({ color, label }: { color: string; label: string }) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <span className="size-2.5 rounded-sm" style={{ background: color }} aria-hidden />
+      {label}
+    </span>
   );
 }
 
@@ -400,43 +526,37 @@ function AlertsPanel({
   canStock: boolean;
 }) {
   return (
-    <section className="dash-card flex flex-col p-5">
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <div>
-          <h2 className="text-base font-semibold">Alertes de réapprovisionnement</h2>
-          <p className="text-xs dash-muted">Produits sous le seuil configuré</p>
-        </div>
-        {canStock ? (
-          <Link to="/admin/central-warehouse" className="dash-link whitespace-nowrap text-xs">
+    <Panel
+      title="Alertes de réapprovisionnement"
+      description="Produits sous le seuil configuré"
+      padding="flush"
+      className="ey-panel h-full"
+      actions={
+        canStock ? (
+          <Link to="/admin/central-warehouse" className={panelLinkClassName}>
             Entrepôt
           </Link>
-        ) : null}
-      </div>
-      <DashboardLowStockAlertsTable alerts={alerts} />
-      {canStock && alerts.length > 0 ? (
-        <Link to="/admin/stock?alertStatus=LOW" className="dash-link mt-3 text-xs">
-          Voir toutes les alertes dans Soldes & mouvements →
-        </Link>
-      ) : null}
-    </section>
+        ) : null
+      }
+    >
+      <DashboardLowStockAlertsTable alerts={alerts} canStock={canStock} />
+    </Panel>
   );
 }
 
 function SalesPanel({ sales }: { sales: AdminDashboardPayload["recentSales"] }) {
   return (
-    <section className="dash-card p-5">
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-base font-semibold">Dernières ventes</h2>
-        <WalletIcon className="dash-faint" />
-      </div>
+    <Panel title="Dernières ventes" padding="flush" className="ey-panel">
       {sales.length === 0 ? (
-        <div className="py-8 text-center text-xs dash-muted">
-          Aucune vente enregistrée pour le moment. Ouvrez une session dans Caisse POS pour encaisser.
-        </div>
+        <EmptyState
+          title="Aucune vente enregistrée pour le moment."
+          description="Ouvrez une session dans la caisse POS pour encaisser."
+          compact
+        />
       ) : (
         <DashboardRecentSalesTable sales={sales} />
       )}
-    </section>
+    </Panel>
   );
 }
 
@@ -448,21 +568,24 @@ function TransfersPanel({
   canTransfers: boolean;
 }) {
   return (
-    <section className="dash-card p-5">
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-base font-semibold">Transferts récents</h2>
-        {canTransfers ? (
-          <Link to="/admin/transfers" className="dash-link text-xs">
+    <Panel
+      title="Transferts récents"
+      padding="flush"
+      className="ey-panel"
+      actions={
+        canTransfers ? (
+          <Link to="/admin/transfers" className={panelLinkClassName}>
             Gérer les transferts
           </Link>
-        ) : null}
-      </div>
+        ) : null
+      }
+    >
       {transfers.length === 0 ? (
-        <div className="py-8 text-center text-xs dash-muted">Aucun transfert entrepôt → boutique enregistré.</div>
+        <EmptyState title="Aucun transfert de l’entrepôt vers une boutique." compact />
       ) : (
         <DashboardRecentTransfersTable transfers={transfers} />
       )}
-    </section>
+    </Panel>
   );
 }
 
@@ -477,11 +600,11 @@ function DashboardFrame({
 }) {
   return (
     <div
-      className="dash -mx-4 -my-6 min-h-[calc(100dvh-3.5rem)] px-4 py-6 lg:-mx-8 lg:-my-8 lg:px-8 lg:py-8"
+      className="dash -mx-4 -my-6 min-h-[calc(100dvh-3.75rem)] px-4 py-6 sm:-mx-6 sm:px-6 lg:-mx-8 lg:-my-8 lg:px-8 lg:py-8"
       data-theme={themeId}
       data-style={styleId}
     >
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6">{children}</div>
+      <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">{children}</div>
     </div>
   );
 }
@@ -490,61 +613,68 @@ type LowStockAlert = AdminDashboardPayload["lowStockAlerts"][number];
 type RecentSale = AdminDashboardPayload["recentSales"][number];
 type RecentTransfer = AdminDashboardPayload["recentTransfers"][number];
 
-function DashboardLowStockAlertsTable({ alerts }: { alerts: LowStockAlert[] }) {
+function PanelPagination(props: { page: number; totalPages: number; totalItems: number; onPageChange: (page: number) => void; itemLabel: string }) {
+  return (
+    <div className="border-t border-line px-5 py-3">
+      <Pagination {...props} />
+    </div>
+  );
+}
+
+function DashboardLowStockAlertsTable({ alerts, canStock }: { alerts: LowStockAlert[]; canStock: boolean }) {
   const { page, setPage, slice, totalPages, totalItems } = useClientPagination(alerts, 10);
+
+  if (alerts.length === 0) {
+    return <EmptyState title="Aucune alerte de stock faible actuellement." compact />;
+  }
 
   return (
     <>
-      <div className="flex-1 overflow-x-auto">
-        <table className="w-full border-collapse text-left text-xs">
+      <div className="overflow-x-auto">
+        <table className="ey-table">
           <thead>
-            <tr className="border-b dash-line dash-muted">
-              <th className="py-2 font-medium">Produit</th>
-              <th className="py-2 font-medium">Site</th>
-              <th className="py-2 text-right font-medium">Stock</th>
-              <th className="py-2 text-right font-medium">État</th>
+            <tr>
+              <th scope="col">Produit</th>
+              <th scope="col" className="hidden sm:table-cell">
+                Site
+              </th>
+              <th scope="col" className="is-num">
+                Stock
+              </th>
             </tr>
           </thead>
-          <tbody className="dash-divide">
-            {alerts.length === 0 ? (
-              <tr>
-                <td colSpan={4} className="py-6 text-center dash-muted">
-                  Aucune alerte de stock faible actuellement.
+          <tbody>
+            {slice.map((alert) => (
+              <tr key={`${alert.productId}-${alert.locationName}`}>
+                <td>
+                  <div className="max-w-[14rem] truncate font-semibold text-fg-strong" title={alert.name}>
+                    {alert.name}
+                  </div>
+                  <div className="font-mono text-[0.6875rem] text-fg-muted">{alert.reference}</div>
+                  <div className="text-xs text-fg-muted sm:hidden">{alert.locationName}</div>
+                </td>
+                <td className="hidden max-w-[9rem] truncate text-fg-muted sm:table-cell" title={alert.locationName}>
+                  {alert.locationName}
+                </td>
+                <td className="is-num whitespace-nowrap">
+                  <div className={`font-semibold ${alert.quantity <= 0 ? "text-danger" : "text-warn"}`}>
+                    {alert.quantity} u.
+                  </div>
+                  <div className="text-[0.6875rem] text-fg-muted">
+                    {alert.quantity <= 0 ? "Rupture" : `Seuil ${alert.threshold}`}
+                  </div>
                 </td>
               </tr>
-            ) : (
-              slice.map((alert) => (
-                <tr key={`${alert.productId}-${alert.locationName}`} className="dash-row">
-                  <td className="py-2.5 pr-2">
-                    <div className="max-w-[140px] truncate font-medium">{alert.name}</div>
-                    <div className="font-mono text-[11px] dash-faint">{alert.reference}</div>
-                  </td>
-                  <td className="max-w-[110px] truncate py-2.5 dash-muted">{alert.locationName}</td>
-                  <td className="py-2.5 text-right font-mono font-semibold tabular-nums">
-                    {alert.quantity}
-                  </td>
-                  <td className="whitespace-nowrap py-2.5 text-right">
-                    {alert.quantity <= 0 ? (
-                      <span className="dash-danger">Rupture</span>
-                    ) : (
-                      <span className="dash-warn">Seuil ≤ {alert.threshold}</span>
-                    )}
-                  </td>
-                </tr>
-              ))
-            )}
+            ))}
           </tbody>
         </table>
       </div>
-      {alerts.length > 0 ? (
-        <div className="mt-3 border-t dash-line pt-3">
-          <Pagination
-            page={page}
-            totalPages={totalPages}
-            totalItems={totalItems}
-            onPageChange={setPage}
-            itemLabel="alertes"
-          />
+      <PanelPagination page={page} totalPages={totalPages} totalItems={totalItems} onPageChange={setPage} itemLabel="alertes" />
+      {canStock ? (
+        <div className="border-t border-line px-5 py-3">
+          <Link to="/admin/stock?alertStatus=LOW" className={panelLinkClassName}>
+            Voir toutes les alertes dans Soldes et mouvements
+          </Link>
         </div>
       ) : null}
     </>
@@ -556,39 +686,33 @@ function DashboardRecentSalesTable({ sales }: { sales: RecentSale[] }) {
 
   return (
     <>
-      <table className="w-full border-collapse text-left text-xs">
-        <thead>
-          <tr className="border-b dash-line dash-muted">
-            <th className="py-2 font-medium">N° Vente</th>
-            <th className="py-2 font-medium">Paiement</th>
-            <th className="py-2 text-right font-medium">Montant</th>
-          </tr>
-        </thead>
-        <tbody className="dash-divide">
-          {slice.map((sale) => (
-            <tr key={sale.id} className="dash-row">
-              <td className="py-2.5">
-                <Link to={`/admin/sales/${sale.id}`} className="font-mono font-medium dash-text hover:underline">
-                  {sale.saleNumber}
-                </Link>
-              </td>
-              <td className="py-2.5 dash-muted">{formatRecentSalePayment(sale.paymentMethod, sale.currency)}</td>
-              <td className="py-2.5 text-right font-mono font-semibold tabular-nums">
-                {formatRecentSaleAmount(sale)}
-              </td>
+      <div className="overflow-x-auto">
+        <table className="ey-table">
+          <thead>
+            <tr>
+              <th scope="col">N° de vente</th>
+              <th scope="col">Paiement</th>
+              <th scope="col" className="is-num">
+                Montant
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-      <div className="mt-3 border-t dash-line pt-3">
-        <Pagination
-          page={page}
-          totalPages={totalPages}
-          totalItems={totalItems}
-          onPageChange={setPage}
-          itemLabel="ventes"
-        />
+          </thead>
+          <tbody>
+            {slice.map((sale) => (
+              <tr key={sale.id}>
+                <td>
+                  <Link to={`/admin/sales/${sale.id}`} className="font-mono font-medium text-fg-strong hover:underline">
+                    {sale.saleNumber}
+                  </Link>
+                </td>
+                <td className="text-fg-muted">{formatRecentSalePayment(sale.paymentMethod, sale.currency)}</td>
+                <td className="is-num font-semibold text-fg-strong">{formatRecentSaleAmount(sale)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
+      <PanelPagination page={page} totalPages={totalPages} totalItems={totalItems} onPageChange={setPage} itemLabel="ventes" />
     </>
   );
 }
@@ -598,67 +722,34 @@ function DashboardRecentTransfersTable({ transfers }: { transfers: RecentTransfe
 
   return (
     <>
-      <table className="w-full border-collapse text-left text-xs">
-        <thead>
-          <tr className="border-b dash-line dash-muted">
-            <th className="py-2 font-medium">N° Transfert</th>
-            <th className="py-2 font-medium">Statut</th>
-            <th className="py-2 text-right font-medium">Date</th>
-          </tr>
-        </thead>
-        <tbody className="dash-divide">
-          {slice.map((transfer) => (
-            <tr key={transfer.id} className="dash-row">
-              <td className="py-2.5">
-                <Link
-                  to={`/admin/transfers/${transfer.id}`}
-                  className="font-mono font-medium dash-text hover:underline"
-                >
-                  {transfer.transferNumber}
-                </Link>
-              </td>
-              <td className="py-2.5 dash-muted">{transferStatusLabel(transfer.status)}</td>
-              <td className="py-2.5 text-right font-mono dash-faint">
-                {new Date(transfer.createdAt).toLocaleDateString("fr-FR")}
-              </td>
+      <div className="overflow-x-auto">
+        <table className="ey-table">
+          <thead>
+            <tr>
+              <th scope="col">N° de transfert</th>
+              <th scope="col">Statut</th>
+              <th scope="col" className="is-num">
+                Date
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-      <div className="mt-3 border-t dash-line pt-3">
-        <Pagination
-          page={page}
-          totalPages={totalPages}
-          totalItems={totalItems}
-          onPageChange={setPage}
-          itemLabel="transferts"
-        />
+          </thead>
+          <tbody>
+            {slice.map((transfer) => (
+              <tr key={transfer.id}>
+                <td>
+                  <Link to={`/admin/transfers/${transfer.id}`} className="font-mono font-medium text-fg-strong hover:underline">
+                    {transfer.transferNumber}
+                  </Link>
+                </td>
+                <td className="text-fg-muted">{transferStatusLabel(transfer.status)}</td>
+                <td className="is-num text-fg-muted">{new Date(transfer.createdAt).toLocaleDateString("fr-FR")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
+      <PanelPagination page={page} totalPages={totalPages} totalItems={totalItems} onPageChange={setPage} itemLabel="transferts" />
     </>
-  );
-}
-
-function KpiCard({
-  label,
-  icon,
-  value,
-  hint,
-}: {
-  label: string;
-  icon: ReactNode;
-  value: string;
-  hint: ReactNode;
-}) {
-  return (
-    <article className="dash-card dash-kpi p-5">
-      <span className="dash-kpi-bar" aria-hidden />
-      <div className="flex items-center justify-between text-xs font-medium dash-muted">
-        <span>{label}</span>
-        {icon}
-      </div>
-      <div className="mt-2.5 font-mono text-2xl font-bold tabular-nums">{value}</div>
-      <div className="mt-1.5 text-xs tabular-nums dash-muted">{hint}</div>
-    </article>
   );
 }
 
@@ -678,18 +769,25 @@ function networkStockUnits(
 
 function DashboardSkeleton() {
   return (
-    <div className="space-y-6">
-      <div className="dash-card h-20 animate-pulse" />
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[1, 2, 3, 4].map((key) => (
-          <div key={key} className="dash-card h-28 animate-pulse" />
-        ))}
+    <div className="flex flex-col gap-6" aria-busy="true" aria-label="Chargement du tableau de bord">
+      <div className="ey-skeleton h-16 w-2/3 max-w-xl" />
+      <div className="grid gap-px overflow-hidden rounded-panel border border-line bg-line lg:grid-cols-2">
+        <div className="flex flex-col gap-3 bg-surface p-8">
+          <div className="ey-skeleton h-4 w-40" />
+          <div className="ey-skeleton h-14 w-72" />
+          <div className="ey-skeleton h-4 w-56" />
+        </div>
+        <div className="flex flex-col gap-4 bg-surface p-8">
+          {[1, 2, 3, 4].map((key) => (
+            <div key={key} className="ey-skeleton h-5" />
+          ))}
+        </div>
       </div>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="dash-card h-80 animate-pulse lg:col-span-7" />
-        <div className="dash-card h-80 animate-pulse lg:col-span-5" />
+      <div className="ey-skeleton h-28 rounded-panel" />
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+        <div className="ey-skeleton h-80 rounded-panel xl:col-span-7" />
+        <div className="ey-skeleton h-80 rounded-panel xl:col-span-5" />
       </div>
-      <div className="dash-card h-48 animate-pulse" />
     </div>
   );
 }

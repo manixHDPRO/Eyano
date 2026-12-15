@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { PosAlertBanner } from "./PosAlertBanner";
 import { fetchNotifications } from "../../lib/api/notifications";
 import { resolvePosRefetchInterval } from "../../lib/query/live-sync";
 
@@ -36,30 +36,12 @@ export function PosExpensePendingAlert({
   }
 
   return (
-    <section className="rounded-xl border border-amber-200 bg-amber-50/90 p-4 text-xs text-amber-950 shadow-sm">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <p className="font-semibold text-amber-900">
-            {items.length === 1
-              ? "Une dépense tiroir attend votre confirmation"
-              : `${items.length} dépenses tiroir attendent votre confirmation`}
-          </p>
-          <ul className="mt-2 space-y-1 text-amber-900/90">
-            {items.map((item) => (
-              <li key={item.id}>
-                <span className="font-medium">{item.title}</span>
-                <span className="text-amber-800/80"> — {item.body}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <Link
-          to="/pos/confirm-expenses"
-          className="inline-flex shrink-0 items-center justify-center rounded-lg bg-amber-800 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-900"
-        >
-          Confirmer les sorties
-        </Link>
-      </div>
-    </section>
+    <PosAlertBanner
+      icon={<svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="6" width="18" height="14" rx="2" /><path d="M3 10h18M16 15h2" /></svg>}
+      title={items.length === 1 ? "1 dépense tiroir attend votre confirmation" : `${items.length} dépenses tiroir attendent votre confirmation`}
+      items={items}
+      actionTo="/pos/confirm-expenses"
+      actionLabel="Confirmer"
+    />
   );
 }

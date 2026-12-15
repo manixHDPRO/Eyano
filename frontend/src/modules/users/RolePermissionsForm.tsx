@@ -131,7 +131,7 @@ export function RolePermissionsForm({ role, layout = "page", onDismiss, onSaved 
           <button
             type="button"
             onClick={onDismiss}
-            className="rounded-lg px-2 py-1 text-sm text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+            className="rounded-control px-2 py-1 text-sm text-fg-muted transition hover:bg-wash hover:text-fg-strong"
             aria-label="Fermer"
           >
             ✕
@@ -147,9 +147,9 @@ export function RolePermissionsForm({ role, layout = "page", onDismiss, onSaved 
   return (
     <form onSubmit={onSubmit} className={formClass}>
       {layout === "modal" ? (
-        <header className="shrink-0 border-b border-slate-100 px-5 py-4">{header}</header>
+        <header className="shrink-0 border-b border-line px-5 py-4">{header}</header>
       ) : (
-        <header className="rounded-xl border border-slate-200 bg-white px-5 py-4">{header}</header>
+        <header className="rounded-panel border border-line bg-surface px-5 py-4">{header}</header>
       )}
 
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
@@ -158,11 +158,11 @@ export function RolePermissionsForm({ role, layout = "page", onDismiss, onSaved 
         className={
           layout === "modal"
             ? "min-h-0 flex-1 overflow-y-auto px-5 py-4"
-            : "rounded-xl border border-slate-200 bg-white p-4"
+            : "rounded-panel border border-line bg-surface p-4"
         }
       >
         {roleQuery.isLoading || catalogQuery.isLoading ? (
-          <p className="py-10 text-center text-sm text-slate-500">Chargement des permissions…</p>
+          <p className="py-10 text-center text-sm text-fg-muted">Chargement des permissions…</p>
         ) : (
           <PermissionModuleList
             grouped={grouped}
@@ -178,11 +178,11 @@ export function RolePermissionsForm({ role, layout = "page", onDismiss, onSaved 
       <footer
         className={
           layout === "modal"
-            ? "flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-white px-5 py-4"
-            : "flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3"
+            ? "flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-line bg-surface px-5 py-4"
+            : "flex flex-wrap items-center justify-between gap-3 rounded-panel border border-line bg-surface px-4 py-3"
         }
       >
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-fg-muted">
           {selected.size} permission{selected.size > 1 ? "s" : ""} active{selected.size > 1 ? "s" : ""}
           {role.userCount > 0
             ? ` · ${role.userCount} compte${role.userCount > 1 ? "s" : ""} concerné${role.userCount > 1 ? "s" : ""}`
@@ -208,16 +208,16 @@ export function RolePermissionsForm({ role, layout = "page", onDismiss, onSaved 
 function RoleHeader({ role, subtitle }: { role: RoleSummary; subtitle: string }) {
   return (
     <div className="min-w-0 space-y-2">
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{subtitle}</p>
-      <h2 className="text-lg font-semibold text-slate-900">{role.name}</h2>
-      {role.description ? <p className="text-sm text-slate-500">{role.description}</p> : null}
+      <p className="text-xs font-medium text-fg-muted">{subtitle}</p>
+      <h2 className="text-lg font-semibold text-fg-strong">{role.name}</h2>
+      {role.description ? <p className="text-sm text-fg-muted">{role.description}</p> : null}
       <div className="flex flex-wrap items-center gap-2 pt-1">
         <span
-          className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${roleChipClassName(role.code)}`}
+          className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium ${roleChipClassName(role.code)}`}
         >
           {role.code.replaceAll("_", " ")}
         </span>
-        {role.isSystem ? <span className="text-xs text-slate-400">Rôle système</span> : null}
+        {role.isSystem ? <span className="text-xs text-fg-subtle">Rôle système</span> : null}
       </div>
     </div>
   );
@@ -241,11 +241,11 @@ function PermissionModuleList({
   onToggleModule,
 }: PermissionModuleListProps) {
   return (
-    <div className="space-y-5">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       {[...grouped.entries()].map(([module, items]) => {
         const allChecked = items.every((item) => selected.has(item.id));
         return (
-          <section key={module} className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+          <section key={module} className="rounded-panel border border-line bg-sunken p-4">
             <ModuleSectionHeader
               module={module}
               readOnly={readOnly}
@@ -287,12 +287,12 @@ function ModuleSectionHeader({
 }) {
   return (
     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-      <h3 className="text-sm font-semibold text-slate-900">{permissionModuleLabel(module)}</h3>
+      <h3 className="text-sm font-semibold text-fg-strong">{permissionModuleLabel(module)}</h3>
       {!readOnly ? (
         <button
           type="button"
           onClick={() => onToggleModule(items, !allChecked)}
-          className="text-xs font-medium text-slate-600 hover:text-slate-900"
+          className="text-xs font-medium text-fg-muted hover:text-fg-strong"
         >
           {allChecked ? "Tout décocher" : "Tout cocher"}
         </button>
@@ -317,8 +317,8 @@ function PermissionRow({
   return (
     <li>
       <label
-        className={`flex cursor-pointer gap-3 rounded-lg border bg-white px-3 py-2.5 transition ${
-          checked ? "border-slate-300 shadow-sm" : "border-transparent hover:border-slate-200"
+        className={`flex cursor-pointer gap-3 rounded-control border bg-surface px-3 py-2.5 transition ${
+          checked ? "border-line-strong" : "border-transparent hover:border-line"
         } ${readOnly || locked ? "cursor-default opacity-90" : ""}`}
       >
         <input
@@ -329,10 +329,10 @@ function PermissionRow({
           onChange={onToggle}
         />
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-medium text-slate-900">
+          <span className="block text-sm font-medium text-fg-strong">
             {permission.description ?? permission.code}
           </span>
-          <span className="mt-0.5 block font-mono text-[10px] text-slate-400">{permission.code}</span>
+          <span className="mt-0.5 block font-mono text-[0.6875rem] text-fg-subtle">{permission.code}</span>
         </span>
       </label>
     </li>

@@ -1,32 +1,321 @@
 @import "tailwindcss";
 
+/* Écran large mais peu haut (portable, zoom 125 %) : la caisse se compacte pour garder ticket et paiement visibles. */
+@custom-variant short (@media (min-width: 64rem) and (max-height: 53.75rem));
+
+/* ==========================================================================
+   Design System Eyano « Registre »
+   --------------------------------------------------------------------------
+   1. Valeurs par thème : variables --ey-* posées sur <html data-theme>.
+   2. Utilitaires sémantiques Tailwind (@theme inline) : bg-surface, text-fg,
+      border-line, bg-ink, text-signal-fg, bg-danger-soft…
+      → tout nouveau composant utilise UNIQUEMENT ces utilitaires.
+   3. Les neutres slate-* sont re-teintés marine : les écrans pas encore
+      migrés adoptent la marque sans modification de leur code.
+   ========================================================================== */
+
 @theme {
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  /* Tokens alignés sur import-hd-eyano-app (slate professionnel) */
-  --color-eyano-ink: #0f172a;
+
+  /* Neutres teintés à l'encre du logo (remplace le slate Tailwind). */
+  --color-slate-50: #f4f5f8;
+  --color-slate-100: #eceef3;
+  --color-slate-200: #e2e5ec;
+  --color-slate-300: #cdd3df;
+  --color-slate-400: #a0a8ba;
+  --color-slate-500: #5a6479;
+  --color-slate-600: #475069;
+  --color-slate-700: #353f5a;
+  --color-slate-800: #1c2a5c;
+  --color-slate-900: #0b1b4d;
+  --color-slate-950: #06102f;
+
+  /* Arrondis hiérarchisés : contrôles < panneaux < modales. */
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --radius-dialog: 14px;
+
+  /* L'ombre est réservée à ce qui flotte (menus, modales, toasts). */
+  --shadow-raised: 0 1px 2px rgb(11 27 77 / 0.12);
+  --shadow-float: 0 12px 32px rgb(11 27 77 / 0.16);
+
+  /* Anciens tokens conservés pour compatibilité. */
+  --color-eyano-ink: #0b1b4d;
   --color-eyano-ink-soft: #ffffff;
   --color-eyano-panel: #ffffff;
-  --color-eyano-surface: #f8fafc;
-  --color-eyano-border: #e2e8f0;
-  --color-eyano-accent: #0f172a;
-  --color-eyano-accent-soft: #334155;
-  --color-eyano-accent-glow: #0f172a14;
-  --color-eyano-cyan: #64748b;
+  --color-eyano-surface: #f4f5f8;
+  --color-eyano-border: #e2e5ec;
+  --color-eyano-accent: #0b1b4d;
+  --color-eyano-accent-soft: #353f5a;
+  --color-eyano-accent-glow: #0b1b4d14;
+  --color-eyano-cyan: #5a6479;
   --color-eyano-cyan-glow: transparent;
-  --color-eyano-mint: #64748b;
-  --color-eyano-danger: #dc2626;
-  --color-eyano-muted: #64748b;
+  --color-eyano-mint: #5a6479;
+  --color-eyano-danger: #b4322a;
+  --color-eyano-muted: #5a6479;
+}
+
+@theme inline {
+  --color-page: var(--ey-page);
+  --color-surface: var(--ey-surface);
+  --color-sunken: var(--ey-sunken);
+  --color-wash: var(--ey-wash);
+  --color-selected: var(--ey-selected);
+  --color-line: var(--ey-line);
+  --color-line-strong: var(--ey-line-strong);
+  --color-fg: var(--ey-fg);
+  --color-fg-strong: var(--ey-fg-strong);
+  --color-fg-muted: var(--ey-fg-muted);
+  --color-fg-subtle: var(--ey-fg-subtle);
+  --color-ink: var(--ey-ink);
+  --color-ink-hover: var(--ey-ink-hover);
+  --color-on-ink: var(--ey-on-ink);
+  --color-signal: var(--ey-signal);
+  --color-signal-fg: var(--ey-signal-fg);
+  --color-on-signal: var(--ey-on-signal);
+  --color-focus: var(--ey-focus);
+  --color-success: var(--ey-success);
+  --color-success-soft: var(--ey-success-soft);
+  --color-warn: var(--ey-warn);
+  --color-warn-soft: var(--ey-warn-soft);
+  --color-danger: var(--ey-danger);
+  --color-danger-soft: var(--ey-danger-soft);
+  --color-info: var(--ey-info);
+  --color-info-soft: var(--ey-info-soft);
+  /* Navigation : valeurs posées par .ey-nav-ink (barre encre) ou .ey-nav-plain (barre claire). */
+  --color-nav: var(--nav-bg);
+  --color-nav-fg: var(--nav-fg);
+  --color-nav-strong: var(--nav-strong);
+  --color-nav-muted: var(--nav-muted);
+  --color-nav-hover: var(--nav-hover);
+  --color-nav-active: var(--nav-active);
+  --color-nav-line: var(--nav-line);
+}
+
+/* Barre latérale à l'encre du logo : l'élément le plus reconnaissable de l'application. */
+.ey-nav-ink {
+  --nav-bg: var(--ey-nav-ink);
+  --nav-fg: rgb(255 255 255 / 0.78);
+  --nav-strong: #ffffff;
+  --nav-muted: rgb(255 255 255 / 0.5);
+  --nav-hover: rgb(255 255 255 / 0.07);
+  --nav-active: rgb(255 255 255 / 0.12);
+  --nav-line: rgb(255 255 255 / 0.1);
+  --ey-focus: #fdba74;
+  color-scheme: dark;
+}
+
+/*
+ * Contenu posé sur une surface encre (barre de caisse, bloc paiement) :
+ * les composants standards (menus, boutons secondaires, compte) y prennent des teintes sombres.
+ */
+.ey-ink-scope {
+  --ey-surface: #13286b;
+  --ey-sunken: rgb(255 255 255 / 0.06);
+  --ey-wash: rgb(255 255 255 / 0.08);
+  --ey-selected: rgb(255 255 255 / 0.12);
+  --ey-line: rgb(255 255 255 / 0.14);
+  --ey-line-strong: rgb(255 255 255 / 0.22);
+  --ey-fg: rgb(255 255 255 / 0.86);
+  --ey-fg-strong: #ffffff;
+  --ey-fg-muted: rgb(255 255 255 / 0.62);
+  --ey-fg-subtle: rgb(255 255 255 / 0.45);
+  --ey-ink: #ffffff;
+  --ey-ink-hover: #eaeef7;
+  --ey-on-ink: #0b1b4d;
+  --ey-focus: #fdba74;
+  --ey-success: #86efac;
+  --ey-success-soft: rgb(74 222 128 / 0.14);
+  --ey-warn: #fde68a;
+  --ey-warn-soft: rgb(252 211 77 / 0.14);
+  --ey-danger: #fecaca;
+  --ey-danger-soft: rgb(252 165 165 / 0.12);
+  color-scheme: dark;
+}
+
+.ey-nav-plain {
+  --nav-bg: var(--ey-surface);
+  --nav-fg: var(--ey-fg-muted);
+  --nav-strong: var(--ey-fg-strong);
+  --nav-muted: var(--ey-fg-subtle);
+  --nav-hover: var(--ey-wash);
+  --nav-active: var(--ey-selected);
+  --nav-line: var(--ey-line);
+}
+
+/* Thème Clair (par défaut) : papier froid, encre marine, signal orange. */
+html {
+  --ey-page: #f4f5f8;
+  --ey-surface: #ffffff;
+  --ey-sunken: #f7f8fa;
+  --ey-wash: #f1f3f8;
+  --ey-selected: #eaeef7;
+  --ey-line: #e2e5ec;
+  --ey-line-strong: #cdd3df;
+  --ey-fg: #1a2238;
+  --ey-fg-strong: #0b1b4d;
+  --ey-fg-muted: #566079;
+  --ey-fg-subtle: #8a93a8;
+  --ey-ink: #0b1b4d;
+  --ey-ink-hover: #1c2a5c;
+  --ey-on-ink: #ffffff;
+  --ey-signal: #f47a12;
+  --ey-signal-fg: #b4520a;
+  --ey-on-signal: #0b1b4d;
+  --ey-focus: #1f3a8a;
+  --ey-success: #1e6b44;
+  --ey-success-soft: #e7f4ec;
+  --ey-warn: #8a5a0b;
+  --ey-warn-soft: #fbf1de;
+  --ey-danger: #b4322a;
+  --ey-danger-soft: #fbe9e7;
+  --ey-info: #1f3a8a;
+  --ey-info-soft: #eaeef7;
+  --ey-nav-ink: #0b1b4d;
+}
+
+html[data-theme="marine"] {
+  --ey-page: #000d30;
+  --ey-surface: #071633;
+  --ey-sunken: #0c1d42;
+  --ey-wash: rgb(255 255 255 / 0.06);
+  --ey-selected: rgb(244 122 18 / 0.16);
+  --ey-line: rgb(255 255 255 / 0.12);
+  --ey-line-strong: rgb(255 255 255 / 0.24);
+  --ey-fg: #e6ebf5;
+  --ey-fg-strong: #ffffff;
+  --ey-fg-muted: #a3b0c8;
+  --ey-fg-subtle: #7383a3;
+  --ey-ink: #f47a12;
+  --ey-ink-hover: #ff8b2b;
+  --ey-on-ink: #0b1b4d;
+  --ey-signal: #f47a12;
+  --ey-signal-fg: #ffa560;
+  --ey-on-signal: #0b1b4d;
+  --ey-focus: #fdba74;
+  --ey-success: #6ee7a0;
+  --ey-success-soft: rgb(110 231 160 / 0.14);
+  --ey-warn: #fcd34d;
+  --ey-warn-soft: rgb(252 211 77 / 0.14);
+  --ey-danger: #fca5a5;
+  --ey-danger-soft: rgb(252 165 165 / 0.14);
+  --ey-info: #93c5fd;
+  --ey-info-soft: rgb(147 197 253 / 0.14);
+  --ey-nav-ink: #00071f;
+}
+
+html[data-theme="ardoise"] {
+  --ey-page: #0b1220;
+  --ey-surface: #111827;
+  --ey-sunken: #172033;
+  --ey-wash: rgb(255 255 255 / 0.06);
+  --ey-selected: rgb(56 189 248 / 0.14);
+  --ey-line: rgb(148 163 184 / 0.22);
+  --ey-line-strong: rgb(148 163 184 / 0.38);
+  --ey-fg: #e2e8f0;
+  --ey-fg-strong: #f8fafc;
+  --ey-fg-muted: #9aa6b8;
+  --ey-fg-subtle: #6b7890;
+  --ey-ink: #38bdf8;
+  --ey-ink-hover: #5cc8f9;
+  --ey-on-ink: #082f49;
+  --ey-signal: #f47a12;
+  --ey-signal-fg: #fdba74;
+  --ey-on-signal: #0b1b4d;
+  --ey-focus: #7dd3fc;
+  --ey-success: #6ee7a0;
+  --ey-success-soft: rgb(110 231 160 / 0.14);
+  --ey-warn: #fcd34d;
+  --ey-warn-soft: rgb(252 211 77 / 0.14);
+  --ey-danger: #fca5a5;
+  --ey-danger-soft: rgb(252 165 165 / 0.14);
+  --ey-info: #7dd3fc;
+  --ey-info-soft: rgb(125 211 252 / 0.14);
+  --ey-nav-ink: #070c16;
+}
+
+html[data-theme="sable"] {
+  --ey-page: #f4efe6;
+  --ey-surface: #fffdf8;
+  --ey-sunken: #fbf6ee;
+  --ey-wash: rgb(194 65 12 / 0.06);
+  --ey-selected: #f6e7d4;
+  --ey-line: #e7d7c3;
+  --ey-line-strong: #d6c0a4;
+  --ey-fg: #3f2a1d;
+  --ey-fg-strong: #2e1d12;
+  --ey-fg-muted: #7a5c46;
+  --ey-fg-subtle: #a58a70;
+  --ey-ink: #c2410c;
+  --ey-ink-hover: #9a3412;
+  --ey-on-ink: #ffffff;
+  --ey-signal: #ea580c;
+  --ey-signal-fg: #c2410c;
+  --ey-on-signal: #2e1d12;
+  --ey-focus: #c2410c;
+  --ey-success: #1e6b44;
+  --ey-success-soft: #e7f4ec;
+  --ey-warn: #8a5a0b;
+  --ey-warn-soft: #fbf1de;
+  --ey-danger: #b4322a;
+  --ey-danger-soft: #fbe9e7;
+  --ey-info: #9a3412;
+  --ey-info-soft: #fbeadb;
+  --ey-nav-ink: #2e1d12;
+}
+
+/* Variables historiques (--eyano-*, --dash-*) : alias des tokens --ey-*. */
+html {
+  --eyano-page: var(--ey-page);
+  --eyano-card: var(--ey-surface);
+  --eyano-soft: var(--ey-sunken);
+  --eyano-line: var(--ey-line);
+  --eyano-text: var(--ey-fg);
+  --eyano-muted: var(--ey-fg-muted);
+  --eyano-faint: var(--ey-fg-subtle);
+  --eyano-accent: var(--ey-ink);
+  --eyano-hover: var(--ey-wash);
+  --dash-muted: var(--ey-fg-muted);
+  --dash-accent: var(--ey-ink);
+  --dash-border: var(--ey-line);
+  --dash-text: var(--ey-fg);
+}
+
+@utility font-wide {
+  font-stretch: 118%;
+}
+
+@utility font-wider {
+  font-stretch: 125%;
+}
+
+@utility sr-focusable {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  &:focus,
+  &:focus-visible {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+  }
 }
 
 @layer base {
   html {
     @apply antialiased;
+    font-optical-sizing: auto;
   }
 
   body {
-    @apply min-h-dvh bg-slate-50 font-sans text-slate-900;
+    @apply min-h-dvh bg-page font-sans text-fg;
   }
 
   #root {
@@ -41,10 +330,175 @@
     font-family: var(--font-display);
   }
 
-  .font-mono,
-  .tabular-nums {
+  .font-mono {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Chiffres alignés dans la police d'interface (le monospace reste pour les codes). */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(a, button, summary, [role="tab"], [role="radio"], [tabindex]):focus-visible {
+    outline: 2px solid var(--ey-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Composants partagés (classes, pour les écrans qui ne passent pas par React)
+   -------------------------------------------------------------------------- */
+
+/* Tableau de données : en-tête discret, lignes de 44 px, chiffres alignés. */
+.ey-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 0.8125rem;
+  color: var(--ey-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.ey-table > thead > tr > th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0.625rem 1rem;
+  background: var(--ey-sunken);
+  border-bottom: 1px solid var(--ey-line);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ey-fg-muted);
+  white-space: nowrap;
+}
+
+.ey-table > tbody > tr > :is(td, th) {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--ey-line);
+  vertical-align: middle;
+}
+
+.ey-table > tbody > tr:last-child > :is(td, th) {
+  border-bottom: 0;
+}
+
+.ey-table > tbody > tr {
+  transition: background-color 0.12s ease;
+}
+
+.ey-table > tbody > tr:hover {
+  background: var(--ey-wash);
+}
+
+.ey-table > tbody > tr[aria-selected="true"] {
+  background: var(--ey-selected);
+}
+
+.ey-table > tfoot > tr > :is(td, th) {
+  padding: 0.75rem 1rem;
+  background: var(--ey-sunken);
+  border-top: 1px solid var(--ey-line);
+  font-weight: 650;
+  color: var(--ey-fg-strong);
+}
+
+.ey-table :is(th, td).is-num {
+  text-align: right;
+}
+
+.ey-table > thead > tr > th:first-child,
+.ey-table > tbody > tr > :is(td, th):first-child,
+.ey-table > tfoot > tr > :is(td, th):first-child {
+  padding-left: 1.25rem;
+}
+
+.ey-table > thead > tr > th:last-child,
+.ey-table > tbody > tr > :is(td, th):last-child,
+.ey-table > tfoot > tr > :is(td, th):last-child {
+  padding-right: 1.25rem;
+}
+
+/* Squelette de chargement : un seul balayage discret. */
+.ey-skeleton {
+  border-radius: var(--radius-control);
+  background: linear-gradient(90deg, var(--ey-sunken) 0%, var(--ey-wash) 50%, var(--ey-sunken) 100%);
+  background-size: 200% 100%;
+  animation: ey-skeleton 1.4s ease-in-out infinite;
+}
+
+@keyframes ey-skeleton {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* Enfoncement léger au clic : confirme l'action sans distraire. */
+.ey-press {
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.08s ease;
+}
+
+.ey-press:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/*
+ * Dépliage : la hauteur s'ouvre en douceur (grille 0fr → 1fr), puis le contenu apparaît en glissant légèrement.
+ * À la fermeture, le contenu s'efface d'abord, la hauteur suit.
+ */
+.ey-disclosure {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ey-disclosure[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+.ey-disclosure > .ey-disclosure-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ey-disclosure-content {
+  opacity: 0;
+  transform: translateY(-10px) scale(0.995);
+  transform-origin: top center;
+  transition:
+    opacity 180ms ease,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ey-disclosure[data-open="true"] .ey-disclosure-content {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms ease 90ms,
+    transform 480ms cubic-bezier(0.22, 1, 0.36, 1) 60ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ey-skeleton {
+    animation: none;
+  }
+
+  .ey-disclosure,
+  .ey-disclosure-content,
+  .ey-disclosure[data-open="true"] .ey-disclosure-content {
+    transition: none;
+  }
+
+  .ey-press:active:not(:disabled) {
+    transform: none;
   }
 }
 
@@ -117,72 +571,21 @@
 
 .dash {
   --dash-bg: transparent;
-  --dash-card: #ffffff;
-  --dash-hero: #ffffff;
-  --dash-border: #e2e8f0;
-  --dash-text: #0f172a;
-  --dash-muted: #64748b;
-  --dash-faint: #94a3b8;
-  --dash-link: #334155;
-  --dash-hover: rgba(15, 23, 42, 0.04);
-  --dash-accent: #0f172a;
-  --dash-accent-text: #ffffff;
-  --dash-soft: #f8fafc;
-  --dash-danger: #b91c1c;
-  --dash-warn: #b45309;
+  --dash-card: var(--ey-surface);
+  --dash-hero: var(--ey-surface);
+  --dash-border: var(--ey-line);
+  --dash-text: var(--ey-fg);
+  --dash-muted: var(--ey-fg-muted);
+  --dash-faint: var(--ey-fg-subtle);
+  --dash-link: var(--ey-fg-strong);
+  --dash-hover: var(--ey-wash);
+  --dash-accent: var(--ey-ink);
+  --dash-accent-text: var(--ey-on-ink);
+  --dash-soft: var(--ey-sunken);
+  --dash-danger: var(--ey-danger);
+  --dash-warn: var(--ey-warn);
   color: var(--dash-text);
   background: var(--dash-bg);
-}
-
-.dash[data-theme="marine"] {
-  --dash-bg: #000d30;
-  --dash-card: #071633;
-  --dash-hero: linear-gradient(135deg, #12306e 0%, #071633 58%, #0a1d45 100%);
-  --dash-border: rgba(255, 255, 255, 0.1);
-  --dash-text: #f8fafc;
-  --dash-muted: #94a3b8;
-  --dash-faint: #64748b;
-  --dash-link: #fdba74;
-  --dash-hover: rgba(255, 255, 255, 0.05);
-  --dash-accent: #f47a12;
-  --dash-accent-text: #ffffff;
-  --dash-soft: rgba(255, 255, 255, 0.06);
-  --dash-danger: #fca5a5;
-  --dash-warn: #fcd34d;
-}
-
-.dash[data-theme="ardoise"] {
-  --dash-bg: #0b1220;
-  --dash-card: #111827;
-  --dash-hero: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-  --dash-border: rgba(148, 163, 184, 0.22);
-  --dash-text: #f1f5f9;
-  --dash-muted: #94a3b8;
-  --dash-faint: #64748b;
-  --dash-link: #7dd3fc;
-  --dash-hover: rgba(255, 255, 255, 0.05);
-  --dash-accent: #38bdf8;
-  --dash-accent-text: #082f49;
-  --dash-soft: rgba(255, 255, 255, 0.06);
-  --dash-danger: #fca5a5;
-  --dash-warn: #fcd34d;
-}
-
-.dash[data-theme="sable"] {
-  --dash-bg: #f4efe6;
-  --dash-card: #fffdf8;
-  --dash-hero: linear-gradient(135deg, #fffaf3 0%, #f6e7d4 100%);
-  --dash-border: #e7d7c3;
-  --dash-text: #3f2a1d;
-  --dash-muted: #8a6a52;
-  --dash-faint: #b08968;
-  --dash-link: #c2410c;
-  --dash-hover: rgba(194, 65, 12, 0.06);
-  --dash-accent: #ea580c;
-  --dash-accent-text: #ffffff;
-  --dash-soft: #fff7ed;
-  --dash-danger: #b91c1c;
-  --dash-warn: #b45309;
 }
 
 .dash-text {
@@ -212,14 +615,14 @@
 }
 
 .dash-card {
-  border-radius: 1rem;
+  border-radius: var(--radius-panel);
   border: 1px solid var(--dash-border);
   background: var(--dash-card);
   color: var(--dash-text);
 }
 
 .dash-hero {
-  border-radius: 1rem;
+  border-radius: var(--radius-panel);
   border: 1px solid var(--dash-border);
   background: var(--dash-hero);
   padding: 1.25rem 1.5rem;
@@ -239,7 +642,11 @@
 
 .dash-link {
   color: var(--dash-link);
-  font-weight: 500;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dash-link:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -249,7 +656,7 @@
 }
 
 .dash-btn {
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   border: 1px solid var(--dash-border);
   background: var(--dash-soft);
   color: var(--dash-text);
@@ -260,7 +667,7 @@
 }
 
 .dash-btn-primary {
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   background: var(--dash-accent);
   color: var(--dash-accent-text);
 }
@@ -292,70 +699,6 @@
 .dash-swatch[aria-checked="true"] {
   outline: 2px solid var(--dash-accent);
   outline-offset: 2px;
-}
-
-html {
-  --eyano-page: #f8fafc;
-  --eyano-card: #ffffff;
-  --eyano-soft: #f8fafc;
-  --eyano-line: #e2e8f0;
-  --eyano-text: #0f172a;
-  --eyano-muted: #64748b;
-  --eyano-faint: #94a3b8;
-  --eyano-accent: #0f172a;
-  --eyano-hover: rgba(15, 23, 42, 0.05);
-  --dash-muted: #64748b;
-  --dash-accent: #0f172a;
-  --dash-border: #e2e8f0;
-  --dash-text: #0f172a;
-}
-
-html[data-theme="marine"] {
-  --eyano-page: #000d30;
-  --eyano-card: #071633;
-  --eyano-soft: #0c1d42;
-  --eyano-line: rgba(255, 255, 255, 0.12);
-  --eyano-text: #f8fafc;
-  --eyano-muted: #94a3b8;
-  --eyano-faint: #64748b;
-  --eyano-accent: #f47a12;
-  --eyano-hover: rgba(255, 255, 255, 0.06);
-  --dash-muted: #94a3b8;
-  --dash-accent: #f47a12;
-  --dash-border: rgba(255, 255, 255, 0.12);
-  --dash-text: #f8fafc;
-}
-
-html[data-theme="ardoise"] {
-  --eyano-page: #0b1220;
-  --eyano-card: #111827;
-  --eyano-soft: #1e293b;
-  --eyano-line: rgba(148, 163, 184, 0.22);
-  --eyano-text: #f1f5f9;
-  --eyano-muted: #94a3b8;
-  --eyano-faint: #64748b;
-  --eyano-accent: #38bdf8;
-  --eyano-hover: rgba(255, 255, 255, 0.06);
-  --dash-muted: #94a3b8;
-  --dash-accent: #38bdf8;
-  --dash-border: rgba(148, 163, 184, 0.22);
-  --dash-text: #f1f5f9;
-}
-
-html[data-theme="sable"] {
-  --eyano-page: #f4efe6;
-  --eyano-card: #fffdf8;
-  --eyano-soft: #fff7ed;
-  --eyano-line: #e7d7c3;
-  --eyano-text: #3f2a1d;
-  --eyano-muted: #8a6a52;
-  --eyano-faint: #b08968;
-  --eyano-accent: #ea580c;
-  --eyano-hover: rgba(194, 65, 12, 0.06);
-  --dash-muted: #8a6a52;
-  --dash-accent: #ea580c;
-  --dash-border: #e7d7c3;
-  --dash-text: #3f2a1d;
 }
 
 html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-white,
@@ -458,18 +801,18 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .po
 .eyano-segmented {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.375rem;
-  padding: 0.375rem;
-  border-radius: 0.5rem;
-  background-color: var(--eyano-soft);
-  border: 1px solid var(--eyano-line);
+  gap: 0.125rem;
+  padding: 0.1875rem;
+  border-radius: calc(var(--radius-control) + 2px);
+  background-color: var(--ey-sunken);
+  border: 1px solid var(--ey-line);
 }
 
 .eyano-segmented__tab {
   border: none;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   padding: 0.375rem 0.75rem;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1.25rem;
   font-weight: 500;
   cursor: pointer;
@@ -482,8 +825,8 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .po
 .eyano-segmented__tab[aria-selected="true"] {
   font-weight: 600;
   background-color: var(--eyano-card);
-  color: var(--eyano-text);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  color: var(--ey-fg-strong);
+  box-shadow: var(--shadow-raised);
 }
 
 .eyano-segmented__tab[aria-selected="false"] {
@@ -876,7 +1219,8 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print {
+  #eyano-top-selling-print .catalog-print,
+  #eyano-purchase-order-print .catalog-print {
     box-sizing: border-box;
     width: 100%;
     max-width: 275mm;
@@ -918,7 +1262,8 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__mast,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__mast {
+  #eyano-top-selling-print .catalog-print__mast,
+  #eyano-purchase-order-print .catalog-print__mast {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
@@ -928,7 +1273,8 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__logo,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__logo {
+  #eyano-top-selling-print .catalog-print__logo,
+  #eyano-purchase-order-print .catalog-print__logo {
     display: block;
     width: 40mm;
     max-height: 22mm;
@@ -938,13 +1284,15 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__report-title,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__report-title {
+  #eyano-top-selling-print .catalog-print__report-title,
+  #eyano-purchase-order-print .catalog-print__report-title {
     margin: 4mm 0 3.5mm;
     text-align: center;
   }
 
   #eyano-products-catalog-print .catalog-print__report-title h1,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__report-title h1 {
+  #eyano-top-selling-print .catalog-print__report-title h1,
+  #eyano-purchase-order-print .catalog-print__report-title h1 {
     margin: 0;
     font-size: 14pt;
     font-weight: 800;
@@ -955,7 +1303,8 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__scope,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__scope {
+  #eyano-top-selling-print .catalog-print__scope,
+  #eyano-purchase-order-print .catalog-print__scope {
     margin: 1.2mm 0 0;
     font-size: 7.5pt;
     font-weight: 500;
@@ -963,12 +1312,14 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__edition,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__edition {
+  #eyano-top-selling-print .catalog-print__edition,
+  #eyano-purchase-order-print .catalog-print__edition {
     text-align: right;
   }
 
   #eyano-products-catalog-print .catalog-print__edition-count,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__edition-count {
+  #eyano-top-selling-print .catalog-print__edition-count,
+  #eyano-purchase-order-print .catalog-print__edition-count {
     margin: 0;
     font-size: 20pt;
     font-weight: 800;
@@ -979,55 +1330,73 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__edition-label,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__edition-label,
+  #eyano-top-selling-print .catalog-print__edition-label,
+  #eyano-purchase-order-print .catalog-print__edition-label,
   #eyano-products-catalog-print .catalog-print__edition-date,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__edition-date {
+  #eyano-top-selling-print .catalog-print__edition-date,
+  #eyano-purchase-order-print .catalog-print__edition-date {
     margin: 0.6mm 0 0;
     font-size: 7.5pt;
     color: #64748b;
   }
 
   #eyano-products-catalog-print .catalog-print__table-wrap,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__table-wrap {
+  #eyano-top-selling-print .catalog-print__table-wrap,
+  #eyano-purchase-order-print .catalog-print__table-wrap {
     width: 100%;
     margin-bottom: 2mm;
   }
 
   #eyano-products-catalog-print .catalog-print__table,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__table {
+  #eyano-top-selling-print .catalog-print__table,
+  #eyano-purchase-order-print .catalog-print__table {
     width: 100%;
     border-collapse: collapse;
     table-layout: fixed;
   }
 
   #eyano-products-catalog-print .catalog-print__col-ref,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__col-ref { width: 8%; }
+  #eyano-top-selling-print .catalog-print__col-ref,
+  #eyano-purchase-order-print .catalog-print__col-ref { width: 8%; }
   #eyano-products-catalog-print .catalog-print__col-name,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__col-name { width: 29%; }
+  #eyano-top-selling-print .catalog-print__col-name,
+  #eyano-purchase-order-print .catalog-print__col-name { width: 29%; }
   #eyano-products-catalog-print .catalog-print__col-cat,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__col-cat { width: 18%; }
+  #eyano-top-selling-print .catalog-print__col-cat,
+  #eyano-purchase-order-print .catalog-print__col-cat { width: 18%; }
   #eyano-products-catalog-print .catalog-print__col-money,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__col-money { width: 9.5%; }
+  #eyano-top-selling-print .catalog-print__col-money,
+  #eyano-purchase-order-print .catalog-print__col-money { width: 9.5%; }
   #eyano-products-catalog-print .catalog-print__col-qty,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__col-qty { width: 6%; }
+  #eyano-top-selling-print .catalog-print__col-qty,
+  #eyano-purchase-order-print .catalog-print__col-qty { width: 6%; }
   #eyano-products-catalog-print .catalog-print__col-status,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__col-status { width: 9%; }
+  #eyano-top-selling-print .catalog-print__col-status,
+  #eyano-purchase-order-print .catalog-print__col-status { width: 9%; }
   #eyano-products-catalog-print .catalog-print__col-code,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__col-code { width: 11%; }
+  #eyano-top-selling-print .catalog-print__col-code,
+  #eyano-purchase-order-print .catalog-print__col-code { width: 11%; }
 
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__col-rank { width: 8%; }
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__col-ref { width: 20%; }
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__col-name { width: 42%; }
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__col-qty { width: 14%; }
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__col-ca { width: 16%; }
+  #eyano-top-selling-print .catalog-print__col-rank,
+  #eyano-purchase-order-print .catalog-print__col-rank { width: 8%; }
+  #eyano-top-selling-print .catalog-print__col-ref,
+  #eyano-purchase-order-print .catalog-print__col-ref { width: 20%; }
+  #eyano-top-selling-print .catalog-print__col-name,
+  #eyano-purchase-order-print .catalog-print__col-name { width: 42%; }
+  #eyano-top-selling-print .catalog-print__col-qty,
+  #eyano-purchase-order-print .catalog-print__col-qty { width: 14%; }
+  #eyano-top-selling-print .catalog-print__col-ca,
+  #eyano-purchase-order-print .catalog-print__col-ca { width: 16%; }
 
   #eyano-products-catalog-print .catalog-print__table thead,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__table thead {
+  #eyano-top-selling-print .catalog-print__table thead,
+  #eyano-purchase-order-print .catalog-print__table thead {
     display: table-header-group;
   }
 
   #eyano-products-catalog-print .catalog-print__table th,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__table th {
+  #eyano-top-selling-print .catalog-print__table th,
+  #eyano-purchase-order-print .catalog-print__table th {
     padding: 1.6mm 2mm;
     border-bottom: none;
     background: #0f172a;
@@ -1041,7 +1410,8 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__table td,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__table td {
+  #eyano-top-selling-print .catalog-print__table td,
+  #eyano-purchase-order-print .catalog-print__table td {
     padding: 1.35mm 2mm;
     border-bottom: 1px solid #e2e8f0;
     vertical-align: top;
@@ -1050,37 +1420,52 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__cell-name,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__cell-name,
+  #eyano-top-selling-print .catalog-print__cell-name,
+  #eyano-purchase-order-print .catalog-print__cell-name,
   #eyano-products-catalog-print .catalog-print__cell-category,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__cell-category {
+  #eyano-top-selling-print .catalog-print__cell-category,
+  #eyano-purchase-order-print .catalog-print__cell-category {
     overflow-wrap: break-word;
     word-break: normal;
     hyphens: auto;
   }
 
   #eyano-products-catalog-print .catalog-print__cell-status,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__cell-status {
+  #eyano-top-selling-print .catalog-print__cell-status,
+  #eyano-purchase-order-print .catalog-print__cell-status {
     vertical-align: middle;
   }
 
   #eyano-products-catalog-print .catalog-print__table tbody tr:nth-child(even) td,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__table tbody tr:nth-child(even) td {
+  #eyano-top-selling-print .catalog-print__table tbody tr:nth-child(even) td,
+  #eyano-purchase-order-print .catalog-print__table tbody tr:nth-child(even) td {
     background: #f8fafc;
   }
 
   #eyano-products-catalog-print .catalog-print__table tbody tr:hover td,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__table tbody tr:hover td {
+  #eyano-top-selling-print .catalog-print__table tbody tr:hover td,
+  #eyano-purchase-order-print .catalog-print__table tbody tr:hover td {
     background: #f1f5f9;
   }
 
   #eyano-products-catalog-print .catalog-print__table tbody tr,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__table tbody tr {
+  #eyano-top-selling-print .catalog-print__table tbody tr,
+  #eyano-purchase-order-print .catalog-print__table tbody tr {
     break-inside: avoid;
     page-break-inside: avoid;
   }
 
+  /* Ligne de total : rangée ordinaire en fin de tableau. En « table-footer-group », Chrome la rejette
+     parfois seule sur une page suivante (avec l'en-tête répété). */
+  #eyano-top-selling-print .catalog-print__table tfoot,
+  #eyano-purchase-order-print .catalog-print__table tfoot {
+    display: table-row-group;
+    break-inside: avoid;
+  }
+
   #eyano-products-catalog-print .catalog-print__table tfoot td,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__table tfoot td {
+  #eyano-top-selling-print .catalog-print__table tfoot td,
+  #eyano-purchase-order-print .catalog-print__table tfoot td {
     border-bottom: none;
     border-top: 1.5pt solid #0f172a;
     background: #f8fafc;
@@ -1089,9 +1474,11 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__ref,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__ref,
+  #eyano-top-selling-print .catalog-print__ref,
+  #eyano-purchase-order-print .catalog-print__ref,
   #eyano-products-catalog-print .catalog-print__code,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__code {
+  #eyano-top-selling-print .catalog-print__code,
+  #eyano-purchase-order-print .catalog-print__code {
     font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
     font-size: 7.5pt;
     font-weight: 600;
@@ -1102,14 +1489,16 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__name,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__name {
+  #eyano-top-selling-print .catalog-print__name,
+  #eyano-purchase-order-print .catalog-print__name {
     display: block;
     font-weight: 600;
     line-height: 1.25;
   }
 
   #eyano-products-catalog-print .catalog-print__sub,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__sub {
+  #eyano-top-selling-print .catalog-print__sub,
+  #eyano-purchase-order-print .catalog-print__sub {
     display: block;
     margin-top: 0.35mm;
     font-size: 6.5pt;
@@ -1119,33 +1508,38 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__sub--inline,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__sub--inline {
+  #eyano-top-selling-print .catalog-print__sub--inline,
+  #eyano-purchase-order-print .catalog-print__sub--inline {
     display: block;
     margin-top: 0.25mm;
     font-weight: 600;
   }
 
   #eyano-products-catalog-print .catalog-print__num,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__num {
+  #eyano-top-selling-print .catalog-print__num,
+  #eyano-purchase-order-print .catalog-print__num {
     text-align: right;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
   #eyano-products-catalog-print .catalog-print__num--center,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__num--center {
+  #eyano-top-selling-print .catalog-print__num--center,
+  #eyano-purchase-order-print .catalog-print__num--center {
     text-align: center;
     padding-left: 1mm;
     padding-right: 1mm;
   }
 
   #eyano-products-catalog-print .catalog-print__num--strong,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__num--strong {
+  #eyano-top-selling-print .catalog-print__num--strong,
+  #eyano-purchase-order-print .catalog-print__num--strong {
     font-weight: 700;
   }
 
   #eyano-products-catalog-print .catalog-print__pill,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__pill {
+  #eyano-top-selling-print .catalog-print__pill,
+  #eyano-purchase-order-print .catalog-print__pill {
     display: inline-block;
     padding: 0.25mm 1.4mm;
     border-radius: 999px;
@@ -1159,31 +1553,36 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__pill--active,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__pill--active {
+  #eyano-top-selling-print .catalog-print__pill--active,
+  #eyano-purchase-order-print .catalog-print__pill--active {
     background: #d1fae5;
     color: #065f46;
   }
 
   #eyano-products-catalog-print .catalog-print__pill--draft,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__pill--draft {
+  #eyano-top-selling-print .catalog-print__pill--draft,
+  #eyano-purchase-order-print .catalog-print__pill--draft {
     background: #fef3c7;
     color: #92400e;
   }
 
   #eyano-products-catalog-print .catalog-print__pill--inactive,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__pill--inactive {
+  #eyano-top-selling-print .catalog-print__pill--inactive,
+  #eyano-purchase-order-print .catalog-print__pill--inactive {
     background: #e2e8f0;
     color: #475569;
   }
 
   #eyano-products-catalog-print .catalog-print__pill--archived,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__pill--archived {
+  #eyano-top-selling-print .catalog-print__pill--archived,
+  #eyano-purchase-order-print .catalog-print__pill--archived {
     background: #f1f5f9;
     color: #64748b;
   }
 
   #eyano-products-catalog-print .catalog-print__running-foot,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__running-foot {
+  #eyano-top-selling-print .catalog-print__running-foot,
+  #eyano-purchase-order-print .catalog-print__running-foot {
     position: fixed;
     right: 28mm;
     bottom: 0;
@@ -1204,7 +1603,8 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__running-foot-brand,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__running-foot-brand {
+  #eyano-top-selling-print .catalog-print__running-foot-brand,
+  #eyano-purchase-order-print .catalog-print__running-foot-brand {
     display: inline-flex;
     gap: 1.5mm;
     align-items: center;
@@ -1218,7 +1618,8 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__running-foot-logo,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__running-foot-logo {
+  #eyano-top-selling-print .catalog-print__running-foot-logo,
+  #eyano-purchase-order-print .catalog-print__running-foot-logo {
     display: block;
     width: auto;
     max-width: 12mm;
@@ -1229,7 +1630,8 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__running-foot-meta,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__running-foot-meta {
+  #eyano-top-selling-print .catalog-print__running-foot-meta,
+  #eyano-purchase-order-print .catalog-print__running-foot-meta {
     min-width: 0;
     text-align: center;
     overflow: hidden;
@@ -1238,7 +1640,8 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   #eyano-products-catalog-print .catalog-print__running-foot-scope,
-  #eyano-top-selling-print, #eyano-purchase-order-print .catalog-print__running-foot-scope {
+  #eyano-top-selling-print .catalog-print__running-foot-scope,
+  #eyano-purchase-order-print .catalog-print__running-foot-scope {
     min-width: 0;
     text-align: right;
     overflow: hidden;
@@ -2089,6 +2492,15 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
     color: #0f172a !important;
   }
 
+  /* Colonne de contenu et zone principale : pas de hauteur minimale « écran » à l'impression,
+     sinon une page blanche (avec le seul filigrane) peut s'ajouter en fin de rapport. */
+  body:not(:has(#eyano-barcode-print)):not(:has(#eyano-pos-ticket-print)):not(:has(#eyano-pos-daily-report-print)):not(:has(#eyano-products-catalog-print)):not(:has(#eyano-top-selling-print)):not(:has(#eyano-purchase-order-print)):not(:has(#eyano-transfer-ship-print)) .admin-shell > div,
+  body:not(:has(#eyano-barcode-print)):not(:has(#eyano-pos-ticket-print)):not(:has(#eyano-pos-daily-report-print)):not(:has(#eyano-products-catalog-print)):not(:has(#eyano-top-selling-print)):not(:has(#eyano-purchase-order-print)):not(:has(#eyano-transfer-ship-print)) #contenu {
+    display: block !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+
   body:not(:has(#eyano-barcode-print)):not(:has(#eyano-pos-ticket-print)):not(:has(#eyano-pos-daily-report-print)):not(:has(#eyano-products-catalog-print)):not(:has(#eyano-top-selling-print)):not(:has(#eyano-purchase-order-print)):not(:has(#eyano-transfer-ship-print)) .admin-shell > aside,
   body:not(:has(#eyano-barcode-print)):not(:has(#eyano-pos-ticket-print)):not(:has(#eyano-pos-daily-report-print)):not(:has(#eyano-products-catalog-print)):not(:has(#eyano-top-selling-print)):not(:has(#eyano-purchase-order-print)):not(:has(#eyano-transfer-ship-print)) .admin-shell header,
   body:not(:has(#eyano-barcode-print)):not(:has(#eyano-pos-ticket-print)):not(:has(#eyano-pos-daily-report-print)):not(:has(#eyano-products-catalog-print)):not(:has(#eyano-top-selling-print)):not(:has(#eyano-purchase-order-print)):not(:has(#eyano-transfer-ship-print)) .admin-shell nav {
@@ -2107,6 +2519,32 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
     --eyano-text: #0f172a;
     --eyano-muted: #334155;
     --eyano-faint: #475569;
+    /* Tokens du design system figés en clair à l'impression, quel que soit le thème. */
+    --ey-page: #ffffff;
+    --ey-surface: #ffffff;
+    --ey-sunken: #f7f8fa;
+    --ey-wash: #f1f3f8;
+    --ey-selected: #eaeef7;
+    --ey-line: #cbd5e1;
+    --ey-line-strong: #a0a8ba;
+    --ey-fg: #1a2238;
+    --ey-fg-strong: #0b1b4d;
+    --ey-fg-muted: #475069;
+    --ey-fg-subtle: #5a6479;
+    --ey-ink: #0b1b4d;
+    --ey-on-ink: #ffffff;
+    --ey-success: #1e6b44;
+    --ey-success-soft: #e7f4ec;
+    --ey-warn: #8a5a0b;
+    --ey-warn-soft: #fbf1de;
+    --ey-danger: #b4322a;
+    --ey-danger-soft: #fbe9e7;
+    --ey-info: #1f3a8a;
+    --ey-info-soft: #eaeef7;
+  }
+
+  .reports-print-root .shadow-float {
+    box-shadow: none !important;
   }
 
   .reports-print-root .overflow-x-auto,
@@ -2163,7 +2601,8 @@ html .admin-shell[data-menu="glace"] header.bg-white {
 }
 
 .dash[data-style="glace"] .dash-card,
-.dash[data-style="glace"] .dash-hero {
+.dash[data-style="glace"] .dash-hero,
+.dash[data-style="glace"] .ey-panel {
   background: color-mix(in srgb, var(--dash-card) 58%, transparent);
   border-color: color-mix(in srgb, white 55%, var(--dash-border));
   box-shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
@@ -2188,7 +2627,8 @@ html .admin-shell[data-menu="glace"] header.bg-white {
   .eyano-glass-panel,
   html .admin-shell[data-menu="glace"] header.bg-white,
   .dash[data-style="glace"] .dash-card,
-  .dash[data-style="glace"] .dash-hero {
+  .dash[data-style="glace"] .dash-hero,
+  .dash[data-style="glace"] .ey-panel {
     backdrop-filter: none;
     background: var(--eyano-card, var(--dash-card));
   }

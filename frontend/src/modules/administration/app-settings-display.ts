@@ -88,6 +88,11 @@ const FIELD_LABELS: Record<string, string> = {
   "security.lock_minutes": "Durée de verrouillage après échecs de connexion (minutes)",
 };
 
+/** Libellé lisible d'une clé de paramètre (journal d'audit, notifications). */
+export function settingKeyLabel(key: string): string | null {
+  return FIELD_LABELS[key] ?? null;
+}
+
 export function settingLabel(setting: AppSettingItem): string {
   return FIELD_LABELS[setting.key] ?? setting.description ?? setting.key;
 }

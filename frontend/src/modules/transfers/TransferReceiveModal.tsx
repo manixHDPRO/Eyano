@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "../../components/ui/Button";
-import { modalFieldClassName } from "../../components/ui/form-styles";
+import { touchFieldClassName } from "../../components/ui/form-styles";
+import { Modal, ModalFooter } from "../../components/ui/Modal";
 import type { TransferDetail, TransferListItem, TransferListLineItem } from "../../lib/api/types";
 import { fetchTransfer } from "../../lib/api/transfers";
 import { formatApiErrorMessage } from "../../lib/api/errors";
@@ -75,84 +76,109 @@ export function TransferReceiveModal({ transfer, onClose, onConfirm, busy }: Tra
 
   const hasInvalid = lines.some((line) => Number(receivedMap[line.id] ?? 0) > line.quantityShipped);
 
+  const discrepancyCount = lines.filter(
+    (line) => line.quantityShipped - Number(receivedMap[line.id] ?? line.quantityShipped) !== 0,
+  ).length;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-xl">
-        <h3 className="text-lg font-semibold text-slate-900">Confirmation de réception — {transfer.reference}</h3>
-        <p className="mt-1 text-xs text-slate-500">
-          Confirmez les quantités réellement reçues à{" "}
-          <span className="font-medium text-slate-700">{transfer.store.name}</span>. Tout écart sera signalé
-          automatiquement.
+    <Modal
+      title={`Réception du transfert ${transfer.reference}`}
+      description={
+        <>
+          Saisissez les quantités réellement reçues à <span className="font-semibold text-fg">{transfer.store.name}</span>.
+          Tout écart est signalé automatiquement.
+        </>
+      }
+      onClose={onClose}
+      busy={busy}
+      size="lg"
+    >
+      {loadError ? (
+        <p className="mb-3 rounded-control bg-warn-soft px-3 py-2 text-xs text-warn" role="status">
+          {loadError}
         </p>
+      ) : null}
 
-        {loadError ? <p className="mt-2 text-xs text-amber-700">{loadError}</p> : null}
-
-        <div className="mt-4 overflow-hidden rounded-lg border border-slate-200">
-          <div className="hidden grid-cols-[minmax(0,1fr)_5.5rem_3rem] gap-2 border-b border-slate-100 bg-slate-50 px-3 py-2 text-[10px] font-semibold uppercase tracking-wide text-slate-500 sm:grid">
-            <span>Article</span>
-            <span className="text-center">Reçu</span>
-            <span className="text-right">Écart</span>
-          </div>
-          <ul className="divide-y divide-slate-100 text-xs">
+      <div className="-mx-5 overflow-x-auto border-y border-line sm:-mx-6">
+        <table className="ey-table min-w-[480px]">
+          <thead>
+            <tr>
+              <th scope="col">Article</th>
+              <th scope="col" className="is-num">
+                Expédié
+              </th>
+              <th scope="col" className="is-num">
+                Reçu
+              </th>
+              <th scope="col" className="is-num">
+                Écart
+              </th>
+            </tr>
+          </thead>
+          <tbody>
             {lines.map((line) => {
               const qty = Number(receivedMap[line.id] ?? line.quantityShipped);
               const discrepancy = line.quantityShipped - qty;
+              const invalid = qty > line.quantityShipped;
               return (
-                <li
-                  key={line.id}
-                  className="grid gap-3 px-3 py-3 sm:grid-cols-[minmax(0,1fr)_5.5rem_3rem] sm:items-center"
-                >
-                  <div className="min-w-0">
-                    <p className="font-semibold text-slate-900">{line.productName}</p>
-                    <p className="mt-0.5 text-slate-500">Expédié : {line.quantityShipped}</p>
-                  </div>
-                  <div className="flex items-center gap-2 sm:block">
-                    <span className="shrink-0 text-slate-500 sm:sr-only">Quantité reçue</span>
+                <tr key={line.id}>
+                  <td>
+                    <span className="block font-semibold text-fg-strong">{line.productName}</span>
+                    <span className="font-mono text-[0.6875rem] text-fg-muted">{line.productReference}</span>
+                  </td>
+                  <td className="is-num">{line.quantityShipped}</td>
+                  <td className="is-num">
                     <input
                       type="number"
                       min={0}
                       max={line.quantityShipped}
                       value={receivedMap[line.id] ?? line.quantityShipped}
                       disabled={busy}
+                      aria-invalid={invalid || undefined}
                       onChange={(event) =>
                         setReceivedMap((current) => ({
                           ...current,
                           [line.id]: Number(event.target.value),
                         }))
                       }
-                      className={`${modalFieldClassName} box-border !w-20 max-w-[5.5rem] text-right font-mono tabular-nums sm:!w-[5.5rem] sm:mx-auto`}
+                      className={`${touchFieldClassName} ml-auto w-24 text-right tabular-nums`}
                       aria-label={`Quantité reçue pour ${line.productName}`}
                     />
-                  </div>
-                  <div className="text-right font-mono text-[11px] tabular-nums text-slate-500 sm:pt-0">
-                    {discrepancy !== 0 ? (
-                      <span className="text-red-700" title="Écart (expédié − reçu)">
+                  </td>
+                  <td className="is-num font-semibold">
+                    {invalid ? (
+                      <span className="text-danger">Trop élevé</span>
+                    ) : discrepancy !== 0 ? (
+                      <span className="text-danger" title="Écart (expédié − reçu)">
                         {discrepancy > 0 ? `−${discrepancy}` : `+${Math.abs(discrepancy)}`}
                       </span>
                     ) : (
-                      <span className="text-emerald-700">OK</span>
+                      <span className="text-success">Conforme</span>
                     )}
-                  </div>
-                </li>
+                  </td>
+                </tr>
               );
             })}
-          </ul>
-        </div>
-
-        <div className="mt-6 flex flex-wrap justify-end gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={busy}
-            className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
-          >
-            Annuler
-          </button>
-          <Button disabled={busy || hasInvalid || lines.length === 0} onClick={submit}>
-            {busy ? "Enregistrement…" : "Confirmer la réception"}
-          </Button>
-        </div>
+          </tbody>
+        </table>
       </div>
-    </div>
+
+      <p className="mt-3 text-xs text-fg-muted" aria-live="polite">
+        {hasInvalid
+          ? "Une quantité reçue ne peut pas dépasser la quantité expédiée."
+          : discrepancyCount > 0
+            ? `${discrepancyCount} ligne(s) avec écart : elles seront signalées à l’entrepôt.`
+            : "Toutes les quantités correspondent à l’expédition."}
+      </p>
+
+      <ModalFooter>
+        <Button variant="secondary" onClick={onClose} disabled={busy}>
+          Annuler
+        </Button>
+        <Button size="lg" loading={busy} disabled={hasInvalid || lines.length === 0} onClick={submit}>
+          {busy ? "Enregistrement…" : "Confirmer la réception"}
+        </Button>
+      </ModalFooter>
+    </Modal>
   );
 }

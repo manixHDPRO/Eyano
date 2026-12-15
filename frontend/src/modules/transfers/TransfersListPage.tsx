@@ -1,14 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { StatusBadge } from "../../components/StatusBadge";
 import { Alert } from "../../components/ui/Alert";
-import { inputClassName } from "../../components/ui/FormField";
+import { Button } from "../../components/ui/Button";
+import { Disclosure } from "../../components/ui/Disclosure";
+import { EmptyState } from "../../components/ui/EmptyState";
+import { fieldClassName } from "../../components/ui/form-styles";
+import { PageHeader } from "../../components/ui/PageHeader";
 import { Pagination } from "../../components/ui/Pagination";
 import { useToast } from "../../components/ui/Toast";
 import { formatApiErrorMessage } from "../../lib/api/errors";
 import {
   cancelTransfer,
   fetchTransfer,
+  fetchTransferDestinations,
   fetchTransfers,
   prepareTransfer,
   receiveTransfer,
@@ -28,19 +34,19 @@ import {
   type TransferShipPrintPayload,
 } from "./transfer-ship-print-data";
 import { canReceiveTransfer } from "./transfer-receive-access";
-import { transferStatusLabel } from "./transfer-status";
+import { transferStatusLabel, transferStatusTone } from "./transfer-status";
 
-const STATUS_FILTERS: Array<{ value: string; label: string }> = [
-  { value: "", label: "Tous" },
-  { value: "DRAFT", label: "Brouillons" },
-  { value: "PENDING", label: "En attente" },
-  { value: "VALIDATED", label: "Validés" },
-  { value: "PREPARING", label: "En préparation" },
-  { value: "SHIPPED", label: "Expédiés" },
-  { value: "PARTIALLY_RECEIVED", label: "Partiels" },
-  { value: "RECEIVED", label: "Réceptionnés" },
-  { value: "CANCELLED", label: "Annulés" },
-];
+/** Libellés du filtre de statut reçu par l'URL (liens du tableau de bord, notifications). */
+const STATUS_FILTER_LABELS: Record<string, string> = {
+  DRAFT: "Brouillons",
+  PENDING: "En attente",
+  VALIDATED: "Validés",
+  PREPARING: "En préparation",
+  SHIPPED: "Expédiés",
+  PARTIALLY_RECEIVED: "Partiels",
+  RECEIVED: "Réceptionnés",
+  CANCELLED: "Annulés",
+};
 
 type TransfersListPageProps = {
   /** Vue caisse : réception uniquement, sans liens administration. */
@@ -65,7 +71,7 @@ export function TransfersListPage({ posReceiveMode = false }: TransfersListPageP
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState(statusFromUrl || (cashierReceiveOnly ? "SHIPPED" : ""));
   const [search, setSearch] = useState("");
-  const [showFilters, setShowFilters] = useState(false);
+  const [storeId, setStoreId] = useState("");
   const [receivingTransfer, setReceivingTransfer] = useState<TransferListItem | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [createBusy, setCreateBusy] = useState(false);
@@ -74,15 +80,23 @@ export function TransfersListPage({ posReceiveMode = false }: TransfersListPageP
   const [printBusyId, setPrintBusyId] = useState<string | null>(null);
 
   const listQuery = useQuery({
-    queryKey: ["transfers", page, status, search],
+    queryKey: ["transfers", page, status, search, storeId],
     queryFn: () =>
       fetchTransfers({
         page,
         pageSize: 20,
         status: status || undefined,
+        storeId: storeId || undefined,
         search: search.trim() || undefined,
       }),
   });
+
+  const destinationsQuery = useQuery({
+    queryKey: ["transfer-destinations"],
+    queryFn: fetchTransferDestinations,
+    enabled: !cashierReceiveOnly,
+  });
+  const storeOptions = destinationsQuery.data?.items ?? [];
 
   const invalidate = async () => {
     await queryClient.invalidateQueries({ queryKey: ["transfers"] });
@@ -164,52 +178,38 @@ export function TransfersListPage({ posReceiveMode = false }: TransfersListPageP
     }
   };
 
-  const title = cashierReceiveOnly ? "Réception des transferts en boutique" : "Transferts Entrepôt → Boutiques";
+  const title = cashierReceiveOnly ? "Réception des transferts" : "Transferts";
   const subtitle = cashierReceiveOnly
     ? "Vérifiez les quantités expédiées puis confirmez la réception pour mettre à jour le stock de votre boutique."
-    : "Approvisionnement officiel des boutiques avec validation et contrôle des écarts à réception.";
+    : "Approvisionnement des boutiques depuis l’entrepôt central, avec validation et contrôle des écarts à la réception.";
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       {shipPrintPayload ? (
         <TransferShipPrint payload={shipPrintPayload} onPrinted={() => setShipPrintPayload(null)} />
       ) : null}
-      <Block className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h1>
-          <p className="mt-0.5 text-sm text-slate-500">{subtitle}</p>
-        </div>
-        {canCreate ? (
-          <button
-            type="button"
-            onClick={() => setShowCreateModal(true)}
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-          >
-            <TruckIcon className="size-3.5 shrink-0" />
-            Nouveau transfert
-          </button>
-        ) : null}
-      </Block>
+      <PageHeader
+        title={title}
+        description={subtitle}
+        actions={
+          canCreate ? (
+            <Button icon={<TruckIcon className="size-4 shrink-0" />} onClick={() => setShowCreateModal(true)}>
+              Nouveau transfert
+            </Button>
+          ) : null
+        }
+      />
 
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
       {inlineError ? <Alert tone="error">{inlineError}</Alert> : null}
 
       {!cashierReceiveOnly ? (
-        <Block className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setShowFilters((current) => !current)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
-          >
-            {showFilters ? "Masquer les filtres" : "Filtres et recherche"}
-          </button>
-        </Block>
-      ) : null}
-
-      {showFilters && !cashierReceiveOnly ? (
-        <section className="rounded-xl border border-slate-200 bg-white p-4">
-          <label className="block">
-            <span className="text-xs font-medium text-slate-500">Recherche</span>
+        <section
+          aria-label="Filtres"
+          className="flex flex-col gap-3 rounded-panel border border-line bg-surface p-3 lg:flex-row lg:items-center"
+        >
+          <label className="relative min-w-0 lg:w-64 lg:shrink-0">
+            <span className="sr-only">Rechercher un transfert</span>
             <input
               type="search"
               value={search}
@@ -217,37 +217,79 @@ export function TransfersListPage({ posReceiveMode = false }: TransfersListPageP
                 setSearch(event.target.value);
                 setPage(1);
               }}
-              placeholder="Référence TR…, boutique…"
-              className={`${inputClassName} mt-1`}
+              placeholder="Référence TR, boutique…"
+              className={`${fieldClassName} w-full`}
             />
           </label>
-          <Block className="mt-3 flex flex-wrap gap-2">
-            {STATUS_FILTERS.map((filter) => {
-              const active = status === filter.value;
-              return (
-                <button
-                  key={filter.value || "all"}
-                  type="button"
-                  onClick={() => {
-                    setStatus(filter.value);
-                    setPage(1);
-                  }}
-                  className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
-                    active ? "border-slate-300 bg-slate-100 text-slate-800" : "border-slate-200 text-slate-500 hover:bg-slate-50"
-                  }`}
-                >
-                  {filter.label}
-                </button>
-              );
-            })}
-          </Block>
+          <label className="min-w-0 lg:w-64 lg:shrink-0">
+            <span className="sr-only">Filtrer par boutique</span>
+            <select
+              value={storeId}
+              onChange={(event) => {
+                setStoreId(event.target.value);
+                setPage(1);
+              }}
+              className={`${fieldClassName} w-full`}
+            >
+              <option value="">Toutes les boutiques</option>
+              {storeOptions.map((store) => (
+                <option key={store.id} value={store.id}>
+                  {store.name}
+                  {store.city ? ` (${store.city})` : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+          {status ? (
+            <button
+              type="button"
+              onClick={() => {
+                setStatus("");
+                setPage(1);
+              }}
+              className="ey-press inline-flex h-8 items-center gap-1.5 self-start rounded-full bg-ink px-3 text-[0.8125rem] font-semibold text-on-ink lg:self-auto"
+              aria-label={`Retirer le filtre de statut ${STATUS_FILTER_LABELS[status] ?? status}`}
+            >
+              Statut : {STATUS_FILTER_LABELS[status] ?? status}
+              <span aria-hidden>×</span>
+            </button>
+          ) : null}
         </section>
       ) : null}
 
       {listQuery.isLoading ? (
-        <Block className="h-64 animate-pulse rounded-xl border border-slate-200 bg-white" />
+        <div className="flex flex-col gap-4" aria-busy="true">
+          {[1, 2, 3].map((key) => (
+            <div key={key} className="ey-skeleton h-44 rounded-panel" />
+          ))}
+        </div>
+      ) : items.length === 0 ? (
+        <div className="rounded-panel border border-line bg-surface">
+          <EmptyState
+            icon={<TruckIcon className="size-5" />}
+            title={
+              cashierReceiveOnly
+                ? "Aucun transfert en attente de réception"
+                : search || status || storeId
+                  ? "Aucun transfert ne correspond à ces filtres"
+                  : "Aucun transfert enregistré"
+            }
+            description={
+              cashierReceiveOnly
+                ? "Les transferts expédiés vers votre boutique apparaîtront ici."
+                : "Un transfert approvisionne une boutique depuis l’entrepôt central."
+            }
+            action={
+              canCreate && !cashierReceiveOnly ? (
+                <Button icon={<TruckIcon className="size-4 shrink-0" />} onClick={() => setShowCreateModal(true)}>
+                  Nouveau transfert
+                </Button>
+              ) : null
+            }
+          />
+        </div>
       ) : (
-        <Block className="space-y-4">
+        <div className="flex flex-col gap-4">
           {items.map((transfer) => (
             <TransferCard
               key={transfer.id}
@@ -266,14 +308,7 @@ export function TransfersListPage({ posReceiveMode = false }: TransfersListPageP
               onPrintShipFiche={() => void handleReprintShipFiche(transfer.id)}
             />
           ))}
-          {items.length === 0 ? (
-            <Block className="rounded-xl border border-slate-200 bg-white p-10 text-center text-xs text-slate-500">
-              {cashierReceiveOnly
-                ? "Aucun transfert expédié en attente de réception pour votre boutique."
-                : "Aucun transfert enregistré. Créez un transfert pour approvisionner une boutique depuis l’entrepôt central."}
-            </Block>
-          ) : null}
-        </Block>
+        </div>
       )}
 
       {listQuery.data && listQuery.data.totalPages > 1 ? (
@@ -282,6 +317,7 @@ export function TransfersListPage({ posReceiveMode = false }: TransfersListPageP
           totalPages={listQuery.data.totalPages}
           totalItems={listQuery.data.total}
           onPageChange={setPage}
+          itemLabel="transferts"
         />
       ) : null}
 
@@ -326,38 +362,56 @@ function TransferCard(props: {
   onPrintShipFiche: () => void;
 }) {
   const { transfer } = props;
+  const [open, setOpen] = useState(false);
+  const detailId = `transfer-lines-${transfer.id}`;
+  const toggle = () => setOpen((value) => !value);
   const showReceive = props.canReceive;
   const showCancel =
     props.canCancel && !["RECEIVED", "PARTIALLY_RECEIVED", "CANCELLED", "SHIPPED"].includes(transfer.status);
-  const routeLabel = `${transfer.warehouse.name} — ${transfer.store.name}`;
+  const totals = transfer.items.reduce(
+    (acc, line) => ({
+      requested: acc.requested + line.quantityRequested,
+      shipped: acc.shipped + line.quantityShipped,
+      received: acc.received + line.quantityReceived,
+    }),
+    { requested: 0, shipped: 0, received: 0 },
+  );
 
   return (
-    <article className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
-      <div className="flex flex-col gap-2 border-b border-slate-100 pb-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <ArrowRightLeftIcon className="size-4 shrink-0 text-slate-600" />
-            <span className="font-mono text-sm font-bold text-slate-900">{transfer.reference}</span>
-            <span className="text-xs text-slate-400">·</span>
-            <span className="text-xs font-semibold text-slate-700">{routeLabel}</span>
+    <article className="overflow-hidden rounded-panel border border-line bg-surface">
+      {/* Un clic sur l'en-tête déplie les lignes du transfert ; les boutons d'action ne déplient pas. */}
+      <div
+        className={`flex cursor-pointer flex-col gap-3 px-5 py-4 transition-colors md:flex-row md:items-center md:justify-between ${
+          open ? "bg-selected" : "hover:bg-wash"
+        }`}
+        onClick={toggle}
+      >
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <span className="font-mono text-[0.9375rem] font-semibold text-fg-strong">{transfer.reference}</span>
+            <StatusBadge label={transferStatusLabel(transfer.status)} tone={transferStatusTone(transfer.status)} compact />
           </div>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Créé le {new Date(transfer.createdAt).toLocaleString("fr-FR")} · Statut :{" "}
-            <span className="font-semibold text-slate-900">{transferStatusLabel(transfer.status)}</span>
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-fg">
+            <span className="font-medium">{transfer.warehouse.name}</span>
+            <ArrowRightIcon className="size-4 shrink-0 text-signal-fg" />
+            <span className="font-medium">{transfer.store.name}</span>
+            <span className="text-fg-subtle" aria-hidden>
+              /
+            </span>
+            <span className="text-fg-muted tabular-nums">
+              Créé le {new Date(transfer.createdAt).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" })}
+            </span>
+            <span className="text-fg-subtle" aria-hidden>
+              /
+            </span>
+            <span className="text-fg-muted tabular-nums">
+              {transfer.items.length} article{transfer.items.length > 1 ? "s" : ""}, {totals.requested} pièce
+              {totals.requested > 1 ? "s" : ""}
+            </span>
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {showReceive ? (
-            <button
-              type="button"
-              disabled={props.actionBusy}
-              onClick={props.onReceive}
-              className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-800 disabled:opacity-50"
-            >
-              Confirmer la réception
-            </button>
-          ) : null}
+        <div className="flex flex-wrap items-center gap-2" onClick={(event) => event.stopPropagation()}>
           {props.canPrintShipFiche && !showReceive ? (
             <button
               type="button"
@@ -365,104 +419,123 @@ function TransferCard(props: {
               onClick={props.onPrintShipFiche}
               title="Imprimer la fiche de transfert (expédition)"
               aria-label={`Imprimer la fiche du transfert ${transfer.reference}`}
-              className="inline-flex size-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50"
+              className="ey-press grid size-8 place-items-center rounded-control border border-line-strong text-fg-muted hover:bg-wash hover:text-fg-strong disabled:opacity-50"
             >
               <PrinterIcon className="size-4" />
             </button>
           ) : null}
+          {showCancel ? (
+            <Button size="sm" variant="danger" disabled={props.actionBusy} onClick={props.onCancel}>
+              Annuler le transfert
+            </Button>
+          ) : null}
           {transfer.status === "DRAFT" && props.canCreate ? (
-            <ActionButton disabled={props.actionBusy} onClick={() => props.onAction("submit")}>
+            <Button size="sm" disabled={props.actionBusy} onClick={() => props.onAction("submit")}>
               Soumettre
-            </ActionButton>
+            </Button>
           ) : null}
           {transfer.status === "PENDING" && props.canValidate ? (
-            <ActionButton disabled={props.actionBusy} onClick={() => props.onAction("validate")}>
+            <Button size="sm" disabled={props.actionBusy} onClick={() => props.onAction("validate")}>
               Valider
-            </ActionButton>
+            </Button>
           ) : null}
           {transfer.status === "VALIDATED" && props.canShip ? (
             <>
-              <ActionButton disabled={props.actionBusy} onClick={() => props.onAction("prepare")}>
+              <Button size="sm" variant="secondary" disabled={props.actionBusy} onClick={() => props.onAction("prepare")}>
                 Mettre en préparation
-              </ActionButton>
-              <ActionButton disabled={props.actionBusy} onClick={() => props.onAction("ship")}>
-                Expédier (déduire entrepôt)
-              </ActionButton>
+              </Button>
+              <Button size="sm" disabled={props.actionBusy} onClick={() => props.onAction("ship")}>
+                Expédier
+              </Button>
             </>
           ) : null}
           {transfer.status === "PREPARING" && props.canShip ? (
-            <ActionButton disabled={props.actionBusy} onClick={() => props.onAction("ship")}>
-              Expédier (déduire entrepôt)
-            </ActionButton>
+            <Button size="sm" disabled={props.actionBusy} onClick={() => props.onAction("ship")}>
+              Expédier
+            </Button>
           ) : null}
-          {showCancel ? (
-            <button
-              type="button"
-              disabled={props.actionBusy}
-              onClick={props.onCancel}
-              className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+          {showReceive ? (
+            <Button size="sm" disabled={props.actionBusy} onClick={props.onReceive}>
+              Confirmer la réception
+            </Button>
+          ) : null}
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={detailId}
+            aria-label={`${open ? "Masquer" : "Afficher"} les articles du transfert ${transfer.reference}`}
+            onClick={toggle}
+            className="inline-grid size-8 place-items-center rounded-control text-fg-muted hover:bg-wash hover:text-fg-strong"
+          >
+            <svg
+              className={`size-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden
             >
-              Annuler
-            </button>
-          ) : null}
+              <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
         </div>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left text-xs">
-          <thead>
-            <tr className="border-b border-slate-100 text-slate-500">
-              <th className="py-1.5 font-medium">Article</th>
-              <th className="py-1.5 text-right font-medium">Demandé</th>
-              <th className="py-1.5 text-right font-medium">Expédié</th>
-              <th className="py-1.5 text-right font-medium">Reçu</th>
-              <th className="py-1.5 text-right font-medium">Écart</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-50">
-            {transfer.items.map((line) => {
-              const discrepancy = line.discrepancy ?? line.quantityShipped - line.quantityReceived;
-              return (
-                <tr key={line.id}>
-                  <td className="py-2 font-medium text-slate-900">
-                    {line.productName}{" "}
-                    <span className="font-mono text-slate-400">({line.productReference})</span>
-                  </td>
-                  <td className="py-2 text-right font-mono tabular-nums">{line.quantityRequested}</td>
-                  <td className="py-2 text-right font-mono tabular-nums">{line.quantityShipped}</td>
-                  <td className="py-2 text-right font-mono tabular-nums">{line.quantityReceived}</td>
-                  <td
-                    className={`py-2 text-right font-mono tabular-nums font-semibold ${
-                      discrepancy === 0 ? "text-slate-500" : "text-red-700"
-                    }`}
-                  >
-                    {discrepancy}
-                  </td>
+      <Disclosure open={open}>
+        <div id={detailId} className="overflow-x-auto border-t border-line">
+          <table className="ey-table min-w-[560px]">
+            <thead>
+              <tr>
+                <th scope="col">Article</th>
+                <th scope="col" className="is-num">
+                  Demandé
+                </th>
+                <th scope="col" className="is-num">
+                  Expédié
+                </th>
+                <th scope="col" className="is-num">
+                  Reçu
+                </th>
+                <th scope="col" className="is-num">
+                  Écart
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {transfer.items.map((line) => {
+                const discrepancy = line.discrepancy ?? line.quantityShipped - line.quantityReceived;
+                return (
+                  <tr key={line.id}>
+                    <td>
+                      <span className="block font-semibold text-fg-strong">{line.productName}</span>
+                      <span className="font-mono text-[0.6875rem] text-fg-muted">{line.productReference}</span>
+                    </td>
+                    <td className="is-num">{line.quantityRequested}</td>
+                    <td className="is-num">{line.quantityShipped}</td>
+                    <td className="is-num">{line.quantityReceived}</td>
+                    <td className={`is-num font-semibold ${discrepancy === 0 ? "text-fg-subtle" : "text-danger"}`}>
+                      {discrepancy}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+            {transfer.items.length > 1 ? (
+              <tfoot>
+                <tr>
+                  <th scope="row" className="text-left">
+                    {transfer.items.length} articles
+                  </th>
+                  <td className="is-num">{totals.requested}</td>
+                  <td className="is-num">{totals.shipped}</td>
+                  <td className="is-num">{totals.received}</td>
+                  <td className="is-num" />
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+              </tfoot>
+            ) : null}
+          </table>
+        </div>
+      </Disclosure>
     </article>
   );
-}
-
-function ActionButton(props: { children: ReactNode; disabled: boolean; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      disabled={props.disabled}
-      onClick={props.onClick}
-      className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-    >
-      {props.children}
-    </button>
-  );
-}
-
-function Block(props: { className?: string; children?: ReactNode }) {
-  return <div className={props.className}>{props.children}</div>;
 }
 
 /** Même pictogramme que Lucide `Truck` (import-hd-eyano-app LogisticsView). */
@@ -487,10 +560,10 @@ function TruckIcon({ className }: { className?: string }) {
   );
 }
 
-function ArrowRightLeftIcon({ className }: { className?: string }) {
+function ArrowRightIcon({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path d="M7 7h10M17 7l-3-3M17 7l-3 3M17 17H7M7 17l3 3M7 17l3-3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

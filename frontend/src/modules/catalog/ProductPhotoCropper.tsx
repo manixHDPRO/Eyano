@@ -204,20 +204,20 @@ export function ProductPhotoCropper({ source, fileName, onCancel, onConfirm }: P
         role="dialog"
         aria-modal="true"
         aria-labelledby="photo-cropper-title"
-        className="my-auto flex max-h-[min(92vh,760px)] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl shadow-black/50"
+        className="my-auto flex max-h-[min(92vh,760px)] w-full max-w-3xl flex-col overflow-hidden rounded-panel border border-line bg-surface shadow-float shadow-black/50"
       >
-        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-200 px-5 py-2.5">
+        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-5 py-2.5">
           <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-slate-600">Visuel</p>
-            <h2 id="photo-cropper-title" className="mt-0.5 text-lg font-semibold text-slate-900">
+            <p className="text-xs font-medium text-fg-muted">Visuel</p>
+            <h2 id="photo-cropper-title" className="mt-0.5 text-lg font-semibold text-fg-strong">
               Recadrer et arranger
             </h2>
-            <p className="mt-0.5 text-xs text-slate-400">Glissez pour cadrer, molette ou curseur pour zoomer.</p>
+            <p className="mt-0.5 text-xs text-fg-subtle">Glissez pour cadrer, molette ou curseur pour zoomer.</p>
           </div>
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg border border-slate-200 px-2.5 py-1 text-sm text-slate-400 hover:bg-slate-100 hover:text-slate-900"
+            className="rounded-control border border-line px-2.5 py-1 text-sm text-fg-subtle hover:bg-wash hover:text-fg-strong"
           >
             Fermer
           </button>
@@ -229,15 +229,15 @@ export function ProductPhotoCropper({ source, fileName, onCancel, onConfirm }: P
           style={{ height: frameHeight }}
         >
           {loadError ? (
-            <p className="rounded-xl border border-[var(--color-eyano-danger)]/30 bg-[var(--color-eyano-danger)]/10 px-4 py-3 text-sm text-red-200">
+            <p className="rounded-panel border border-[var(--color-eyano-danger)]/30 bg-[var(--color-eyano-danger)]/10 px-4 py-3 text-sm text-danger">
               {loadError}
             </p>
           ) : !image ? (
-            <p className="text-sm text-slate-500">Préparation de l’image…</p>
+            <p className="text-sm text-fg-muted">Préparation de l’image…</p>
           ) : (
             <div
               ref={stageRef}
-              className="relative touch-none select-none overflow-hidden rounded-xl bg-slate-50 ring-2 ring-[var(--color-eyano-accent)]/50"
+              className="relative touch-none select-none overflow-hidden rounded-panel bg-sunken ring-2 ring-[var(--color-eyano-accent)]/50"
               style={{ width: stage.width, height: stage.height, cursor: "grab" }}
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
@@ -265,7 +265,7 @@ export function ProductPhotoCropper({ source, fileName, onCancel, onConfirm }: P
           )}
         </div>
 
-        <div className="shrink-0 space-y-2 border-t border-slate-200 px-5 py-2.5">
+        <div className="shrink-0 space-y-2 border-t border-line px-5 py-2.5">
           <div className="flex flex-wrap gap-2">
             {ASPECT_OPTIONS.map((option) => (
               <button
@@ -277,8 +277,8 @@ export function ProductPhotoCropper({ source, fileName, onCancel, onConfirm }: P
                 }}
                 className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
                   aspect === option.id
-                    ? "border-slate-300 bg-slate-100 text-slate-600"
-                    : "border-slate-200 text-slate-400 hover:border-slate-300 hover:text-slate-700"
+                    ? "border-line-strong bg-sunken text-fg-muted"
+                    : "border-line text-fg-subtle hover:border-line-strong hover:text-fg-strong"
                 }`}
               >
                 {option.label}
@@ -286,7 +286,7 @@ export function ProductPhotoCropper({ source, fileName, onCancel, onConfirm }: P
             ))}
           </div>
           <label className="block">
-            <span className="text-xs font-medium uppercase tracking-wide text-slate-500">Zoom {zoom.toFixed(2)}×</span>
+            <span className="text-xs font-medium text-fg-muted">Zoom {zoom.toFixed(2)}×</span>
             <input
               type="range"
               min={1}
@@ -335,7 +335,7 @@ export function ProductPhotoCropper({ source, fileName, onCancel, onConfirm }: P
               </Button>
             </div>
           </div>
-          {exportError ? <p className="text-sm text-red-300">{exportError}</p> : null}
+          {exportError ? <p className="text-sm text-danger">{exportError}</p> : null}
         </div>
       </div>
     </div>,

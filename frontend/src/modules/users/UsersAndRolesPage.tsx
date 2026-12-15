@@ -73,7 +73,7 @@ export function UsersAndRolesPage() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <UsersInnerTabs active={tab} onChange={setTab} showRoles={showRoles} />
 
       {tab === "roles" ? <RolesMatrixSection /> : null}
@@ -82,7 +82,7 @@ export function UsersAndRolesPage() {
         <UsersAccountsSection onNewUser={() => setShowNewUserModal(true)} />
       ) : null}
       {tab === "accounts" && !canViewUsers ? (
-        <p className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center text-sm text-slate-500">
+        <p className="rounded-panel border border-dashed border-line-strong bg-surface px-6 py-12 text-center text-sm text-fg-muted">
           Vous n’avez pas la permission de consulter les comptes utilisateurs.
         </p>
       ) : null}

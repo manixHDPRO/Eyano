@@ -97,9 +97,8 @@ export function NotificationsCenterPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <PageHeader
-        eyebrow="Administration"
         title="Centre de notifications"
         description="Alertes stock (rupture et seuil), transferts, caisse, tarifs et opérations boutique — selon votre périmètre."
         actions={
@@ -118,10 +117,10 @@ export function NotificationsCenterPage() {
 
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
 
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <section className="overflow-hidden rounded-panel border border-line bg-surface">
+        <div className="flex flex-col gap-3 border-b border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className="text-base font-semibold text-slate-900">Fil d’activité</h2>
+            <h2 className="text-base font-semibold text-fg-strong">Fil d’activité</h2>
             {unreadCount > 0 ? (
               <StatusBadge label={`${unreadCount} non lue(s)`} tone="warning" compact />
             ) : (
@@ -138,7 +137,7 @@ export function NotificationsCenterPage() {
           </button>
         </div>
 
-        <div className="border-b border-slate-100 bg-slate-50/60 px-5 py-4">
+        <div className="border-b border-line bg-sunken px-5 py-4">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <label>
               <span className={filterLabelClassName}>Boutique</span>
@@ -176,7 +175,7 @@ export function NotificationsCenterPage() {
               </select>
             </label>
             <label className="flex items-end sm:col-span-2 lg:col-span-1">
-              <span className="inline-flex w-full items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700">
+              <span className="inline-flex w-full items-center gap-2 rounded-control border border-line bg-surface px-3 py-2 text-xs text-fg">
                 <input
                   type="checkbox"
                   checked={unreadOnly}
@@ -184,7 +183,7 @@ export function NotificationsCenterPage() {
                     setUnreadOnly(event.target.checked);
                     setPage(1);
                   }}
-                  className="size-3.5 rounded border-slate-300"
+                  className="size-3.5 rounded border-line-strong"
                 />
                 Afficher uniquement les non lues
               </span>
@@ -193,17 +192,17 @@ export function NotificationsCenterPage() {
         </div>
 
         {listQuery.isLoading ? (
-          <div className="space-y-0 divide-y divide-slate-100">
+          <div className="space-y-0 divide-y divide-line">
             {[1, 2, 3, 4].map((key) => (
-              <div key={key} className="h-20 animate-pulse bg-slate-50/50" />
+              <div key={key} className="h-20 animate-pulse bg-sunken" />
             ))}
           </div>
         ) : items.length === 0 ? (
-          <p className="px-5 py-14 text-center text-sm text-slate-500">
+          <p className="px-5 py-14 text-center text-sm text-fg-muted">
             Aucune notification pour ces filtres. Les alertes stock incluent les ruptures et les produits sous seuil.
           </p>
         ) : (
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-line">
             {items.map((item) => (
               <NotificationRow
                 key={item.id}
@@ -216,7 +215,7 @@ export function NotificationsCenterPage() {
         )}
 
         {listQuery.data ? (
-          <div className="border-t border-slate-100 px-5 py-3">
+          <div className="border-t border-line px-5 py-3">
             <Pagination
               page={listQuery.data.page}
               totalPages={listQuery.data.totalPages}
@@ -249,8 +248,8 @@ function NotificationRow({
         type="button"
         disabled={pending}
         onClick={onOpen}
-        className={`w-full px-5 py-3.5 text-left text-xs transition hover:bg-slate-50/80 ${
-          isUnread ? "bg-slate-50/40" : "opacity-80"
+        className={`w-full px-5 py-3.5 text-left text-xs transition hover:bg-wash ${
+          isUnread ? "bg-sunken" : "opacity-80"
         }`}
       >
         <div className="flex items-start gap-3">
@@ -261,7 +260,7 @@ function NotificationRow({
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className={`font-semibold ${notificationSeverityTitleClass(item.severity)}`}>{item.title}</span>
-              <span className="font-mono text-[11px] text-slate-400">
+              <span className="font-mono text-xs text-fg-subtle">
                 {new Date(item.createdAt).toLocaleString("fr-FR", {
                   day: "2-digit",
                   month: "short",
@@ -270,12 +269,12 @@ function NotificationRow({
                 })}
               </span>
             </div>
-            <p className="mt-1 text-slate-600">{item.body}</p>
+            <p className="mt-1 text-fg-muted">{item.body}</p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <StatusBadge label={notificationTypeLabel(item.type)} tone="neutral" compact />
               {isUnread ? <StatusBadge label="Non lue" tone="warning" compact /> : null}
               {actionHref ? (
-                <span className="text-[11px] font-medium text-slate-500">Ouvrir le détail associé →</span>
+                <span className="text-xs font-medium text-fg-muted">Ouvrir le détail associé →</span>
               ) : null}
             </div>
           </div>

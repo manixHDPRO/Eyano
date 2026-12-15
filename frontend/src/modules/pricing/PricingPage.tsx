@@ -67,7 +67,7 @@ export function PricingPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-5 pb-8">
-      <Link to="/admin/products" className="inline-flex text-xs font-medium text-slate-500 hover:text-slate-800">
+      <Link to="/admin/products" className="inline-flex text-xs font-medium text-fg-muted hover:text-fg-strong">
         ← Retour au catalogue
       </Link>
 
@@ -76,13 +76,13 @@ export function PricingPage() {
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(300px,22rem)]">
-        <section className="rounded-xl border border-slate-200 bg-white p-4">
-          <h2 className="text-sm font-semibold text-slate-900">Articles</h2>
-          <p className="mt-0.5 text-[11px] text-slate-500">
+        <section className="rounded-panel border border-line bg-surface p-4">
+          <h2 className="text-sm font-semibold text-fg-strong">Articles</h2>
+          <p className="mt-0.5 text-xs text-fg-muted">
             Sélectionnez un produit pour historiser un tarif ou consulter les périodes passées.
           </p>
           <div className="relative mt-3">
-            <SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
+            <SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-fg-subtle" />
             <input
               type="search"
               value={search}
@@ -96,9 +96,9 @@ export function PricingPage() {
               autoComplete="off"
             />
           </div>
-          <ul className="mt-3 max-h-[min(52vh,28rem)] divide-y divide-slate-100 overflow-y-auto">
+          <ul className="mt-3 max-h-[min(52vh,28rem)] divide-y divide-line overflow-y-auto">
             {overviewQuery.isLoading && items.length === 0 ? (
-              <li className="py-10 text-center text-sm text-slate-400">Chargement des articles…</li>
+              <li className="py-10 text-center text-sm text-fg-subtle">Chargement des articles…</li>
             ) : null}
             {items.map((item) => (
               <PricingRow
@@ -109,13 +109,13 @@ export function PricingPage() {
               />
             ))}
             {items.length === 0 && !overviewQuery.isLoading ? (
-              <li className="py-10 text-center text-sm text-slate-500">
+              <li className="py-10 text-center text-sm text-fg-muted">
                 {search.trim() ? "Aucun article ne correspond à cette recherche." : "Aucun produit pour le moment."}
               </li>
             ) : null}
           </ul>
           {overviewQuery.data ? (
-            <div className="mt-4 border-t border-slate-100 pt-4">
+            <div className="mt-4 border-t border-line pt-4">
               <Pagination
                 page={overviewQuery.data.page}
                 totalPages={overviewQuery.data.totalPages}
@@ -153,7 +153,7 @@ export function PricingPage() {
       </div>
 
       {activeId && timelineQuery.isLoading ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-500">
+        <div className="rounded-panel border border-line bg-surface p-4 text-sm text-fg-muted">
           Chargement de l’historique tarifaire…
         </div>
       ) : null}
@@ -169,13 +169,13 @@ function ConfigHeader({ total, isLoading }: { total?: number; isLoading: boolean
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div>
-        <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">Catalogue</p>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Prix &amp; remises</h1>
-        <p className="mt-1 max-w-2xl text-sm text-slate-500">Historique officiel des tarifs.</p>
+        <p className="text-xs font-medium text-fg-muted">Catalogue</p>
+        <h1 className="font-wide text-[1.75rem] leading-tight font-[650] tracking-[-0.01em] text-fg-strong sm:text-[2rem]">Prix &amp; remises</h1>
+        <p className="mt-1 max-w-2xl text-sm text-fg-muted">Historique officiel des tarifs.</p>
       </div>
-      <div className="shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-3 text-right">
-        <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Articles</p>
-        <p className="mt-0.5 text-2xl font-semibold tabular-nums text-slate-900">
+      <div className="shrink-0 rounded-panel border border-line bg-surface px-4 py-3 text-right">
+        <p className="text-xs font-semibold text-fg-muted">Articles</p>
+        <p className="mt-0.5 text-2xl font-semibold tabular-nums text-fg-strong">
           {isLoading && total === undefined ? "…" : (total ?? "—")}
         </p>
       </div>
@@ -186,8 +186,8 @@ function ConfigHeader({ total, isLoading }: { total?: number; isLoading: boolean
 function EmptyPanel({ message, loading = false }: { message: string; loading?: boolean }) {
   return (
     <div
-      className={`rounded-xl border border-dashed p-8 text-center text-sm ${
-        loading ? "border-slate-200 bg-slate-50 text-slate-500" : "border-slate-200 text-slate-500"
+      className={`rounded-panel border border-dashed p-8 text-center text-sm ${
+        loading ? "border-line bg-sunken text-fg-muted" : "border-line text-fg-muted"
       }`}
     >
       {message}
@@ -210,22 +210,22 @@ function PricingRow({
         type="button"
         onClick={onSelect}
         aria-current={active ? "true" : undefined}
-        className={`eyano-pricing-row flex w-full items-center gap-3 rounded-lg px-2 py-3 text-left transition ${
+        className={`eyano-pricing-row flex w-full items-center gap-3 rounded-control px-2 py-3 text-left transition ${
           active ? "eyano-pricing-row--active" : ""
         }`}
       >
         <StatusBadge label={productStatusLabel(item.status)} tone={productStatusTone(item.status)} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium text-slate-900">{item.name}</p>
-          <p className="truncate font-mono text-[11px] text-slate-500">{item.reference}</p>
-          <p className="mt-0.5 text-[10px] text-slate-400">
+          <p className="truncate text-sm font-medium text-fg-strong">{item.name}</p>
+          <p className="truncate font-mono text-xs text-fg-muted">{item.reference}</p>
+          <p className="mt-0.5 text-[0.6875rem] text-fg-subtle">
             {item.priceHistoryCount} prix · {item.discountHistoryCount} remises
           </p>
         </div>
         <div className="shrink-0 text-right">
-          <p className="text-sm font-semibold tabular-nums text-slate-800">{formatUsd(item.finalPrice)}</p>
+          <p className="text-sm font-semibold tabular-nums text-fg-strong">{formatUsd(item.finalPrice)}</p>
           {item.discountPercent > 0 ? (
-            <p className="text-[10px] font-medium text-emerald-700">−{item.discountPercent} %</p>
+            <p className="text-[0.6875rem] font-medium text-success">−{item.discountPercent} %</p>
           ) : null}
         </div>
       </button>
@@ -310,17 +310,17 @@ function TariffEditor({
   const discountDirty = discountPercent !== String(snapshot.discountPercent);
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5">
-      <div className="border-b border-slate-100 pb-4">
+    <div className="rounded-panel border border-line bg-surface p-5">
+      <div className="border-b border-line pb-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
-            <h2 className="text-sm font-semibold text-slate-900">Tarif courant</h2>
-            <p className="mt-1 font-mono text-[11px] text-slate-500">{snapshot.reference}</p>
-            <p className="mt-0.5 line-clamp-2 text-base font-medium text-slate-900">{snapshot.name}</p>
+            <h2 className="text-sm font-semibold text-fg-strong">Tarif courant</h2>
+            <p className="mt-1 font-mono text-xs text-fg-muted">{snapshot.reference}</p>
+            <p className="mt-0.5 line-clamp-2 text-base font-medium text-fg-strong">{snapshot.name}</p>
           </div>
           <Link
             to={`/admin/products/${productId}`}
-            className="shrink-0 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="shrink-0 rounded-control border border-line px-2.5 py-1.5 text-xs font-medium text-fg hover:bg-wash"
           >
             Ouvrir la fiche
           </Link>
@@ -332,16 +332,16 @@ function TariffEditor({
         ) : null}
       </div>
 
-      <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
-        <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Aperçu prix final</p>
-        <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{formatUsd(previewFinal)}</p>
+      <div className="mt-4 rounded-control border border-line bg-sunken px-4 py-3">
+        <p className="text-xs font-semibold text-fg-muted">Aperçu prix final</p>
+        <p className="mt-1 text-2xl font-semibold tabular-nums text-fg-strong">{formatUsd(previewFinal)}</p>
       </div>
 
       <fieldset className="mt-5 space-y-4" disabled={!canUpdatePrices && !canUpdateDiscounts}>
         <legend className="sr-only">Modifier le tarif</legend>
 
         <div className="space-y-3">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">Prix (achat / officiel)</h3>
+          <h3 className="text-xs font-semibold text-fg-muted">Prix (achat / officiel)</h3>
           <div className="grid gap-3 sm:grid-cols-2">
             <FormField label="Prix d’achat (USD)" htmlFor="pricing-purchase">
               <input
@@ -390,12 +390,12 @@ function TariffEditor({
               Historiser le prix
             </Button>
           ) : (
-            <p className="text-xs text-slate-500">Vous n&apos;avez pas la permission de modifier les prix.</p>
+            <p className="text-xs text-fg-muted">Vous n&apos;avez pas la permission de modifier les prix.</p>
           )}
         </div>
 
-        <div className="border-t border-slate-100 pt-5">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">Remise produit</h3>
+        <div className="border-t border-line pt-5">
+          <h3 className="text-xs font-semibold text-fg-muted">Remise produit</h3>
           <FormField label="Remise %" htmlFor="pricing-discount" className="mt-3">
             <input
               id="pricing-discount"
@@ -432,7 +432,7 @@ function TariffEditor({
               Historiser la remise
             </Button>
           ) : (
-            <p className="mt-2 text-xs text-slate-500">Vous n&apos;avez pas la permission de modifier les remises.</p>
+            <p className="mt-2 text-xs text-fg-muted">Vous n&apos;avez pas la permission de modifier les remises.</p>
           )}
         </div>
       </fieldset>

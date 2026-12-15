@@ -66,15 +66,15 @@ export function PosConfirmExpensesPage() {
     <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 p-4 md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Dépenses tiroir à confirmer</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="font-wide text-[1.75rem] leading-tight font-[650] tracking-[-0.01em] text-fg-strong sm:text-[2rem]">Dépenses tiroir à confirmer</h1>
+          <p className="mt-1 text-sm text-fg-muted">
             Validez les sorties d’espèces saisies par l’administration ou la comptabilité avant impact sur le solde
             théorique.
           </p>
         </div>
         <Link
           to="/pos"
-          className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          className="rounded-control border border-line-strong px-3 py-2 text-xs font-medium text-fg hover:bg-wash"
         >
           ← Retour caisse
         </Link>
@@ -84,10 +84,10 @@ export function PosConfirmExpensesPage() {
         <Alert tone="error">{formatApiErrorMessage(listQuery.error, "Chargement impossible.")}</Alert>
       ) : null}
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <table className="w-full border-collapse text-left text-xs">
+      <div className="overflow-hidden rounded-panel border border-line bg-surface">
+        <table className="ey-table">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50 text-slate-500">
+            <tr className="border-b border-line bg-sunken text-fg-muted">
               <th className="px-4 py-3 font-medium">Référence</th>
               <th className="px-4 py-3 font-medium">Caisse</th>
               <th className="px-4 py-3 font-medium">Catégorie</th>
@@ -96,37 +96,37 @@ export function PosConfirmExpensesPage() {
               <th className="px-4 py-3 text-right font-medium">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-line">
             {listQuery.isLoading ? (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
+                <td colSpan={6} className="px-4 py-8 text-center text-fg-muted">
                   Chargement…
                 </td>
               </tr>
             ) : items.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
+                <td colSpan={6} className="px-4 py-8 text-center text-fg-muted">
                   Aucune dépense en attente de confirmation.
                 </td>
               </tr>
             ) : (
               slice.map((expense) => (
                 <tr key={expense.id}>
-                  <td className="px-4 py-3 font-mono font-semibold text-slate-900">{expense.reference}</td>
-                  <td className="px-4 py-3 text-slate-700">
+                  <td className="px-4 py-3 font-mono font-semibold text-fg-strong">{expense.reference}</td>
+                  <td className="px-4 py-3 text-fg">
                     {expense.cashRegister ? `${expense.cashRegister.code} — ${expense.cashRegister.name}` : "—"}
                   </td>
-                  <td className="px-4 py-3 text-slate-700">{expenseCategoryLabel(expense.category)}</td>
-                  <td className="px-4 py-3 text-right font-mono font-semibold tabular-nums text-slate-900">
+                  <td className="px-4 py-3 text-fg">{expenseCategoryLabel(expense.category)}</td>
+                  <td className="px-4 py-3 text-right font-semibold tabular-nums text-fg-strong">
                     {expense.currency === "CDF" ? formatCdf(expense.amount) : formatUsd(expense.amount)}
                   </td>
-                  <td className="px-4 py-3 text-slate-600">{expense.createdByName}</td>
+                  <td className="px-4 py-3 text-fg-muted">{expense.createdByName}</td>
                   <td className="px-4 py-3 text-right">
                     <button
                       type="button"
                       disabled={confirmMutation.isPending}
                       onClick={() => confirmMutation.mutate(expense.id)}
-                      className="rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                      className="rounded-control bg-ink px-3 py-1.5 text-xs font-semibold text-on-ink hover:bg-ink-hover disabled:opacity-50"
                     >
                       Confirmer la sortie
                     </button>
@@ -137,7 +137,7 @@ export function PosConfirmExpensesPage() {
           </tbody>
         </table>
         {items.length > 0 ? (
-          <div className="border-t border-slate-200 px-4 py-3">
+          <div className="border-t border-line px-4 py-3">
             <Pagination page={page} totalPages={totalPages} totalItems={totalItems} onPageChange={setPage} itemLabel="dépenses" />
           </div>
         ) : null}

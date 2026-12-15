@@ -62,14 +62,14 @@ export function PermissionsSection() {
 
   return (
     <div className="space-y-4">
-      <section className="rounded-xl border border-slate-200 bg-white px-5 py-4">
-        <h2 className="text-sm font-semibold text-slate-900">Catalogue des permissions</h2>
-        <p className="mt-1 max-w-2xl text-sm text-slate-500">
+      <section className="rounded-panel border border-line bg-surface px-5 py-4">
+        <h2 className="text-sm font-semibold text-fg-strong">Catalogue des permissions</h2>
+        <p className="mt-1 max-w-2xl text-sm text-fg-muted">
           Référentiel des droits applicatifs, regroupés par domaine. Sélectionnez un rôle pour ajuster les permissions
           accordées aux comptes qui en héritent.
         </p>
         {catalogQuery.data ? (
-          <p className="mt-2 text-xs text-slate-500">
+          <p className="mt-2 text-xs text-fg-muted">
             {catalogQuery.data.items.length} permission{catalogQuery.data.items.length > 1 ? "s" : ""} répartie
             {catalogQuery.data.items.length > 1 ? "s" : ""} sur {catalogByModule.size} module
             {catalogByModule.size > 1 ? "s" : ""}
@@ -81,25 +81,25 @@ export function PermissionsSection() {
       {rolesError ? <Alert tone="error">{rolesError}</Alert> : null}
 
       {!catalogQuery.isLoading && catalogByModule.size > 0 ? (
-        <section className="rounded-xl border border-slate-200 bg-white p-4">
-          <h3 className="text-xs font-medium uppercase tracking-wide text-slate-500">Vue d’ensemble</h3>
+        <section className="rounded-panel border border-line bg-surface p-4">
+          <h3 className="text-xs font-medium text-fg-muted">Vue d’ensemble</h3>
           <ul className="mt-3 flex flex-wrap gap-2">
             {[...catalogByModule.entries()].map(([module, items]) => (
               <li
                 key={module}
-                className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700"
+                className="rounded-control border border-line bg-sunken px-2.5 py-1.5 text-xs text-fg"
               >
-                <span className="font-medium text-slate-900">{permissionModuleLabel(module)}</span>
-                <span className="ml-1 tabular-nums text-slate-500">({items.length})</span>
+                <span className="font-medium text-fg-strong">{permissionModuleLabel(module)}</span>
+                <span className="ml-1 tabular-nums text-fg-muted">({items.length})</span>
               </li>
             ))}
           </ul>
         </section>
       ) : null}
 
-      <section className="rounded-xl border border-slate-200 bg-white p-4">
+      <section className="rounded-panel border border-line bg-surface p-4">
         <label className="block max-w-md">
-          <span className="text-xs font-medium uppercase tracking-wide text-slate-500">Rôle à configurer</span>
+          <span className="text-xs font-medium text-fg-muted">Rôle à configurer</span>
           <select
             value={selectedRole?.id ?? ""}
             onChange={(event) => selectRole(event.target.value)}
@@ -117,13 +117,13 @@ export function PermissionsSection() {
       </section>
 
       {rolesQuery.isLoading ? (
-        <p className="rounded-xl border border-slate-200 bg-white px-4 py-12 text-center text-sm text-slate-500">
+        <p className="rounded-panel border border-line bg-surface px-4 py-12 text-center text-sm text-fg-muted">
           Chargement…
         </p>
       ) : selectedRole ? (
         <RolePermissionsForm key={selectedRole.id} role={selectedRole} layout="page" />
       ) : (
-        <p className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center text-sm text-slate-500">
+        <p className="rounded-panel border border-dashed border-line-strong bg-surface px-6 py-12 text-center text-sm text-fg-muted">
           Aucun rôle disponible.
         </p>
       )}

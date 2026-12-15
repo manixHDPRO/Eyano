@@ -22,15 +22,15 @@ export function ReportsCatalogSection({ user }: ReportsCatalogSectionProps) {
   return (
     <section className="space-y-6 print:hidden">
       <div>
-        <h2 className="text-base font-semibold text-slate-900">Accès aux journaux détaillés</h2>
-        <p className="mt-0.5 max-w-2xl text-sm text-slate-500">
+        <h2 className="text-base font-semibold text-fg-strong">Accès aux journaux détaillés</h2>
+        <p className="mt-0.5 max-w-2xl text-sm text-fg-muted">
           Chaque rapport métier reste disponible en lecture détaillée ; cette page regroupe les synthèses et les exports.
         </p>
       </div>
       <div className="space-y-8">
         {groups.map(([category, items]) => (
           <div key={category}>
-            <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+            <p className="text-xs font-medium text-fg-muted">
               {REPORT_CATEGORY_LABELS[category]}
             </p>
             <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -38,14 +38,14 @@ export function ReportsCatalogSection({ user }: ReportsCatalogSectionProps) {
                 <Link
                   key={entry.id}
                   to={entry.to}
-                  className="group flex gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-slate-300 hover:shadow-md"
+                  className="group flex gap-3 rounded-panel border border-line bg-surface p-4 transition hover:border-line-strong hover:"
                 >
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700 group-hover:bg-slate-900 group-hover:text-white">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-control bg-sunken text-fg group-hover:bg-ink group-hover:text-white">
                     <AdminNavItemIcon itemId={entry.navIconId ?? entry.id} active={false} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold text-slate-900">{entry.title}</span>
-                    <span className="mt-0.5 block text-xs leading-relaxed text-slate-500">{entry.description}</span>
+                    <span className="block text-sm font-semibold text-fg-strong">{entry.title}</span>
+                    <span className="mt-0.5 block text-xs leading-relaxed text-fg-muted">{entry.description}</span>
                   </span>
                 </Link>
               ))}

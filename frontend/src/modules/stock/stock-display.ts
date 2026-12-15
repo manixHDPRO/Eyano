@@ -15,14 +15,14 @@ export function stockAlertLabel(status: StockAlertStatus): string {
   }
 }
 
-export function stockAlertTone(status: StockAlertStatus): "success" | "warning" | "neutral" | "muted" {
+export function stockAlertTone(status: StockAlertStatus): "success" | "warning" | "neutral" | "muted" | "danger" {
   switch (status) {
     case "OK":
       return "success";
     case "LOW":
       return "warning";
     case "STOCKOUT":
-      return "neutral";
+      return "danger";
     default: {
       const unexpected: never = status;
       return unexpected;

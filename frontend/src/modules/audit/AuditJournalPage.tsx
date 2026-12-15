@@ -1,9 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { Metric, MetricStrip } from "../../components/ui/Money";
 import { Link } from "react-router-dom";
 import { StatusBadge } from "../../components/StatusBadge";
 import { ghostLinkClassName } from "../../components/ui/Button";
 import { Alert } from "../../components/ui/Alert";
+import { Disclosure } from "../../components/ui/Disclosure";
 import { filterInputClassName, filterLabelClassName } from "../../components/ui/form-styles";
 import { Pagination } from "../../components/ui/Pagination";
 import { fetchAuditLogs, fetchAuditLogsCatalog, fetchAuditLogsSummary } from "../../lib/api/audit-logs";
@@ -19,10 +22,15 @@ import {
   auditActorName,
   auditEntityHref,
   auditEntityLabel,
-  formatAuditJson,
   formatAuditWhen,
-  shortEntityId,
 } from "./audit-display";
+import {
+  auditEntityName,
+  describeAuditChanges,
+  describeDevice,
+  readableAuditSummary,
+  type AuditChangeRow,
+} from "./audit-readable";
 
 type PeriodPreset = "today" | "7d" | "30d" | "all";
 
@@ -92,13 +100,13 @@ export function AuditJournalPage() {
   const summary = summaryQuery.data;
 
   return (
-    <div className="space-y-5">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">Journal d’audit</h2>
-          <p className="mt-0.5 max-w-2xl text-sm leading-relaxed text-slate-500">
-            Trace append-only des intentions : auteur, action, ancienne et nouvelle valeur. Le grand livre de stock
-            reste la trace quantitative.
+          <h2 className="text-base font-semibold text-fg-strong">Journal d’audit</h2>
+          <p className="mt-0.5 max-w-2xl text-sm leading-relaxed text-fg-muted">
+            Qui a fait quoi, quand et sur quel élément. Cliquez sur une ligne pour voir ce qui a changé ; les quantités de
+            stock se suivent dans Soldes &amp; mouvements.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -118,7 +126,7 @@ export function AuditJournalPage() {
         </div>
       </div>
 
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <MetricStrip>
         <Kpi label="Événements aujourd’hui" value={String(summary?.todayCount ?? "—")} hint="Depuis minuit" />
         <Kpi
           label="7 derniers jours"
@@ -136,12 +144,12 @@ export function AuditJournalPage() {
           value={String(summary?.uniqueActorsToday ?? "—")}
           hint="Comptes actifs aujourd’hui"
         />
-      </section>
+      </MetricStrip>
 
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 bg-slate-50/80 px-4 py-4">
+      <section className="overflow-hidden rounded-panel border border-line bg-surface">
+        <div className="border-b border-line bg-sunken px-4 py-4">
           <div className="grid gap-3 lg:grid-cols-12 lg:items-end">
             <label className="lg:col-span-4">
               <span className={filterLabelClassName}>Recherche</span>
@@ -152,7 +160,7 @@ export function AuditJournalPage() {
                   setSearch(event.target.value);
                   setPage(1);
                 }}
-                placeholder="Auteur, action, entité, IP, boutique…"
+                placeholder="Nom, e-mail, action, référence, boutique…"
                 className={filterInputClassName}
               />
             </label>
@@ -231,8 +239,8 @@ export function AuditJournalPage() {
                 }}
                 className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                   period === value
-                    ? "bg-slate-900 text-white"
-                    : "border border-slate-200 bg-white text-slate-600 hover:border-slate-400"
+                    ? "bg-ink text-on-ink"
+                    : "border border-line bg-surface text-fg-muted hover:border-fg-subtle"
                 }`}
               >
                 {label}
@@ -246,8 +254,8 @@ export function AuditJournalPage() {
               }}
               className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                 sensitiveOnly
-                  ? "border border-amber-300 bg-amber-50 text-amber-900"
-                  : "border border-slate-200 bg-white text-slate-600 hover:border-slate-400"
+                  ? "border border-warn/25 bg-warn-soft text-warn"
+                  : "border border-line bg-surface text-fg-muted hover:border-fg-subtle"
               }`}
             >
               Actions sensibles
@@ -256,26 +264,29 @@ export function AuditJournalPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] border-collapse text-left text-xs">
+          <table className="ey-table min-w-[760px]">
             <thead>
-              <tr className="border-b border-slate-200 bg-white text-slate-500">
-                <th className="px-4 py-3 font-medium">Date</th>
-                <th className="px-4 py-3 font-medium">Utilisateur</th>
-                <th className="px-4 py-3 font-medium">Action</th>
-                <th className="px-4 py-3 font-medium">Entité</th>
-                <th className="px-4 py-3 font-medium">Boutique</th>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Utilisateur</th>
+                <th scope="col">Action</th>
+                <th scope="col">Élément concerné</th>
+                <th scope="col">Boutique</th>
+                <th scope="col">
+                  <span className="sr-only">Afficher le détail</span>
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody>
               {listQuery.isLoading ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-12 text-center text-slate-500">
+                  <td colSpan={6} className="px-4 py-12 text-center text-fg-muted">
                     Chargement du journal…
                   </td>
                 </tr>
               ) : items.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-12 text-center text-slate-500">
+                  <td colSpan={6} className="px-4 py-12 text-center text-fg-muted">
                     Aucune entrée pour ces filtres. Les actions sensibles (prix, paramètres, caisse, ventes) sont
                     journalisées automatiquement.
                   </td>
@@ -295,7 +306,7 @@ export function AuditJournalPage() {
         </div>
 
         {listQuery.data ? (
-          <div className="border-t border-slate-200 px-4 py-3">
+          <div className="border-t border-line px-4 py-3">
             <Pagination
               page={listQuery.data.page}
               totalPages={listQuery.data.totalPages}
@@ -310,6 +321,7 @@ export function AuditJournalPage() {
   );
 }
 
+/** Ligne du journal : un clic la déplie (animation Disclosure) sur un détail rédigé pour un lecteur non technique. */
 function AuditRow({
   row,
   expanded,
@@ -320,65 +332,86 @@ function AuditRow({
   onToggle: () => void;
 }) {
   const href = auditEntityHref(row.entityType, row.entityId);
-  const storeLabel = row.store ? `${row.store.code} — ${row.store.name}` : "—";
+  const entityName = auditEntityName(row.oldValue, row.newValue);
+  const detailId = `audit-detail-${row.id}`;
+  const detailRef = useRef<HTMLDivElement>(null);
+  // Monté au premier dépliage puis conservé, pour que la fermeture soit animée elle aussi.
+  const [mounted, setMounted] = useState(expanded);
+  if (expanded && !mounted) setMounted(true);
 
   return (
     <>
-      <tr className={`cursor-pointer hover:bg-slate-50/80 ${expanded ? "bg-slate-50/70" : ""}`} onClick={onToggle}>
-        <td className="whitespace-nowrap px-4 py-3 font-mono text-slate-500">{formatAuditWhen(row.createdAt)}</td>
-        <td className="px-4 py-3">
-          <p className="font-medium text-slate-800">{auditActorName(row)}</p>
-          <p className="font-mono text-[11px] text-slate-400">{row.actor?.email ?? "système"}</p>
+      <tr
+        className={`cursor-pointer ${mounted ? "[&>td]:!border-b-0" : ""}`}
+        aria-selected={expanded || undefined}
+        onClick={onToggle}
+      >
+        <td className="whitespace-nowrap text-fg-muted tabular-nums">{formatAuditWhen(row.createdAt)}</td>
+        <td>
+          <p className="font-semibold text-fg-strong">{auditActorName(row)}</p>
+          <p className="text-xs text-fg-muted">{row.actor ? row.actor.email : "Action automatique"}</p>
         </td>
-        <td className="px-4 py-3">
+        <td>
           <div className="flex flex-wrap items-center gap-1.5">
             <StatusBadge label={auditActionLabel(row.action)} tone={auditActionTone(row.action, row.sensitive)} compact />
             {row.sensitive ? <StatusBadge label="Sensible" tone="warning" compact /> : null}
           </div>
-          <p className="mt-1.5 max-w-sm text-slate-600">{row.summary}</p>
-          <button
-            type="button"
-            onClick={(event) => {
-              event.stopPropagation();
-              onToggle();
-            }}
-            className="mt-1 text-[11px] font-medium text-slate-500 underline-offset-2 hover:text-slate-800 hover:underline"
-          >
-            {expanded ? "Masquer les valeurs" : "Voir les valeurs"}
-          </button>
+          <p className="mt-1.5 max-w-sm text-fg-muted">{readableAuditSummary(row.summary)}</p>
         </td>
-        <td className="px-4 py-3">
-          <p className="text-slate-800">{auditEntityLabel(row.entityType)}</p>
+        <td>
+          <p className="text-xs text-fg-muted">{auditEntityLabel(row.entityType)}</p>
           {href ? (
             <Link
               to={href}
               onClick={(event) => event.stopPropagation()}
-              className="font-mono text-[11px] text-slate-500 underline-offset-2 hover:text-slate-800 hover:underline"
-              title={row.entityId}
+              className="font-semibold text-fg-strong underline-offset-2 hover:underline"
             >
-              {shortEntityId(row.entityId)}
+              {entityName ?? "Ouvrir la fiche"}
             </Link>
           ) : (
-            <p className="font-mono text-[11px] text-slate-400" title={row.entityId}>
-              {shortEntityId(row.entityId)}
-            </p>
+            <p className="font-semibold text-fg-strong">{entityName ?? "—"}</p>
           )}
         </td>
-        <td className="max-w-[12rem] truncate px-4 py-3 text-slate-600" title={storeLabel}>
-          {storeLabel}
+        <td className="max-w-[12rem] truncate text-fg-muted" title={row.store?.name}>
+          {row.store ? row.store.name : "Tout le réseau"}
+        </td>
+        <td className="text-right">
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={detailId}
+            aria-label={`${expanded ? "Masquer" : "Afficher"} le détail : ${auditActionLabel(row.action)}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              onToggle();
+            }}
+            className="inline-grid size-8 place-items-center rounded-control text-fg-muted hover:bg-wash hover:text-fg-strong"
+          >
+            <svg
+              className={`size-4 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden
+            >
+              <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
         </td>
       </tr>
-      {expanded ? (
-        <tr className="bg-slate-50/90">
-          <td colSpan={5} className="px-4 py-4">
-            <div className="grid gap-3 lg:grid-cols-2">
-              <JsonPanel title="Ancienne valeur" value={row.oldValue} />
-              <JsonPanel title="Nouvelle valeur" value={row.newValue} />
+      {mounted ? (
+        <tr id={detailId} className="hover:!bg-transparent">
+          <td colSpan={6} className="!p-0">
+            <div ref={detailRef}>
+              <Disclosure
+                open={expanded}
+                className="bg-selected"
+                onOpened={() => detailRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" })}
+              >
+                <div className="px-4 pt-1 pb-5 sm:px-5">
+                  <AuditDetail row={row} />
+                </div>
+              </Disclosure>
             </div>
-            <p className="mt-3 font-mono text-[11px] text-slate-400">
-              {row.ip ? `IP ${row.ip}` : "IP inconnue"}
-              {row.userAgent ? ` · ${row.userAgent}` : ""}
-            </p>
           </td>
         </tr>
       ) : null}
@@ -386,15 +419,123 @@ function AuditRow({
   );
 }
 
-function JsonPanel({ title, value }: { title: string; value: unknown }) {
+function AuditDetail({ row }: { row: AuditLogItem }) {
+  const changes = describeAuditChanges(row.oldValue, row.newValue, row.action);
+  const device = describeDevice(row.userAgent);
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <p className="border-b border-slate-100 px-3 py-2 text-[11px] font-medium uppercase tracking-wide text-slate-500">
-        {title}
-      </p>
-      <pre className="max-h-56 overflow-auto px-3 py-2 font-mono text-[11px] leading-relaxed text-slate-700">
-        {formatAuditJson(value)}
-      </pre>
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <section aria-label="Ce qui a changé" className="overflow-hidden rounded-panel border border-line bg-surface">
+        <h3 className="border-b border-line px-4 py-2 text-xs font-semibold text-fg-muted">
+          {changes.mode === "diff"
+            ? "Ce qui a changé"
+            : changes.mode === "created"
+              ? "Informations enregistrées"
+              : changes.mode === "removed"
+                ? "Informations avant suppression"
+                : "Détail"}
+        </h3>
+        {changes.mode === "none" ? (
+          <p className="px-4 py-3 text-[0.8125rem] text-fg-muted">{readableAuditSummary(row.summary) || "Aucun détail supplémentaire pour cette action."}</p>
+        ) : changes.mode === "diff" ? (
+          <>
+            <table className="w-full text-[0.8125rem]">
+              <thead>
+                <tr className="border-b border-line text-xs text-fg-muted">
+                  <th scope="col" className="px-4 py-2 text-left font-semibold">
+                    Information
+                  </th>
+                  <th scope="col" className="px-3 py-2 text-left font-semibold">
+                    Avant
+                  </th>
+                  <th scope="col" className="px-4 py-2 text-left font-semibold">
+                    Après
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {changes.rows.map((change) => (
+                  <AuditDiffRow key={change.key} change={change} />
+                ))}
+              </tbody>
+            </table>
+            {changes.unchangedCount > 0 ? (
+              <p className="border-t border-line bg-sunken px-4 py-2 text-xs text-fg-muted">
+                {changes.unchangedCount} autre{changes.unchangedCount > 1 ? "s" : ""} information
+                {changes.unchangedCount > 1 ? "s" : ""} inchangée{changes.unchangedCount > 1 ? "s" : ""}.
+              </p>
+            ) : null}
+          </>
+        ) : (
+          <dl className="divide-y divide-line text-[0.8125rem]">
+            {changes.rows.map((change) => (
+              <div key={change.key} className="grid grid-cols-[minmax(0,11rem)_minmax(0,1fr)] gap-3 px-4 py-2">
+                <dt className="text-fg-muted">{change.label}</dt>
+                <dd className="font-medium break-words text-fg-strong">{change.after ?? change.before}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </section>
+
+      <section aria-label="Contexte" className="rounded-panel border border-line bg-surface">
+        <h3 className="border-b border-line px-4 py-2 text-xs font-semibold text-fg-muted">Contexte</h3>
+        <dl className="divide-y divide-line text-[0.8125rem]">
+          <ContextRow label="Quand">
+            {new Date(row.createdAt).toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "medium" })}
+          </ContextRow>
+          <ContextRow label="Par">
+            {auditActorName(row)}
+            {row.actor ? <span className="block text-xs text-fg-muted">{row.actor.email}</span> : null}
+          </ContextRow>
+          <ContextRow label="Boutique">{row.store ? `${row.store.name} (${row.store.code})` : "Tout le réseau"}</ContextRow>
+          <ContextRow label="Appareil">{device ?? "Non enregistré"}</ContextRow>
+          <ContextRow label="Adresse IP">{row.ip ?? "Non enregistrée"}</ContextRow>
+          <ContextRow label="Réf. technique">
+            <span className="font-mono text-[0.6875rem] break-all text-fg-muted" title="Identifiant à communiquer au support">
+              {row.entityId}
+            </span>
+          </ContextRow>
+        </dl>
+      </section>
+    </div>
+  );
+}
+
+function AuditDiffRow({ change }: { change: AuditChangeRow }) {
+  return (
+    <tr className={change.changed ? undefined : "text-fg-muted"}>
+      <th scope="row" className="px-4 py-2 text-left font-medium text-fg">
+        {change.label}
+      </th>
+      <td className="px-3 py-2 break-words">
+        {change.before === null ? (
+          <span className="text-fg-subtle">—</span>
+        ) : change.changed ? (
+          <span className="text-fg-muted line-through decoration-fg-subtle">{change.before}</span>
+        ) : (
+          change.before
+        )}
+      </td>
+      <td className="px-4 py-2 break-words">
+        {!change.changed ? (
+          <span className="text-fg-muted">inchangé</span>
+        ) : change.removed ? (
+          <span className="rounded bg-danger-soft px-1.5 py-0.5 font-semibold text-danger">Retiré</span>
+        ) : change.after === null ? (
+          <span className="text-fg-subtle">non précisé</span>
+        ) : (
+          <span className="rounded bg-success-soft px-1.5 py-0.5 font-semibold text-success">{change.after}</span>
+        )}
+      </td>
+    </tr>
+  );
+}
+
+function ContextRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 px-4 py-2">
+      <dt className="text-fg-muted">{label}</dt>
+      <dd className="text-fg-strong">{children}</dd>
     </div>
   );
 }
@@ -404,23 +545,21 @@ function Kpi({
   value,
   hint,
   emphasize = false,
+  accent = false,
+  tone,
 }: {
   label: string;
-  value: string;
-  hint: string;
+  value: ReactNode;
+  hint?: ReactNode;
   emphasize?: boolean;
+  accent?: boolean;
+  tone?: string;
 }) {
-  return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">{label}</p>
-      <p className={`mt-1 font-mono text-xl tabular-nums ${emphasize ? "font-bold text-slate-950" : "text-slate-900"}`}>
-        {value}
-      </p>
-      <p className="mt-1 text-[11px] text-slate-500">{hint}</p>
-    </div>
-  );
+  // Indicateur du design system : une cellule de MetricStrip.
+  const metricTone =
+    tone === "danger" ? "danger" : tone === "warning" || tone === "warn" ? "warn" : emphasize || accent || tone === "success" ? "success" : "default";
+  return <Metric label={label} value={value ?? "—"} hint={hint} tone={metricTone} />;
 }
-
 function computeCreatedRange(period: PeriodPreset): { from?: string; to?: string } {
   if (period === "all") {
     return {};

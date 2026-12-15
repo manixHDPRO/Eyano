@@ -3,11 +3,15 @@ import ExcelJS from "exceljs";
 import type { AuthUser } from "../../common/types/auth-user";
 import type { ReportsOverviewQueryDto } from "./dto/reports-overview.query.dto";
 import { renderOverviewPdf } from "./overview-pdf";
+import { ReportBrandingLoader } from "./report-branding";
 import { ReportsService } from "./reports.service";
 
 @Injectable()
 export class ReportsExportService {
-  constructor(private readonly reports: ReportsService) {}
+  constructor(
+    private readonly reports: ReportsService,
+    private readonly branding: ReportBrandingLoader,
+  ) {}
 
   async salesExcel(actor: AuthUser, query: ReportsOverviewQueryDto): Promise<Buffer> {
     const data = await this.reports.overview(actor, query);
@@ -66,8 +70,8 @@ export class ReportsExportService {
   }
 
   async overviewPdf(actor: AuthUser, query: ReportsOverviewQueryDto): Promise<Buffer> {
-    const data = await this.reports.overview(actor, query);
-    return renderOverviewPdf(data);
+    const [data, branding] = await Promise.all([this.reports.overview(actor, query), this.branding.load()]);
+    return renderOverviewPdf(data, branding);
   }
 
   private async emptyWorkbook(title: string, message: string): Promise<Buffer> {

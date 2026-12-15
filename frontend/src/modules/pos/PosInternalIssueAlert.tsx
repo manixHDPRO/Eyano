@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { PosAlertBanner } from "./PosAlertBanner";
 import { fetchNotifications } from "../../lib/api/notifications";
 import { resolvePosRefetchInterval } from "../../lib/query/live-sync";
 
@@ -36,30 +36,12 @@ export function PosInternalIssueAlert({
   }
 
   return (
-    <section className="rounded-xl border border-amber-200 bg-amber-50/90 p-4 text-xs text-amber-950 shadow-sm">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <p className="font-semibold text-amber-900">
-            {items.length === 1
-              ? "Une sortie interne attend votre confirmation en caisse"
-              : `${items.length} sorties internes attendent une confirmation en caisse`}
-          </p>
-          <ul className="mt-2 space-y-1 text-amber-900/90">
-            {items.map((item) => (
-              <li key={item.id}>
-                <span className="font-medium">{item.title}</span>
-                <span className="text-amber-800/80"> — {item.body}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <Link
-          to="/pos/confirm-internal-issues"
-          className="inline-flex shrink-0 items-center justify-center rounded-lg bg-amber-800 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-900"
-        >
-          Confirmer les sorties
-        </Link>
-      </div>
-    </section>
+    <PosAlertBanner
+      icon={<svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 8l-9-5-9 5 9 5 9-5z" /><path d="M3 8v8l9 5 9-5V8" /></svg>}
+      title={items.length === 1 ? "1 sortie interne attend votre confirmation" : `${items.length} sorties internes attendent votre confirmation`}
+      items={items}
+      actionTo="/pos/confirm-internal-issues"
+      actionLabel="Confirmer"
+    />
   );
 }

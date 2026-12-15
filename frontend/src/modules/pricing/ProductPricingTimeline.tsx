@@ -30,7 +30,7 @@ export function ProductPricingTimelinePanel({ productId, compact = false }: Prod
 
   if (timelineQuery.isLoading) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-400">
+      <div className="rounded-panel border border-line bg-surface p-4 text-sm text-fg-subtle">
         Chargement de l’historique tarifaire…
       </div>
     );
@@ -45,18 +45,18 @@ export function ProductPricingTimelinePanel({ productId, compact = false }: Prod
   const { product, prices, discounts } = timelineQuery.data;
 
   return (
-    <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4">
+    <section className="space-y-4 rounded-panel border border-line bg-surface p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Historique tarifaire</p>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="text-xs font-medium text-fg-muted">Historique tarifaire</p>
+          <p className="mt-1 text-sm text-fg-muted">
             Le tarif actuel en haut ; chaque ligne archivée conserve les anciens prix ou remises tels qu’ils étaient.
           </p>
         </div>
         {!compact ? (
           <Link
             to="/admin/pricing"
-            className="text-xs font-medium text-slate-600 underline-offset-2 hover:underline"
+            className="text-xs font-medium text-fg-muted underline-offset-2 hover:underline"
           >
             Vue Prix & remises
           </Link>
@@ -78,13 +78,13 @@ function PriceHistoryList({ rows }: { rows: PricingHistoryPriceRow[] }) {
   const archived = rows.filter((row) => row.validTo !== null);
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-50/80">
-      <div className="border-b border-slate-200 bg-white px-3 py-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">Prix (achat / officiel)</p>
+    <div className="min-w-0 overflow-hidden rounded-control border border-line bg-sunken">
+      <div className="border-b border-line bg-surface px-3 py-2">
+        <p className="text-xs font-semibold text-fg-muted">Prix (achat / officiel)</p>
       </div>
       <ul className="max-h-[28rem] min-w-0 space-y-3 overflow-x-hidden overflow-y-auto p-3">
         {rows.length === 0 ? (
-          <li className="py-4 text-center text-xs text-slate-500">Aucune ligne pour le moment.</li>
+          <li className="py-4 text-center text-xs text-fg-muted">Aucune ligne pour le moment.</li>
         ) : (
           <>
             {current ? (
@@ -101,7 +101,7 @@ function PriceHistoryList({ rows }: { rows: PricingHistoryPriceRow[] }) {
 
             {archived.length > 0 ? (
               <li className="pt-1">
-                <p className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
+                <p className="mb-2 px-1 text-xs font-semibold text-fg-muted">
                   Anciens prix modifiés ({archived.length})
                 </p>
                 <ul className="space-y-2">
@@ -131,13 +131,13 @@ function DiscountHistoryList({ rows }: { rows: PricingHistoryDiscountRow[] }) {
   const archived = rows.filter((row) => row.validTo !== null);
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-50/80">
-      <div className="border-b border-slate-200 bg-white px-3 py-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">Remises</p>
+    <div className="min-w-0 overflow-hidden rounded-control border border-line bg-sunken">
+      <div className="border-b border-line bg-surface px-3 py-2">
+        <p className="text-xs font-semibold text-fg-muted">Remises</p>
       </div>
       <ul className="max-h-[28rem] min-w-0 space-y-3 overflow-x-hidden overflow-y-auto p-3">
         {rows.length === 0 ? (
-          <li className="py-4 text-center text-xs text-slate-500">Aucune ligne pour le moment.</li>
+          <li className="py-4 text-center text-xs text-fg-muted">Aucune ligne pour le moment.</li>
         ) : (
           <>
             {current ? (
@@ -154,7 +154,7 @@ function DiscountHistoryList({ rows }: { rows: PricingHistoryDiscountRow[] }) {
 
             {archived.length > 0 ? (
               <li className="pt-1">
-                <p className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
+                <p className="mb-2 px-1 text-xs font-semibold text-fg-muted">
                   Anciennes remises modifiées ({archived.length})
                 </p>
                 <ul className="space-y-2">
@@ -192,18 +192,18 @@ function TariffSummary({
   };
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-100 bg-white px-4 py-3">
+    <div className="flex flex-wrap items-center gap-3 rounded-panel border border-line bg-surface px-4 py-3">
       <StatusBadge label={productStatusLabel(product.status)} tone={productStatusTone(product.status)} />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-slate-900">
+        <p className="truncate text-sm font-medium text-fg-strong">
           {product.reference} — {product.name}
         </p>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-fg-muted">
           Officiel {formatUsd(product.officialPrice)}
           {product.discountPercent > 0 ? ` · remise ${product.discountPercent} %` : ""}
         </p>
       </div>
-      <p className="text-lg font-semibold tabular-nums text-slate-600">
+      <p className="text-lg font-semibold tabular-nums text-fg-muted">
         {formatUsd(product.finalPrice)}
       </p>
     </div>
@@ -212,7 +212,7 @@ function TariffSummary({
 
 export function PricingFormulaHint({ children }: { children?: ReactNode }) {
   return (
-    <p className="text-xs leading-relaxed text-slate-500">
+    <p className="text-xs leading-relaxed text-fg-muted">
       {children ??
         "Prix final = arrondi half-up du prix officiel après remise (%). Le total caisse multipliera ce prix unitaire déjà arrondi."}
     </p>

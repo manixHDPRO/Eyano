@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import type { ReactNode } from "react";
+import { Metric, MetricStrip } from "../../components/ui/Money";
 import { Link } from "react-router-dom";
 import { StatusBadge } from "../../components/StatusBadge";
 import { Button, ghostLinkClassName, linkButtonClassName } from "../../components/ui/Button";
@@ -70,9 +72,8 @@ export function CashRegistersPage() {
         : null;
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <PageHeader
-        eyebrow="Ventes & caisse"
         title="Caisses"
         description="Terminaux POS par boutique : code, statut et caisse par défaut pour l’ouverture de session."
         actions={
@@ -87,18 +88,18 @@ export function CashRegistersPage() {
         }
       />
 
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <MetricStrip>
         <Kpi label="Caisses" value={registersQuery.isLoading ? "…" : String(stats.total)} hint="Selon filtres" />
         <Kpi label="Actives" value={registersQuery.isLoading ? "…" : String(stats.active)} hint="Statut ACTIVE" emphasize />
         <Kpi label="Boutiques" value={registersQuery.isLoading ? "…" : String(stats.stores)} hint="Sites couverts" />
         <Kpi label="Par défaut" value={registersQuery.isLoading ? "…" : String(stats.defaults)} hint="Une par boutique" />
-      </section>
+      </MetricStrip>
 
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 bg-slate-50/80 px-4 py-4">
-          <h2 className="text-sm font-semibold text-slate-900">Filtres</h2>
+      <section className="overflow-hidden rounded-panel border border-line bg-surface">
+        <div className="border-b border-line bg-sunken px-4 py-4">
+          <h2 className="text-sm font-semibold text-fg-strong">Filtres</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:max-w-xl">
             <label>
               <span className={filterLabelClassName}>Boutique</span>
@@ -137,33 +138,33 @@ export function CashRegistersPage() {
         </div>
 
         {registersQuery.isLoading ? (
-          <p className="px-4 py-16 text-center text-sm text-slate-500">Chargement des caisses…</p>
+          <p className="px-4 py-16 text-center text-sm text-fg-muted">Chargement des caisses…</p>
         ) : grouped.length === 0 ? (
           <div className="px-6 py-16 text-center">
-            <p className="text-base font-semibold text-slate-900">Aucune caisse</p>
-            <p className="mt-2 text-sm text-slate-500">Créez une boutique : la caisse principale est créée automatiquement.</p>
+            <p className="text-base font-semibold text-fg-strong">Aucune caisse</p>
+            <p className="mt-2 text-sm text-fg-muted">Créez une boutique : la caisse principale est créée automatiquement.</p>
             <Link to="/admin/stores" state={{ openNewStore: true }} className={`${linkButtonClassName} mt-6 inline-flex`}>
               Nouvelle boutique
             </Link>
           </div>
         ) : (
-          <div className="divide-y divide-slate-200">
+          <div className="divide-y divide-line">
             {grouped.map((group) => (
               <section key={group.storeId}>
-                <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50/50 px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 bg-sunken px-4 py-3">
                   <div>
-                    <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <p className="font-mono text-xs font-semibold uppercase tracking-wider text-fg-muted">
                       {group.storeCode}
                     </p>
-                    <h3 className="text-sm font-semibold text-slate-900">{group.storeName}</h3>
+                    <h3 className="text-sm font-semibold text-fg-strong">{group.storeName}</h3>
                   </div>
-                  <Link to={`/admin/stores/${group.storeId}`} className="text-xs font-semibold text-slate-600 hover:text-slate-900">
+                  <Link to={`/admin/stores/${group.storeId}`} className="text-xs font-semibold text-fg-muted hover:text-fg-strong">
                     Fiche boutique
                   </Link>
                 </div>
                 <div className="overflow-x-auto">
-                  <table className="min-w-full text-left text-sm">
-                    <thead className="border-b border-slate-100 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                  <table className="ey-table">
+                    <thead className="border-b border-line text-xs font-semibold text-fg-muted">
                       <tr>
                         <th className="px-4 py-2 font-semibold">Code</th>
                         <th className="px-4 py-2 font-semibold">Libellé</th>
@@ -172,11 +173,11 @@ export function CashRegistersPage() {
                         <th className="px-4 py-2 text-right font-semibold" aria-hidden />
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-line">
                       {group.registers.map((register) => (
-                        <tr key={register.id} className="transition hover:bg-slate-50/80">
-                          <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-900">{register.code}</td>
-                          <td className="px-4 py-3 text-slate-800">{register.name}</td>
+                        <tr key={register.id} className="transition hover:bg-wash">
+                          <td className="px-4 py-3 font-mono text-xs font-semibold text-fg-strong">{register.code}</td>
+                          <td className="px-4 py-3 text-fg-strong">{register.name}</td>
                           <td className="px-4 py-3">
                             <StatusBadge
                               label={referentialStatusLabel(register.status)}
@@ -185,11 +186,11 @@ export function CashRegistersPage() {
                           </td>
                           <td className="px-4 py-3">
                             {register.isDefault ? (
-                              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-900">
+                              <span className="rounded-full border border-success/25 bg-success-soft px-2 py-0.5 text-xs font-semibold text-success">
                                 Par défaut
                               </span>
                             ) : (
-                              <span className="text-xs text-slate-400">Secondaire</span>
+                              <span className="text-xs text-fg-subtle">Secondaire</span>
                             )}
                           </td>
                           <td className="px-4 py-3 text-right">
@@ -216,7 +217,7 @@ export function CashRegistersPage() {
         )}
 
         {registersQuery.data && grouped.length > 0 ? (
-          <div className="border-t border-slate-200 px-4 py-3">
+          <div className="border-t border-line px-4 py-3">
             <Pagination
               page={registersQuery.data.page}
               totalPages={registersQuery.data.totalPages}
@@ -231,20 +232,26 @@ export function CashRegistersPage() {
   );
 }
 
-function Kpi(props: { label: string; value: string; hint: string; emphasize?: boolean }) {
-  return (
-    <article
-      className={`rounded-2xl border p-4 shadow-sm ${
-        props.emphasize ? "border-emerald-200 bg-emerald-50/50" : "border-slate-200 bg-white"
-      }`}
-    >
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500">{props.label}</p>
-      <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900">{props.value}</p>
-      <p className="mt-0.5 text-xs text-slate-500">{props.hint}</p>
-    </article>
-  );
+function Kpi({
+  label,
+  value,
+  hint,
+  emphasize = false,
+  accent = false,
+  tone,
+}: {
+  label: string;
+  value: ReactNode;
+  hint?: ReactNode;
+  emphasize?: boolean;
+  accent?: boolean;
+  tone?: string;
+}) {
+  // Indicateur du design system : une cellule de MetricStrip.
+  const metricTone =
+    tone === "danger" ? "danger" : tone === "warning" || tone === "warn" ? "warn" : emphasize || accent || tone === "success" ? "success" : "default";
+  return <Metric label={label} value={value ?? "—"} hint={hint} tone={metricTone} />;
 }
-
 function groupByStore(items: CashRegisterDetail[]) {
   const groups = new Map<
     string,
