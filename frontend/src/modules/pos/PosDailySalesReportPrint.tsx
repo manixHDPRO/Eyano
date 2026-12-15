@@ -1,7 +1,6 @@
-import { createPortal } from "react-dom";
+import { PrintDocumentPortal } from "../../components/print/PrintDocument";
 import type { PosDailySalesReport } from "../../lib/api/types";
 import { PosDailySalesReportPrintSheet } from "./PosDailySalesReportPrintSheet";
-import { usePosThermalPrint } from "./usePosThermalPrint";
 
 type PosDailySalesReportPrintProps = {
   report: PosDailySalesReport;
@@ -9,12 +8,14 @@ type PosDailySalesReportPrintProps = {
 };
 
 export function PosDailySalesReportPrint({ report, onPrinted }: PosDailySalesReportPrintProps) {
-  usePosThermalPrint(onPrinted, `${report.reportDate}-${report.generatedAt}`);
-
-  return createPortal(
-    <div id="eyano-pos-daily-report-print" className="pos-daily-report-print-root">
+  return (
+    <PrintDocumentPortal
+      documentName="Rapport de caisse"
+      reference={`${report.cashRegister.code} · ${new Date(`${report.reportDate}T12:00:00`).toLocaleDateString("fr-FR")}`}
+      generatedAt={report.generatedAt}
+      onPrinted={onPrinted}
+    >
       <PosDailySalesReportPrintSheet report={report} />
-    </div>,
-    document.body,
+    </PrintDocumentPortal>
   );
 }

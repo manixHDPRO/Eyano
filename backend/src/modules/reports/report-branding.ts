@@ -45,7 +45,7 @@ export class ReportBrandingLoader {
     const name = asText(byKey.get(SETTING_COMPANY_LEGAL_NAME)) ?? DEFAULT_REPORT_BRANDING.name;
     const documentImage = await this.readImage(asText(byKey.get(SETTING_COMPANY_AUTH_BACKGROUND_PATH)));
     const logo = documentImage ? null : await this.readImage(asText(byKey.get(SETTING_COMPANY_LOGO_PATH)));
-    return { name, mark: documentImage ?? logo, watermark: documentImage };
+    return { name, mark: documentImage ?? logo, watermark: documentImage ?? logo };
   }
 
   /** Lit une image de marque sous le dossier d'upload ; tout échec (absente, WebP, hors dossier) donne null. */

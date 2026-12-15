@@ -1,7 +1,6 @@
-import { createPortal } from "react-dom";
-import { usePosThermalPrint } from "../pos/usePosThermalPrint";
-import { ProductsCatalogPrintSheet } from "./ProductsCatalogPrintSheet";
+import { PrintDocumentPortal } from "../../components/print/PrintDocument";
 import type { ProductsCatalogPrintPayload } from "./products-catalog-print-data";
+import { ProductsCatalogPrintSheet } from "./ProductsCatalogPrintSheet";
 
 type ProductsCatalogPrintProps = {
   payload: ProductsCatalogPrintPayload;
@@ -9,12 +8,14 @@ type ProductsCatalogPrintProps = {
 };
 
 export function ProductsCatalogPrint({ payload, onPrinted }: ProductsCatalogPrintProps) {
-  usePosThermalPrint(onPrinted, payload.generatedAt);
-
-  return createPortal(
-    <div id="eyano-products-catalog-print" className="products-catalog-print-root">
+  return (
+    <PrintDocumentPortal
+      documentName="Liste des produits"
+      orientation="landscape"
+      generatedAt={payload.generatedAt}
+      onPrinted={onPrinted}
+    >
       <ProductsCatalogPrintSheet payload={payload} />
-    </div>,
-    document.body,
+    </PrintDocumentPortal>
   );
 }

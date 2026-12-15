@@ -1,5 +1,4 @@
-import { PrintBrandMark } from "../../components/PrintBrandMark";
-import { PrintWatermark } from "../../components/PrintWatermark";
+import { DocFacts, DocFigures, DocLetterhead, DocTitle, formatPrintedAt } from "../../components/print/PrintDocument";
 import { formatUsd } from "../catalog/money";
 import type { TopSellingPrintPayload } from "./top-selling-print-data";
 
@@ -9,96 +8,80 @@ type TopSellingProductsPrintSheetProps = {
 
 export function TopSellingProductsPrintSheet({ payload }: TopSellingProductsPrintSheetProps) {
   const { report } = payload;
-  const printedAt = new Date(payload.generatedAt).toLocaleString("fr-FR", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-  const scope = `${report.store.code} — ${report.store.name} · ${payload.periodLabel}`;
+  const printedAt = formatPrintedAt(payload.generatedAt);
+  const count = report.items.length;
+  const leader = report.items[0];
 
   return (
-    <article className="catalog-print" lang="fr" aria-label="Top ventes par quantité">
-      <PrintWatermark />
-      <header className="catalog-print__mast">
-        <div className="catalog-print__brand">
-          <PrintBrandMark className="catalog-print__logo" />
-        </div>
-        <div className="catalog-print__edition">
-          <p className="catalog-print__edition-count">{report.items.length}</p>
-          <p className="catalog-print__edition-label">
-            produit{report.items.length > 1 ? "s" : ""} classé{report.items.length > 1 ? "s" : ""}
-          </p>
-          <p className="catalog-print__edition-date">{printedAt}</p>
-        </div>
-      </header>
+    <>
+      <DocLetterhead kind="Rapport de ventes" dateLabel={`Édité le ${printedAt}`} />
+      <DocTitle
+        title="Produits les plus vendus"
+        lead="Classement par quantité vendue sur la période ; ventes annulées exclues."
+      />
+      <DocFacts
+        items={[
+          { label: "Boutique", value: `${report.store.name} (${report.store.code})` },
+          { label: "Période", value: payload.periodLabel },
+          { label: "Produits classés", value: count.toLocaleString("fr-FR") },
+        ]}
+      />
+      <DocFigures
+        items={[
+          { label: "Quantité vendue", value: report.totalQtySold.toLocaleString("fr-FR"), hint: "Toutes références classées" },
+          { label: "Chiffre d'affaires", value: formatUsd(report.totalRevenueUsd), hint: "Montant net des remises" },
+          {
+            label: "Meilleure vente",
+            value: leader ? `${leader.qtySold.toLocaleString("fr-FR")} unités` : "—",
+            hint: leader ? leader.name : "Aucune vente sur la période",
+          },
+        ]}
+      />
 
-      <section className="catalog-print__report-title" aria-label="Titre du rapport">
-        <h1>Produits les plus vendus (quantité)</h1>
-        <p className="catalog-print__scope">{scope}</p>
-      </section>
-
-      <div className="catalog-print__table-wrap">
-        <table className="catalog-print__table">
-          <colgroup>
-            <col className="catalog-print__col-rank" />
-            <col className="catalog-print__col-ref" />
-            <col className="catalog-print__col-name" />
-            <col className="catalog-print__col-qty" />
-            <col className="catalog-print__col-ca" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th scope="col" className="catalog-print__num catalog-print__num--center">
-                Rang
-              </th>
-              <th scope="col">Référence</th>
-              <th scope="col">Désignation</th>
-              <th scope="col" className="catalog-print__num catalog-print__num--center">
-                Qté vendue
-              </th>
-              <th scope="col" className="catalog-print__num">
-                CA USD
-              </th>
+      <table className="doc-table">
+        <colgroup>
+          <col style={{ width: "8%" }} />
+          <col style={{ width: "19%" }} />
+          <col />
+          <col style={{ width: "14%" }} />
+          <col style={{ width: "17%" }} />
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col" className="doc-center">
+              Rang
+            </th>
+            <th scope="col">Référence</th>
+            <th scope="col">Désignation</th>
+            <th scope="col" className="doc-num">
+              Qté vendue
+            </th>
+            <th scope="col" className="doc-num">
+              CA (USD)
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {report.items.map((row, index) => (
+            <tr key={row.productId}>
+              <td className="doc-center doc-muted">{index + 1}</td>
+              <td className="doc-ref">{row.reference}</td>
+              <td className="doc-strong">{row.name}</td>
+              <td className="doc-num doc-strong">{row.qtySold.toLocaleString("fr-FR")}</td>
+              <td className="doc-num">{formatUsd(row.revenueUsd)}</td>
             </tr>
-          </thead>
-          <tbody>
-            {report.items.map((row, index) => (
-              <tr key={row.productId}>
-                <td className="catalog-print__num catalog-print__num--center">{index + 1}</td>
-                <td className="catalog-print__ref">{row.reference}</td>
-                <td className="catalog-print__cell-name">
-                  <span className="catalog-print__name">{row.name}</span>
-                </td>
-                <td className="catalog-print__num catalog-print__num--center catalog-print__num--strong">
-                  {row.qtySold.toLocaleString("fr-FR")}
-                </td>
-                <td className="catalog-print__num">{formatUsd(row.revenueUsd)}</td>
-              </tr>
-            ))}
-          </tbody>
-          <tfoot>
-            <tr>
-              <td colSpan={3} className="catalog-print__total-label">
-                Total période
-              </td>
-              <td className="catalog-print__num catalog-print__num--center catalog-print__num--strong">
-                {report.totalQtySold.toLocaleString("fr-FR")}
-              </td>
-              <td className="catalog-print__num catalog-print__num--strong">{formatUsd(report.totalRevenueUsd)}</td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-
-      <footer className="catalog-print__running-foot" aria-hidden="true">
-        <span className="catalog-print__running-foot-brand">
-          <PrintBrandMark compact className="catalog-print__running-foot-logo" />
-        </span>
-        <span className="catalog-print__running-foot-meta">Document interne · {printedAt}</span>
-        <span className="catalog-print__running-foot-scope">{scope}</span>
-      </footer>
-    </article>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colSpan={3} className="doc-total-label">
+              Total de la période
+            </td>
+            <td className="doc-num">{report.totalQtySold.toLocaleString("fr-FR")}</td>
+            <td className="doc-num">{formatUsd(report.totalRevenueUsd)}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </>
   );
 }

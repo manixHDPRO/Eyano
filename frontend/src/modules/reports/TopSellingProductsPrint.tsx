@@ -1,5 +1,4 @@
-import { createPortal } from "react-dom";
-import { usePosThermalPrint } from "../pos/usePosThermalPrint";
+import { PrintDocumentPortal } from "../../components/print/PrintDocument";
 import type { TopSellingPrintPayload } from "./top-selling-print-data";
 import { TopSellingProductsPrintSheet } from "./TopSellingProductsPrintSheet";
 
@@ -9,12 +8,13 @@ type TopSellingProductsPrintProps = {
 };
 
 export function TopSellingProductsPrint({ payload, onPrinted }: TopSellingProductsPrintProps) {
-  usePosThermalPrint(onPrinted, payload.generatedAt);
-
-  return createPortal(
-    <div id="eyano-top-selling-print" className="top-selling-print-root">
+  return (
+    <PrintDocumentPortal
+      documentName="Produits les plus vendus"
+      generatedAt={payload.generatedAt}
+      onPrinted={onPrinted}
+    >
       <TopSellingProductsPrintSheet payload={payload} />
-    </div>,
-    document.body,
+    </PrintDocumentPortal>
   );
 }
