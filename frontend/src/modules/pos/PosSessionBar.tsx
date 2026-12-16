@@ -56,7 +56,7 @@ export function PosSessionBar(props: PosSessionBarProps) {
             >
               {props.registers.map((register) => (
                 <option key={register.id} value={register.id} className="bg-surface text-fg-strong">
-                  {register.store.code} — {register.code}
+                  {register.store.code} · {register.code}
                   {register.openSession ? " · ouverte" : ""}
                 </option>
               ))}

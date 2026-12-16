@@ -488,7 +488,7 @@ function ProductRow({
 }
 
 function formatCount(value: number | undefined): string {
-  return typeof value === "number" ? value.toLocaleString("fr-FR") : "—";
+  return typeof value === "number" ? value.toLocaleString("fr-FR") : "-";
 }
 
 function formatPercent(value: number): string {

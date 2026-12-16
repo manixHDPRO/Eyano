@@ -124,7 +124,7 @@ export function UsersAccountsSection({ onNewUser }: UsersAccountsSectionProps) {
         header: "Boutiques",
         cell: (row) => (
           <span className="tabular-nums text-fg-muted">
-            {row.storeCount > 0 ? row.storeCount : "—"}
+            {row.storeCount > 0 ? row.storeCount : "-"}
           </span>
         ),
       },
@@ -177,7 +177,7 @@ export function UsersAccountsSection({ onNewUser }: UsersAccountsSectionProps) {
           </button>
         </div>
       ) : (
-        <p className="text-sm text-fg-muted">Consultation des comptes — droits de gestion limités.</p>
+        <p className="text-sm text-fg-muted">Consultation des comptes : droits de gestion limités.</p>
       )}
 
       <MetricStrip>
@@ -286,5 +286,5 @@ function Stat({
   // Indicateur du design system : une cellule de MetricStrip.
   const metricTone =
     tone === "danger" ? "danger" : tone === "warning" || tone === "warn" ? "warn" : emphasize || accent || tone === "success" ? "success" : "default";
-  return <Metric label={label} value={value ?? "—"} hint={hint} tone={metricTone} />;
+  return <Metric label={label} value={value ?? "-"} hint={hint} tone={metricTone} />;
 }

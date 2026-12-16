@@ -30,7 +30,7 @@ export class InventoryNotificationsService {
       data: {
         type: NotificationType.INVENTORY_VARIANCE,
         severity: NotificationSeverity.WARNING,
-        title: `Écarts d'inventaire — ${input.reference}`,
+        title: `Écarts d'inventaire : ${input.reference}`,
         body: `Session ${input.reference} (${input.locationLabel}) : ${input.varianceLines} ligne(s), ${input.varianceUnits} unité(s) d'écart après validation.`,
         entityType: "InventorySession",
         entityId: input.sessionId,

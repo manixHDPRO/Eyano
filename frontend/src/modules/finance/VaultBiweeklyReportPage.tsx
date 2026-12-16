@@ -171,7 +171,7 @@ export function VaultBiweeklyReportPage() {
                       {formatCdf(row.amountCdf)}
                     </td>
                     <td className="px-4 py-2 text-fg-muted">
-                      {[row.remittance?.number, row.store?.code, row.note].filter(Boolean).join(" · ") || "—"}
+                      {[row.remittance?.number, row.store?.code, row.note].filter(Boolean).join(" · ") || "-"}
                     </td>
                   </tr>
                 ))}

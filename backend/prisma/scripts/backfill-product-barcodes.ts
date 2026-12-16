@@ -2,7 +2,7 @@
  * Rétro-remplit un code-barres Code 128 pour les produits créés avant le palier 10.
  *
  * Usage : npm run prisma:backfill-barcodes
- * (exige DATABASE_URL ; idempotent — ignore les articles déjà codés).
+ * (exige DATABASE_URL ; idempotent : ignore les articles déjà codés).
  */
 import "dotenv/config";
 import { BarcodeSymbology, PrismaClient } from "@prisma/client";

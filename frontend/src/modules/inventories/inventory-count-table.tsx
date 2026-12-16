@@ -102,7 +102,7 @@ function InventoryCountRow({
       </td>
       <td className="py-2.5 pl-3">
         {readOnly ? (
-          <span className="text-fg-muted">{line.justification ?? "—"}</span>
+          <span className="text-fg-muted">{line.justification ?? "-"}</span>
         ) : (
           <input
             type="text"

@@ -176,7 +176,7 @@ function ConfigHeader({ total, isLoading }: { total?: number; isLoading: boolean
       <div className="shrink-0 rounded-panel border border-line bg-surface px-4 py-3 text-right">
         <p className="text-xs font-semibold text-fg-muted">Articles</p>
         <p className="mt-0.5 text-2xl font-semibold tabular-nums text-fg-strong">
-          {isLoading && total === undefined ? "…" : (total ?? "—")}
+          {isLoading && total === undefined ? "…" : (total ?? "-")}
         </p>
       </div>
     </div>
@@ -376,7 +376,7 @@ function TariffEditor({
                 value={priceReason}
                 onChange={(event) => setPriceReason(event.target.value)}
                 className={textareaClassName}
-                placeholder="Optionnel — visible dans l’historique"
+                placeholder="Facultatif, visible dans l’historique"
               />
             </FormField>
           ) : null}

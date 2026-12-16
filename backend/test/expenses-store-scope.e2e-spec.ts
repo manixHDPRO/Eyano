@@ -48,7 +48,7 @@ async function loadAuthUser(prisma: PrismaService, userId: string): Promise<Auth
   };
 }
 
-describe("Dépenses — isolation boutique (LOT 4.2 phase 4.2.2)", () => {
+describe("Dépenses : isolation boutique (LOT 4.2 phase 4.2.2)", () => {
   jest.setTimeout(240_000);
 
   let app: INestApplication;
@@ -502,7 +502,7 @@ describe("Dépenses — isolation boutique (LOT 4.2 phase 4.2.2)", () => {
     });
   });
 
-  describe("Service — hors garde HTTP", () => {
+  describe("Service : hors garde HTTP", () => {
     it("summary(storeId interdit) lève STORE_SCOPE_DENIED", async () => {
       const actor = await loadAuthUser(prisma, userIds.userA);
       try {

@@ -41,7 +41,7 @@ export function PosDailySalesReportPrintSheet({ report }: PosDailySalesReportPri
       <DocFacts
         items={[
           { label: "Boutique", value: `${report.store.name} (${report.store.code})` },
-          { label: "Ville", value: report.store.city || "—" },
+          { label: "Ville", value: report.store.city || "-" },
           { label: "Caisse", value: `${report.cashRegister.code}, ${report.cashRegister.name}` },
           { label: "Journée", value: reportDay },
         ]}
@@ -96,7 +96,7 @@ export function PosDailySalesReportPrintSheet({ report }: PosDailySalesReportPri
                     <td className="doc-num">{row.paymentLines}</td>
                     <td className="doc-num">{formatUsd(row.amountUsd)}</td>
                     <td className="doc-num doc-muted">
-                      {row.cashCdfCollected > 0 ? formatCdf(row.cashCdfCollected) : "—"}
+                      {row.cashCdfCollected > 0 ? formatCdf(row.cashCdfCollected) : "-"}
                     </td>
                   </tr>
                 ))}
@@ -105,7 +105,7 @@ export function PosDailySalesReportPrintSheet({ report }: PosDailySalesReportPri
                 <tr>
                   <td colSpan={2}>Total</td>
                   <td className="doc-num">{formatUsd(paymentTotalUsd)}</td>
-                  <td className="doc-num">{paymentTotalCdf > 0 ? formatCdf(paymentTotalCdf) : "—"}</td>
+                  <td className="doc-num">{paymentTotalCdf > 0 ? formatCdf(paymentTotalCdf) : "-"}</td>
                 </tr>
               </tfoot>
             </table>
@@ -239,7 +239,7 @@ export function PosDailySalesReportPrintSheet({ report }: PosDailySalesReportPri
                         {voided ? "Annulé" : "Validé"}
                       </span>
                     </td>
-                    <td className="doc-num">{voided ? "—" : formatUsd(ticket.totalUsd)}</td>
+                    <td className="doc-num">{voided ? "-" : formatUsd(ticket.totalUsd)}</td>
                   </tr>
                 );
               })}

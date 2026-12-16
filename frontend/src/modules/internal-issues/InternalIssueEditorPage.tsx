@@ -203,7 +203,7 @@ export function InternalIssueEditorPage() {
           <section className="rounded-panel border border-line bg-[var(--color-eyano-panel)]/35 p-5">
             <h2 className="text-[1.0625rem] font-[650] text-fg-strong">Ligne de sortie</h2>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
-              <InfoTile label="Produit" value={`${detail.productReference} — ${detail.productName}`} />
+              <InfoTile label="Produit" value={`${detail.productReference} · ${detail.productName}`} />
               <InfoTile label="Quantité" value={String(detail.quantity)} emphasis />
               <InfoTile label="Motif" value={internalIssueReasonLabel(detail.reasonCode)} />
               {detail.reasonText ? <InfoTile label="Précision" value={detail.reasonText} span /> : null}
@@ -237,7 +237,7 @@ export function InternalIssueEditorPage() {
             }
             onSubmit={() => runAction("Demande soumise à validation.", () => submitInternalIssue(detail.id))}
             onApprove={() =>
-              runAction("Sortie approuvée — stock déduit.", () =>
+              runAction("Sortie approuvée, stock déduit.", () =>
                 approveInternalIssue(detail.id, reviewNote.trim() || undefined),
               )
             }
@@ -270,12 +270,12 @@ export function InternalIssueEditorPage() {
               }}
               className={inputClassName}
             >
-              <option value="">— Choisir —</option>
+              <option value="">Choisir…</option>
               {(locationsQuery.data?.items ?? []).map((option) => (
                 <option key={locationKeyFromOption(option)} value={locationKeyFromOption(option)}>
                   {option.scopeType === "WAREHOUSE"
-                    ? `Entrepôt ${option.warehouse?.code} — ${option.warehouse?.name}`
-                    : `Boutique ${option.store?.code} — ${option.store?.name}`}
+                    ? `Entrepôt ${option.warehouse?.code} · ${option.warehouse?.name}`
+                    : `Boutique ${option.store?.code} · ${option.store?.name}`}
                 </option>
               ))}
             </select>
@@ -286,7 +286,7 @@ export function InternalIssueEditorPage() {
               <FormField
                 label="Recherche produit"
                 htmlFor="internal-issue-product-search"
-                hint="Au moins 2 caractères — seuls les articles avec stock sur ce lieu"
+                hint="Au moins 2 caractères. Seuls les articles en stock sur ce lieu"
               >
                 <input
                   id="internal-issue-product-search"
@@ -314,7 +314,7 @@ export function InternalIssueEditorPage() {
                           }`}
                         >
                           <p className="text-sm font-medium text-fg-strong">
-                            {row.reference} — {row.name}
+                            {row.reference} · {row.name}
                           </p>
                           <p className="mt-1 text-xs text-fg-subtle">
                             Disponible {row.quantityAvailable} (physique {row.quantityOnHand}
@@ -331,7 +331,7 @@ export function InternalIssueEditorPage() {
 
               {selectedCatalogProduct ? (
                 <p className="text-xs font-medium text-success">
-                  Sélection : {selectedCatalogProduct.reference} — max conseillé {selectedCatalogProduct.quantityAvailable}{" "}
+                  Sélection : {selectedCatalogProduct.reference}, maximum conseillé {selectedCatalogProduct.quantityAvailable}{" "}
                   unité(s)
                 </p>
               ) : null}
@@ -448,7 +448,7 @@ function ActionBar(props: {
     return (
       <Alert tone={props.detail.status === "APPROVED" ? "success" : "info"}>
         {props.detail.status === "APPROVED"
-          ? "Cette sortie a généré un mouvement INTERNAL_ISSUE — le stock a été diminué."
+          ? "Cette sortie a été appliquée : le stock a été diminué."
           : "Demande close sans impact stock."}
       </Alert>
     );
@@ -557,11 +557,11 @@ function ActionBar(props: {
       ) : null}
 
       {props.detail.status === "DRAFT" && !props.canRequest ? (
-        <Alert tone="info">Cette demande est en brouillon — en attente du demandeur.</Alert>
+        <Alert tone="info">Cette demande est en brouillon, en attente du demandeur.</Alert>
       ) : null}
 
       {props.detail.status === "PENDING" && !props.canValidate ? (
-        <Alert tone="info">Demande soumise — en attente d’une validation centrale.</Alert>
+        <Alert tone="info">Demande soumise, en attente d’une validation centrale.</Alert>
       ) : null}
     </section>
   );

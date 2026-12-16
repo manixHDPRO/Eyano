@@ -23,7 +23,7 @@ async function login(app: INestApplication, email: string): Promise<string> {
   return response.body.accessToken as string;
 }
 
-describe("Justificatifs dépenses — blocage static /uploads/expenses", () => {
+describe("Justificatifs dépenses : blocage static /uploads/expenses", () => {
   jest.setTimeout(120_000);
 
   let app: INestApplication;

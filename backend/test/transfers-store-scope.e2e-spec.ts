@@ -18,7 +18,7 @@ async function login(app: INestApplication, email: string): Promise<string> {
   return response.body.accessToken as string;
 }
 
-describe("Transferts — isolation boutique / entrepôt (LOT 4.2 phase 4.2.1)", () => {
+describe("Transferts : isolation boutique / entrepôt (LOT 4.2 phase 4.2.1)", () => {
   jest.setTimeout(240_000);
 
   let app: INestApplication;

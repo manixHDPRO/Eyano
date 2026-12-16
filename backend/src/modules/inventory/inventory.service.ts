@@ -306,7 +306,7 @@ export class InventoryService {
       if (lineCount === 0) {
         throw new ApiException(
           INVENTORY_ERROR.EMPTY_ITEMS,
-          "Aucun produit à inventorier à ce lieu — saisissez du stock ou autorisez des produits boutique.",
+          "Aucun produit à inventorier à ce lieu. Saisissez du stock ou autorisez des produits pour la boutique.",
           HttpStatus.CONFLICT,
         );
       }
@@ -517,7 +517,7 @@ export class InventoryService {
           const quantity = Math.abs(variance);
           const note =
             line.justification?.trim() ||
-            `Inventaire ${session.reference} — écart ${variance > 0 ? "+" : ""}${variance}`;
+            `Inventaire ${session.reference}, écart ${variance > 0 ? "+" : ""}${variance}`;
           await this.stockMovements.recordInventoryAdjustment(tx, {
             productId: line.productId,
             warehouseId: session.warehouseId,

@@ -76,6 +76,6 @@ export function transferNextActionLabel(status: TransferStatus): string | null {
 }
 
 export function personName(person: { firstName: string; lastName: string } | null | undefined): string {
-  if (!person) return "—";
+  if (!person) return "-";
   return `${person.firstName} ${person.lastName}`.trim();
 }

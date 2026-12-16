@@ -389,12 +389,12 @@ export class CashSessionsService {
 
       if (Math.abs(varianceUsd) > 0.01 || Math.abs(varianceCdf) > 100) {
         if (await isNotificationEnabled(tx, SETTING_NOTIFY_CASH_VARIANCE)) {
-          const registerLabel = `${updated.cashRegister.code} — ${updated.cashRegister.name}`;
+          const registerLabel = `${updated.cashRegister.code} · ${updated.cashRegister.name}`;
           await tx.notification.create({
             data: {
               type: NotificationType.CASH_VARIANCE,
               severity: NotificationSeverity.WARNING,
-              title: `Écart de clôture — ${registerLabel}`,
+              title: `Écart de clôture : ${registerLabel}`,
               body: `Écart constaté : ${formatSignedUsd(varianceUsd)} USD / ${formatSignedCdf(varianceCdf)} CDF (session ${sessionId.slice(0, 8)}…).`,
               entityType: CASH_SESSION_AUDIT_ENTITY,
               entityId: sessionId,

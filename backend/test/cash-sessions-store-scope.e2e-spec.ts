@@ -55,7 +55,7 @@ function storeIdsFromList(body: { items?: Array<{ store: { id: string } }> }): s
   return [...new Set((body.items ?? []).map((item) => item.store.id))];
 }
 
-describe("Cash Sessions — isolation boutique (LOT 4.2.3B)", () => {
+describe("Cash Sessions : isolation boutique (LOT 4.2.3B)", () => {
   jest.setTimeout(240_000);
 
   let app: INestApplication;
@@ -198,7 +198,7 @@ describe("Cash Sessions — isolation boutique (LOT 4.2.3B)", () => {
     await app.close();
   });
 
-  it("1 — caissier A : accès à ses sessions", async () => {
+  it("1 : caissier A : accès à ses sessions", async () => {
     const list = await request(app.getHttpServer())
       .get("/api/v1/cash-sessions?page=1&pageSize=50")
       .set("Authorization", `Bearer ${tokens.cashierA}`)
@@ -214,7 +214,7 @@ describe("Cash Sessions — isolation boutique (LOT 4.2.3B)", () => {
     expect(detail.body.store.id).toBe(storeA);
   });
 
-  it("2 — caissier A : consultation session boutique B refusée (STORE_SCOPE_DENIED)", async () => {
+  it("2 : caissier A : consultation session boutique B refusée (STORE_SCOPE_DENIED)", async () => {
     const res = await request(app.getHttpServer())
       .get(`/api/v1/cash-sessions/${sessionBId}`)
       .set("Authorization", `Bearer ${tokens.cashierA}`)
@@ -222,7 +222,7 @@ describe("Cash Sessions — isolation boutique (LOT 4.2.3B)", () => {
     expect(res.body.code).toBe(ACCESS_ERROR.STORE_SCOPE_DENIED);
   });
 
-  it("3 — caissier A : current sur caisse B refusé", async () => {
+  it("3 : caissier A : current sur caisse B refusé", async () => {
     const res = await request(app.getHttpServer())
       .get(`/api/v1/cash-sessions/current?cashRegisterId=${registerB}`)
       .set("Authorization", `Bearer ${tokens.cashierA}`)
@@ -230,7 +230,7 @@ describe("Cash Sessions — isolation boutique (LOT 4.2.3B)", () => {
     expect(res.body.code).toBe(ACCESS_ERROR.STORE_SCOPE_DENIED);
   });
 
-  it("4 — caissier A : clôture session boutique B refusée", async () => {
+  it("4 : caissier A : clôture session boutique B refusée", async () => {
     const res = await request(app.getHttpServer())
       .post(`/api/v1/cash-sessions/${sessionBId}/close`)
       .set("Authorization", `Bearer ${tokens.cashierA}`)
@@ -239,7 +239,7 @@ describe("Cash Sessions — isolation boutique (LOT 4.2.3B)", () => {
     expect(res.body.code).toBe(ACCESS_ERROR.STORE_SCOPE_DENIED);
   });
 
-  it("5 — caissier A : ouverture sur caisse étrangère refusée", async () => {
+  it("5 : caissier A : ouverture sur caisse étrangère refusée", async () => {
     const res = await request(app.getHttpServer())
       .post("/api/v1/cash-sessions/open")
       .set("Authorization", `Bearer ${tokens.cashierA}`)
@@ -248,7 +248,7 @@ describe("Cash Sessions — isolation boutique (LOT 4.2.3B)", () => {
     expect(res.body.code).toBe(ACCESS_ERROR.STORE_SCOPE_DENIED);
   });
 
-  it("6 — liste filtrée aux boutiques assignées (caissier A)", async () => {
+  it("6 : liste filtrée aux boutiques assignées (caissier A)", async () => {
     const list = await request(app.getHttpServer())
       .get("/api/v1/cash-sessions?page=1&pageSize=100")
       .set("Authorization", `Bearer ${tokens.cashierA}`)
@@ -257,7 +257,7 @@ describe("Cash Sessions — isolation boutique (LOT 4.2.3B)", () => {
     expect(sessionIds(list.body)).not.toContain(sessionBId);
   });
 
-  it("7 — utilisateur dual : sessions des deux boutiques", async () => {
+  it("7 : utilisateur dual : sessions des deux boutiques", async () => {
     const list = await request(app.getHttpServer())
       .get("/api/v1/cash-sessions?page=1&pageSize=100")
       .set("Authorization", `Bearer ${tokens.dual}`)
@@ -270,7 +270,7 @@ describe("Cash Sessions — isolation boutique (LOT 4.2.3B)", () => {
     expect(stores).toContain(storeB);
   });
 
-  it("8 — storeId explicite interdit : 403 STORE_SCOPE_DENIED", async () => {
+  it("8 : storeId explicite interdit : 403 STORE_SCOPE_DENIED", async () => {
     const res = await request(app.getHttpServer())
       .get(`/api/v1/cash-sessions?storeId=${storeB}`)
       .set("Authorization", `Bearer ${tokens.cashierA}`)
@@ -278,7 +278,7 @@ describe("Cash Sessions — isolation boutique (LOT 4.2.3B)", () => {
     expect(res.body.code).toBe(ACCESS_ERROR.STORE_SCOPE_DENIED);
   });
 
-  it("9 — utilisateur sans StoreUser : aucune session", async () => {
+  it("9 : utilisateur sans StoreUser : aucune session", async () => {
     const list = await request(app.getHttpServer())
       .get("/api/v1/cash-sessions?page=1&pageSize=50")
       .set("Authorization", `Bearer ${tokens.noStore}`)
@@ -287,7 +287,7 @@ describe("Cash Sessions — isolation boutique (LOT 4.2.3B)", () => {
     expect(sessionIds(list.body)).toHaveLength(0);
   });
 
-  it("10 — SUPER_ADMIN : accès global", async () => {
+  it("10 : SUPER_ADMIN : accès global", async () => {
     const list = await request(app.getHttpServer())
       .get("/api/v1/cash-sessions?page=1&pageSize=100")
       .set("Authorization", `Bearer ${tokens.superAdmin}`)
@@ -296,7 +296,7 @@ describe("Cash Sessions — isolation boutique (LOT 4.2.3B)", () => {
     expect(sessionIds(list.body)).toContain(sessionBId);
   });
 
-  it("11 — CENTRAL_ADMIN : accès global", async () => {
+  it("11 : CENTRAL_ADMIN : accès global", async () => {
     const list = await request(app.getHttpServer())
       .get("/api/v1/cash-sessions?page=1&pageSize=100")
       .set("Authorization", `Bearer ${tokens.central}`)
@@ -305,7 +305,7 @@ describe("Cash Sessions — isolation boutique (LOT 4.2.3B)", () => {
     expect(sessionIds(list.body)).toContain(sessionBId);
   });
 
-  it("12 — comptable (reports.read, sans cash.session) : lecture seule", async () => {
+  it("12 : comptable (reports.read, sans cash.session) : lecture seule", async () => {
     await request(app.getHttpServer())
       .get("/api/v1/cash-sessions?page=1&pageSize=50")
       .set("Authorization", `Bearer ${tokens.accountant}`)
@@ -335,7 +335,7 @@ describe("Cash Sessions — isolation boutique (LOT 4.2.3B)", () => {
       });
   });
 
-  it("13 — UUID malformés : HTTP 400", async () => {
+  it("13 : UUID malformés : HTTP 400", async () => {
     await request(app.getHttpServer())
       .get(`/api/v1/cash-sessions?storeId=${MALFORMED_STORE}`)
       .set("Authorization", `Bearer ${tokens.cashierA}`)
@@ -347,7 +347,7 @@ describe("Cash Sessions — isolation boutique (LOT 4.2.3B)", () => {
       .expect(400);
   });
 
-  it("14 — service direct : storeId interdit lève STORE_SCOPE_DENIED (pas liste vide)", async () => {
+  it("14 : service direct : storeId interdit lève STORE_SCOPE_DENIED (pas liste vide)", async () => {
     const actor = await loadAuthUser(prisma, userIds.cashierA);
     try {
       await cashSessionsService.list(actor, {

@@ -19,7 +19,7 @@ async function login(app: INestApplication, email: string): Promise<string> {
   return response.body.accessToken as string;
 }
 
-describe("Dashboard — isolation boutique (LOT 4.2 phase 3.4)", () => {
+describe("Dashboard : isolation boutique (LOT 4.2 phase 3.4)", () => {
   jest.setTimeout(180_000);
 
   let app: INestApplication;
@@ -264,7 +264,7 @@ describe("Dashboard — isolation boutique (LOT 4.2 phase 3.4)", () => {
     await app.close();
   });
 
-  it("GET /dashboard — boutique A : salesByStore et KPI sans B", async () => {
+  it("GET /dashboard : boutique A : salesByStore et KPI sans B", async () => {
     const body = await request(app.getHttpServer())
       .get("/api/v1/dashboard")
       .set("Authorization", `Bearer ${tokens.userA}`)
@@ -290,7 +290,7 @@ describe("Dashboard — isolation boutique (LOT 4.2 phase 3.4)", () => {
     expect(body.salesByStore.map((r: { storeId: string }) => r.storeId)).toEqual([storeB]);
   });
 
-  it("dual — deux boutiques", async () => {
+  it("dual : deux boutiques", async () => {
     const body = await request(app.getHttpServer())
       .get("/api/v1/dashboard")
       .set("Authorization", `Bearer ${tokens.dual}`)
@@ -338,7 +338,7 @@ describe("Dashboard — isolation boutique (LOT 4.2 phase 3.4)", () => {
     expect(body.kpis.totalSalesUsd).toBe(0);
   });
 
-  it("WM-like sans boutique — pas de salesByStore commercial", async () => {
+  it("WM-like sans boutique : pas de salesByStore commercial", async () => {
     const body = await request(app.getHttpServer())
       .get("/api/v1/dashboard")
       .set("Authorization", `Bearer ${tokens.wmLike}`)
@@ -348,7 +348,7 @@ describe("Dashboard — isolation boutique (LOT 4.2 phase 3.4)", () => {
     expect(body.kpis.salesCount).toBe(0);
   });
 
-  it("CENTRAL_ADMIN — fixtures A et B", async () => {
+  it("CENTRAL_ADMIN : fixtures A et B", async () => {
     const body = await request(app.getHttpServer())
       .get("/api/v1/dashboard")
       .set("Authorization", `Bearer ${tokens.central}`)
@@ -369,7 +369,7 @@ describe("Dashboard — isolation boutique (LOT 4.2 phase 3.4)", () => {
     expect(body.kpis.totalSalesUsd).toBeGreaterThanOrEqual(80);
   });
 
-  it("stocks / alertes — boutique A sans unités B dans salesByStore", async () => {
+  it("stocks / alertes : boutique A sans unités B dans salesByStore", async () => {
     const body = await request(app.getHttpServer())
       .get("/api/v1/dashboard")
       .set("Authorization", `Bearer ${tokens.userA}`)
@@ -380,7 +380,7 @@ describe("Dashboard — isolation boutique (LOT 4.2 phase 3.4)", () => {
     expect(Array.isArray(body.lowStockAlerts)).toBe(true);
   });
 
-  it("sessions ouvertes — compteur cohérent pour A", async () => {
+  it("sessions ouvertes : compteur cohérent pour A", async () => {
     const body = await request(app.getHttpServer())
       .get("/api/v1/dashboard")
       .set("Authorization", `Bearer ${tokens.userA}`)

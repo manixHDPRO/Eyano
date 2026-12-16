@@ -105,7 +105,7 @@ export function WarehousePage() {
       <div>
         <h2 className="text-base font-semibold text-fg-strong">Entrepôt</h2>
         <p className="mt-0.5 max-w-2xl text-sm leading-relaxed text-fg-muted">
-          Nœud logistique unique du réseau — référentiel pour réceptions, transferts boutique et valorisation des stocks.
+          Nœud logistique unique du réseau : référence pour les réceptions, transferts boutique et valorisation des stocks.
         </p>
       </div>
 
@@ -194,7 +194,7 @@ function WarehouseFormLayout({
               </div>
               {warehouse.address ? <p className="mt-2 text-sm text-fg-muted">{warehouse.address}</p> : null}
               {updatedLabel ? (
-                <p className="mt-2 text-xs text-fg-subtle">Dernière mise à jour — {updatedLabel}</p>
+                <p className="mt-2 text-xs text-fg-subtle">Dernière mise à jour : {updatedLabel}</p>
               ) : null}
             </div>
           </div>
@@ -203,7 +203,7 @@ function WarehouseFormLayout({
         <div className="space-y-6 px-5 py-6 sm:px-6">
           <FormSection
             title="Identité"
-            description={canManage ? "Le code CENTRAL reste figé (référence des mouvements)." : "Consultation — modification réservée aux profils réseau."}
+            description={canManage ? "Le code CENTRAL reste figé (référence des mouvements)." : "Consultation seule : modification réservée aux profils réseau."}
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField label="Code" className="sm:col-span-2">
@@ -342,7 +342,7 @@ function Kpi({
   // Indicateur du design system : une cellule de MetricStrip.
   const metricTone =
     tone === "danger" ? "danger" : tone === "warning" || tone === "warn" ? "warn" : emphasize || accent || tone === "success" ? "success" : "default";
-  return <Metric label={label} value={value ?? "—"} hint={hint} tone={metricTone} />;
+  return <Metric label={label} value={value ?? "-"} hint={hint} tone={metricTone} />;
 }
 function formatQty(value: number): string {
   return new Intl.NumberFormat("fr-FR").format(Math.round(value));

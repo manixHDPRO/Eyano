@@ -91,7 +91,7 @@ export function NewStoreModal({ open, onClose }: NewStoreModalProps) {
               minLength={2}
               value={form.name}
               onChange={(event) => setForm({ ...form, name: event.target.value })}
-              placeholder="Ex: Boutique D — Bandal"
+              placeholder="Ex. : Boutique Bandal"
               className={modalFieldClassName}
             />
           </label>

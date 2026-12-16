@@ -146,7 +146,7 @@ export function GoodsReceiptEditorPage() {
       const qty = result.stock[0]?.quantityOnHand;
       pushToast({
         tone: "success",
-        message: `Réception validée — stock entrepôt mis à jour${qty !== undefined ? ` (${qty} en main)` : ""}.`,
+        message: `Réception validée : stock de l’entrepôt mis à jour${qty !== undefined ? ` (${qty} en main)` : ""}.`,
       });
     },
     onError: (error) => pushToast({ tone: "error", message: formatApiErrorMessage(error, "Validation impossible.") }),
@@ -237,7 +237,7 @@ export function GoodsReceiptEditorPage() {
               className={inputClassName}
               required
             >
-              <option value="">— Choisir —</option>
+              <option value="">Choisir…</option>
               {(suppliersQuery.data?.items ?? []).map((option) => (
                 <option key={option.id} value={option.id}>
                   {option.name}
@@ -254,10 +254,10 @@ export function GoodsReceiptEditorPage() {
               className={inputClassName}
               required
             >
-              <option value="">— Choisir —</option>
+              <option value="">Choisir…</option>
               {(warehousesQuery.data?.items ?? []).map((warehouse) => (
                 <option key={warehouse.id} value={warehouse.id}>
-                  {warehouse.code} — {warehouse.name}
+                  {warehouse.code} · {warehouse.name}
                 </option>
               ))}
             </select>
@@ -296,7 +296,7 @@ export function GoodsReceiptEditorPage() {
                         onClick={() => addProduct(product.id, product.reference, product.name, product.purchasePrice)}
                       >
                         <span>
-                          <span className="font-mono text-fg-subtle">{product.reference}</span> — {product.name}
+                          <span className="font-mono text-fg-subtle">{product.reference}</span> · {product.name}
                         </span>
                         <span className="text-fg-muted">{product.purchasePrice} USD</span>
                       </button>

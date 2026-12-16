@@ -46,7 +46,7 @@ export function TransferShipPrintSheet({ payload }: TransferShipPrintSheetProps)
       <DocFacts
         items={[
           { label: "Expédié le", value: shippedAt },
-          { label: "Expédié par", value: shippedBy || "—" },
+          { label: "Expédié par", value: shippedBy || "-" },
           {
             label: "Contenu",
             value: `${detail.lineCount} ligne${detail.lineCount > 1 ? "s" : ""}, ${detail.totalShipped.toLocaleString("fr-FR")} pièce${detail.totalShipped > 1 ? "s" : ""}`,

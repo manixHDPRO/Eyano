@@ -270,7 +270,7 @@ export function CentralWarehousePage() {
               >
                 {stockRows.map((row) => (
                   <option key={row.productId} value={row.productId}>
-                    {row.reference} — {row.name}
+                    {row.reference} · {row.name}
                   </option>
                 ))}
               </select>
@@ -347,7 +347,7 @@ export function CentralWarehousePage() {
               >
                 {stockRows.map((row) => (
                   <option key={row.productId} value={row.productId}>
-                    {row.reference} — {row.name} (actuel : {row.quantity})
+                    {row.reference} · {row.name} (actuel : {row.quantity})
                   </option>
                 ))}
               </select>

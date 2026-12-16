@@ -127,21 +127,21 @@ export function AuditJournalPage() {
       </div>
 
       <MetricStrip>
-        <Kpi label="Événements aujourd’hui" value={String(summary?.todayCount ?? "—")} hint="Depuis minuit" />
+        <Kpi label="Événements aujourd’hui" value={String(summary?.todayCount ?? "-")} hint="Depuis minuit" />
         <Kpi
           label="7 derniers jours"
-          value={String(summary?.last7DaysCount ?? "—")}
+          value={String(summary?.last7DaysCount ?? "-")}
           hint="Volume d’activité"
         />
         <Kpi
           label="Sensibles aujourd’hui"
-          value={String(summary?.sensitiveTodayCount ?? "—")}
+          value={String(summary?.sensitiveTodayCount ?? "-")}
           hint="Prix, caisse, ventes, paramètres"
           emphasize
         />
         <Kpi
           label="Auteurs distincts"
-          value={String(summary?.uniqueActorsToday ?? "—")}
+          value={String(summary?.uniqueActorsToday ?? "-")}
           hint="Comptes actifs aujourd’hui"
         />
       </MetricStrip>
@@ -177,7 +177,7 @@ export function AuditJournalPage() {
                 <option value="">Toutes (périmètre)</option>
                 {storeOptions.map((store) => (
                   <option key={store.id} value={store.id}>
-                    {store.code} — {store.name}
+                    {store.code} · {store.name}
                   </option>
                 ))}
               </select>
@@ -369,7 +369,7 @@ function AuditRow({
               {entityName ?? "Ouvrir la fiche"}
             </Link>
           ) : (
-            <p className="font-semibold text-fg-strong">{entityName ?? "—"}</p>
+            <p className="font-semibold text-fg-strong">{entityName ?? "-"}</p>
           )}
         </td>
         <td className="max-w-[12rem] truncate text-fg-muted" title={row.store?.name}>
@@ -509,7 +509,7 @@ function AuditDiffRow({ change }: { change: AuditChangeRow }) {
       </th>
       <td className="px-3 py-2 break-words">
         {change.before === null ? (
-          <span className="text-fg-subtle">—</span>
+          <span className="text-fg-subtle">-</span>
         ) : change.changed ? (
           <span className="text-fg-muted line-through decoration-fg-subtle">{change.before}</span>
         ) : (
@@ -558,7 +558,7 @@ function Kpi({
   // Indicateur du design system : une cellule de MetricStrip.
   const metricTone =
     tone === "danger" ? "danger" : tone === "warning" || tone === "warn" ? "warn" : emphasize || accent || tone === "success" ? "success" : "default";
-  return <Metric label={label} value={value ?? "—"} hint={hint} tone={metricTone} />;
+  return <Metric label={label} value={value ?? "-"} hint={hint} tone={metricTone} />;
 }
 function computeCreatedRange(period: PeriodPreset): { from?: string; to?: string } {
   if (period === "all") {

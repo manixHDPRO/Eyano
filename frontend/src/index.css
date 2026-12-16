@@ -933,7 +933,7 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .ba
   background-color: #ffffff;
 }
 
-/* <select> natifs : le menu système reste clair — texte sombre même si la modale est en thème sombre. */
+/* <select> natifs : le menu système reste clair, texte sombre même si la modale est en thème sombre. */
 select.native-select-light {
   color-scheme: light;
   color: #0f172a;

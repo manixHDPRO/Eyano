@@ -199,7 +199,7 @@ function InternalIssueRow({
             </div>
           )
         ) : (
-          <span className="text-fg-subtle">{reviewedName ?? "—"}</span>
+          <span className="text-fg-subtle">{reviewedName ?? "-"}</span>
         )}
       </td>
     </tr>

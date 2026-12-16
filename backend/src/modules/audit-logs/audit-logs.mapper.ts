@@ -168,7 +168,7 @@ export function summarizeAudit(
     case AUDIT_ACTION.INVENTORY_SUBMITTED:
       return "Inventaire soumis.";
     case AUDIT_ACTION.INVENTORY_VALIDATED:
-      return "Inventaire validé — ajustements de stock.";
+      return "Inventaire validé, stock ajusté.";
     case AUDIT_ACTION.INVENTORY_CANCELLED:
       return "Inventaire annulé.";
     case AUDIT_ACTION.INTERNAL_ISSUE_CREATED:

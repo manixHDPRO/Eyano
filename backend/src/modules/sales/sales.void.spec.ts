@@ -41,7 +41,7 @@ async function codeOf(promise: Promise<unknown>): Promise<{ code?: string; statu
   }
 }
 
-describe("SalesService.void — confirmation par mot de passe", () => {
+describe("SalesService.void : confirmation par mot de passe", () => {
   it("exige le mot de passe", async () => {
     const { service, prisma } = await buildService({ storeId: "store-a", status: SaleStatus.COMPLETED });
     const result = await codeOf(service.void(cashier, "sale-1", {}, meta));

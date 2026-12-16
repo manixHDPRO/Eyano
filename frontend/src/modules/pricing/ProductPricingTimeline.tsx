@@ -196,7 +196,7 @@ function TariffSummary({
       <StatusBadge label={productStatusLabel(product.status)} tone={productStatusTone(product.status)} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-fg-strong">
-          {product.reference} — {product.name}
+          {product.reference} · {product.name}
         </p>
         <p className="text-xs text-fg-muted">
           Officiel {formatUsd(product.officialPrice)}

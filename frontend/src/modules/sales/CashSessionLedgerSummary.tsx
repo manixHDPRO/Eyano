@@ -134,7 +134,7 @@ function CashSessionStatement({
         {session.status === "CLOSED" && session.countedUsd != null && session.countedCdf != null ? (
           <div className="mt-4">
             <StatementTable
-              caption="Clôture — comptage physique"
+              caption="Clôture : comptage physique"
               rows={[
                 {
                   label: "Montant compté",
@@ -166,7 +166,7 @@ function CashSessionStatement({
       {session.status === "OPEN" ? (
         <footer className="border-t border-success/25 bg-success-soft px-5 py-3">
           <p className="text-xs text-success">
-            Session encore ouverte — les totaux se mettent à jour à chaque vente ou dépense tiroir confirmée.
+            Session encore ouverte : les totaux se mettent à jour à chaque vente ou dépense tiroir confirmée.
           </p>
         </footer>
       ) : null}

@@ -94,7 +94,7 @@ export function StoresListPage() {
         <div>
           <h2 className="text-base font-semibold text-fg-strong">Boutiques</h2>
           <p className="mt-0.5 max-w-2xl text-sm leading-relaxed text-fg-muted">
-            Points de vente du réseau — fiche, ticket et caisses par magasin.
+            Points de vente du réseau : fiche, ticket et caisses de chaque magasin.
           </p>
         </div>
         {canManage ? (
@@ -306,7 +306,7 @@ function Kpi({
   // Indicateur du design system : une cellule de MetricStrip.
   const metricTone =
     tone === "danger" ? "danger" : tone === "warning" || tone === "warn" ? "warn" : emphasize || accent || tone === "success" ? "success" : "default";
-  return <Metric label={label} value={value ?? "—"} hint={hint} tone={metricTone} />;
+  return <Metric label={label} value={value ?? "-"} hint={hint} tone={metricTone} />;
 }
 function storeMonogram(code: string): string {
   const cleaned = code.replace(/^BTQ[-_]?/i, "").replace(/[^A-Za-z0-9]/g, "");

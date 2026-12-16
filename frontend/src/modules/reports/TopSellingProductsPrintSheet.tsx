@@ -32,7 +32,7 @@ export function TopSellingProductsPrintSheet({ payload }: TopSellingProductsPrin
           { label: "Chiffre d'affaires", value: formatUsd(report.totalRevenueUsd), hint: "Montant net des remises" },
           {
             label: "Meilleure vente",
-            value: leader ? `${leader.qtySold.toLocaleString("fr-FR")} unités` : "—",
+            value: leader ? `${leader.qtySold.toLocaleString("fr-FR")} unités` : "-",
             hint: leader ? leader.name : "Aucune vente sur la période",
           },
         ]}

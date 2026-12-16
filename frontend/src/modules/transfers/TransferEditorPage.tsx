@@ -196,7 +196,7 @@ export function TransferEditorPage() {
     },
     onSuccess: async () => {
       await invalidate();
-      pushToast({ tone: "success", message: "Demande soumise — en attente de validation." });
+      pushToast({ tone: "success", message: "Demande soumise, en attente de validation." });
     },
     onError: (error) => pushToast({ tone: "error", message: formatApiErrorMessage(error, "Soumission impossible.") }),
   });
@@ -205,7 +205,7 @@ export function TransferEditorPage() {
     mutationFn: () => validateTransfer(id!),
     onSuccess: async () => {
       await invalidate();
-      pushToast({ tone: "success", message: "Transfert validé — quantités réservées à l’entrepôt." });
+      pushToast({ tone: "success", message: "Transfert validé : quantités réservées à l’entrepôt." });
     },
     onError: (error) => pushToast({ tone: "error", message: formatApiErrorMessage(error, "Validation impossible.") }),
   });
@@ -226,7 +226,7 @@ export function TransferEditorPage() {
       setShipPrintPayload(buildTransferShipPrintPayload(detail));
       pushToast({
         tone: "success",
-        message: "Expédié — imprimez la fiche de transfert (caissière, témoin, expéditeur).",
+        message: "Expédié. Imprimez la fiche de transfert (caissière, témoin, expéditeur).",
       });
     },
     onError: (error) => pushToast({ tone: "error", message: formatApiErrorMessage(error, "Expédition impossible.") }),
@@ -241,7 +241,7 @@ export function TransferEditorPage() {
       pushToast({
         tone: result.hasVariance ? "info" : "success",
         message: result.hasVariance
-          ? "Réception enregistrée avec écart — le manquant reste sorti de l’entrepôt."
+          ? "Réception enregistrée avec écart : le manquant reste sorti de l’entrepôt."
           : "Réception conforme, stock boutique mis à jour.",
       });
     },
@@ -444,10 +444,10 @@ export function TransferEditorPage() {
               onChange={(event) => setWarehouseId(event.target.value)}
               className={inputClassName}
             >
-              <option value="">— Choisir —</option>
+              <option value="">Choisir…</option>
               {(warehousesQuery.data?.items ?? []).map((warehouse) => (
                 <option key={warehouse.id} value={warehouse.id}>
-                  {warehouse.code} — {warehouse.name}
+                  {warehouse.code} · {warehouse.name}
                 </option>
               ))}
             </select>
@@ -472,10 +472,10 @@ export function TransferEditorPage() {
               }}
               className={inputClassName}
             >
-              <option value="">— Choisir —</option>
+              <option value="">Choisir…</option>
               {(destinationsQuery.data?.items ?? []).map((store) => (
                 <option key={store.id} value={store.id}>
-                  {store.code} — {store.name}
+                  {store.code} · {store.name}
                 </option>
               ))}
             </select>
@@ -647,7 +647,7 @@ export function TransferEditorPage() {
                         </td>
                         <td className="is-num font-semibold">
                           {variance === null ? (
-                            <span className="font-normal text-fg-subtle">—</span>
+                            <span className="font-normal text-fg-subtle">-</span>
                           ) : (
                             <span className={variance === 0 ? "text-success" : "text-warn"}>
                               {variance > 0 ? `+${variance}` : variance}

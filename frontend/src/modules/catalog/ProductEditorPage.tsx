@@ -348,7 +348,7 @@ export function ProductEditorPage() {
           <div className="min-w-0 rounded-panel border border-line bg-surface p-5 sm:p-6">
             <EditorSection title="Identification" description="Référence, désignation et classement de l’article. Le code-barres est attribué à l’enregistrement.">
               <div className="grid gap-3 sm:grid-cols-2">
-                <CompactField label="Référence interne *" htmlFor="product-ref" hint="2–32 caractères (A-Z, 0-9, tiret)">
+                <CompactField label="Référence interne *" htmlFor="product-ref" hint="2 à 32 caractères (A-Z, 0-9, tiret)">
                   <input
                     id="product-ref"
                     value={reference}
@@ -466,7 +466,7 @@ export function ProductEditorPage() {
                 />
                 <div className="min-w-0 flex-1 space-y-2">
                   <p className="text-xs leading-relaxed text-fg-muted">
-                    JPEG, PNG ou WebP — recadrage avant envoi, fichier final sous 2 Mo.
+                    JPEG, PNG ou WebP, recadrage avant envoi, fichier final sous 2 Mo.
                   </p>
                   <div className="flex flex-wrap gap-2">
                     <button
@@ -637,7 +637,7 @@ export function ProductEditorPage() {
       <div className="min-w-0 rounded-panel border border-line bg-surface p-5 sm:p-6">
         <EditorSection title="Identité" description="Référence, libellé, classement et seuil d’alerte de stock de l’article.">
           <div className="grid gap-3 sm:grid-cols-2">
-            <CompactField label="Référence *" htmlFor="product-ref" hint="2–32 caractères (A-Z, 0-9, tiret)">
+            <CompactField label="Référence *" htmlFor="product-ref" hint="2 à 32 caractères (A-Z, 0-9, tiret)">
               <input
                 id="product-ref"
                 value={reference}
@@ -756,7 +756,7 @@ export function ProductEditorPage() {
             ) : (
               <div className="min-w-0 flex-1 space-y-2">
                 <p className="text-xs leading-relaxed text-fg-muted">
-                  JPEG, PNG ou WebP — recadrage avant envoi, fichier final sous 2 Mo.
+                  JPEG, PNG ou WebP, recadrage avant envoi, fichier final sous 2 Mo.
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <button
@@ -807,7 +807,7 @@ export function ProductEditorPage() {
         <section className="rounded-panel border border-line bg-surface p-5">
           <h2 className="text-[1.0625rem] font-[650] text-fg-strong">Tarif courant</h2>
           <p className="mt-1 text-xs text-fg-muted">
-            Lecture seule sur cette fiche — historique et mises à jour via Prix &amp; remises.
+            Lecture seule sur cette fiche : historique et changements dans Prix &amp; remises.
           </p>
           <dl className="mt-4 grid grid-cols-2 gap-3 text-xs">
             <TarifStat label="Prix d'achat" value={formatUsd(Number.parseFloat(purchasePrice) || 0)} />
@@ -884,8 +884,8 @@ export function ProductEditorPage() {
                   Stock détecté : {product.stockOnHandTotal} disponible
                   {product.stockReservedTotal > 0
                     ? `, ${product.stockReservedTotal} réservé`
-                    : null}{" "}
-                  — la suppression est bloquée tant qu&apos;il reste des quantités.
+                    : null}
+                  . La suppression est bloquée tant qu&apos;il reste des quantités.
                 </Alert>
               </div>
             ) : (
@@ -898,7 +898,7 @@ export function ProductEditorPage() {
                   void (async () => {
                     const accepted = await confirm({
                       title: "Supprimer l'article",
-                      message: `Supprimer définitivement « ${product.reference} — ${product.name} » ? Cette action est irréversible.`,
+                      message: `Supprimer définitivement « ${product.reference} · ${product.name} » ? Cette action est irréversible.`,
                       confirmLabel: "Supprimer",
                       tone: "danger",
                     });

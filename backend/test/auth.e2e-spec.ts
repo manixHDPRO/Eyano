@@ -224,7 +224,7 @@ describe("Auth (e2e)", () => {
     expect(response.body.code).toBe("CURRENT_PASSWORD_INVALID");
   });
 
-  describe("change-password — révocation refresh (LOT 2)", () => {
+  describe("change-password : révocation refresh (LOT 2)", () => {
     const lot2Password = `${PASSWORD}_lot2`;
 
     async function restorePrimaryUser(): Promise<void> {
@@ -239,7 +239,7 @@ describe("Auth (e2e)", () => {
       await restorePrimaryUser();
     });
 
-    it("T1/T2 — deux appareils : change-password révoque tous les refresh", async () => {
+    it("T1/T2 : deux appareils : change-password révoque tous les refresh", async () => {
       const email = (await prisma.user.findUnique({ where: { id: ids[0] } }))?.email;
       const deviceA = await request(app.getHttpServer())
         .post("/api/v1/auth/login")
@@ -273,7 +273,7 @@ describe("Auth (e2e)", () => {
       expect(["REFRESH_INVALID", "REFRESH_REUSE"]).toContain(failB.body.code);
     });
 
-    it("T3 — réutilisation d'un refresh révoqué après change-password", async () => {
+    it("T3 : réutilisation d'un refresh révoqué après change-password", async () => {
       const email = (await prisma.user.findUnique({ where: { id: ids[0] } }))?.email;
       const login = await request(app.getHttpServer())
         .post("/api/v1/auth/login")
@@ -300,7 +300,7 @@ describe("Auth (e2e)", () => {
       expect(["REFRESH_INVALID", "REFRESH_REUSE"]).toContain(secondReuse.body.code);
     });
 
-    it("T4/T5 — reconnexion et accès API avec le nouveau mot de passe", async () => {
+    it("T4/T5 : reconnexion et accès API avec le nouveau mot de passe", async () => {
       const email = (await prisma.user.findUnique({ where: { id: ids[0] } }))?.email;
       const login = await request(app.getHttpServer())
         .post("/api/v1/auth/login")
@@ -325,7 +325,7 @@ describe("Auth (e2e)", () => {
       expect(me.body.user.id).toBe(ids[0]);
     });
 
-    it("T6 — les refresh des autres utilisateurs restent valides", async () => {
+    it("T6 : les refresh des autres utilisateurs restent valides", async () => {
       const emailPrimary = (await prisma.user.findUnique({ where: { id: ids[0] } }))?.email;
       const emailOther = (await prisma.user.findUnique({ where: { id: ids[1] } }))?.email;
 
@@ -353,7 +353,7 @@ describe("Auth (e2e)", () => {
       expect(otherRotated.body.accessToken).toEqual(expect.any(String));
     });
 
-    it("T7 — pas de nouvelle session via rotation après révocation globale", async () => {
+    it("T7 : pas de nouvelle session via rotation après révocation globale", async () => {
       const email = (await prisma.user.findUnique({ where: { id: ids[0] } }))?.email;
       const login = await request(app.getHttpServer())
         .post("/api/v1/auth/login")

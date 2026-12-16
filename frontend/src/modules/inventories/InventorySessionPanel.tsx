@@ -121,8 +121,8 @@ export function InventorySessionPanel({
           </h3>
           <p className="text-xs text-fg-muted">Statut : {inventoryStatusLabel(detail.status)}</p>
           <p className="mt-0.5 text-xs text-fg-muted">
-            Début : {startLabel ?? "—"} · Fin :{" "}
-            {endLabel ?? (detail.status === "DRAFT" || !startLabel ? "—" : "en cours")}
+            Début : {startLabel ?? "-"} · Fin :{" "}
+            {endLabel ?? (detail.status === "DRAFT" || !startLabel ? "-" : "en cours")}
           </p>
         </div>
         {showHdActions ? (

@@ -150,7 +150,7 @@ export function ExpenseCreateModal({ open, onClose }: ExpenseCreateModalProps) {
         tone: "success",
         message:
           detail.status === "PENDING_CASHIER_CONFIRMATION"
-            ? `Dépense ${detail.reference} enregistrée — en attente de confirmation caissière.`
+            ? `Dépense ${detail.reference} enregistrée, en attente de confirmation par la caissière.`
             : `Dépense ${detail.reference} enregistrée.`,
       });
       setAmount("");
@@ -205,7 +205,7 @@ export function ExpenseCreateModal({ open, onClose }: ExpenseCreateModalProps) {
             </Alert>
           ) : null}
           {drawerNeedsRegister ? (
-            <Alert tone="error">Aucune caisse active sur cette boutique — impossible de cibler un tiroir.</Alert>
+            <Alert tone="error">Aucune caisse active sur cette boutique : impossible de prélever un tiroir.</Alert>
           ) : null}
 
           <label className="block space-y-1.5">
@@ -218,7 +218,7 @@ export function ExpenseCreateModal({ open, onClose }: ExpenseCreateModalProps) {
               {(locationsQuery.data?.items ?? []).map((option) => (
                 <option key={expenseLocationKey(option)} value={expenseLocationKey(option)}>
                   {option.scopeType === "WAREHOUSE"
-                    ? `Entrepôt — ${option.warehouse.name}`
+                    ? `Entrepôt · ${option.warehouse.name}`
                     : `${option.store.name}${option.store.city ? ` (${option.store.city})` : ""}`}
                 </option>
               ))}
@@ -274,7 +274,7 @@ export function ExpenseCreateModal({ open, onClose }: ExpenseCreateModalProps) {
               <span className="font-mono font-semibold">{Math.round(decaissementRate)}</span> CDF/USD) :{" "}
               <span className="font-mono font-semibold text-fg-strong">{formatUsd(usdPreview)}</span>
               {currency === "CDF" ? (
-                <span className="text-fg-muted"> — saisi {formatCdf(Number(amount))}</span>
+                <span className="text-fg-muted"> (saisi {formatCdf(Number(amount))})</span>
               ) : null}
             </p>
           ) : null}
@@ -312,7 +312,7 @@ export function ExpenseCreateModal({ open, onClose }: ExpenseCreateModalProps) {
               >
                 {(registersQuery.data?.items ?? []).map((register) => (
                   <option key={register.id} value={register.id}>
-                    {register.code} — {register.name}
+                    {register.code} · {register.name}
                     {register.isDefault ? " (défaut)" : ""}
                   </option>
                 ))}

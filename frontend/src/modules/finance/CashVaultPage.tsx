@@ -126,13 +126,13 @@ export function CashVaultPage() {
         <div className="px-6 py-6 sm:px-8">
           <p className="text-[0.8125rem] font-medium text-nav-muted">Solde en dollars</p>
           <p className="mt-2 font-wide text-[2.5rem] leading-none font-[640] text-nav-strong tabular-nums sm:text-[3rem]">
-            {vaultQuery.data ? formatUsd(vaultQuery.data.balanceUsd) : "—"}
+            {vaultQuery.data ? formatUsd(vaultQuery.data.balanceUsd) : "-"}
           </p>
         </div>
         <div className="border-t border-nav-line px-6 py-6 sm:border-t-0 sm:border-l sm:px-8">
           <p className="text-[0.8125rem] font-medium text-nav-muted">Solde en francs congolais</p>
           <p className="mt-2 font-wide text-[2.5rem] leading-none font-[640] text-nav-strong tabular-nums sm:text-[3rem]">
-            {vaultQuery.data ? formatCdf(vaultQuery.data.balanceCdf) : "—"}
+            {vaultQuery.data ? formatCdf(vaultQuery.data.balanceCdf) : "-"}
           </p>
         </div>
         <span className="absolute inset-x-0 bottom-0 h-1 bg-signal" aria-hidden />
@@ -202,7 +202,7 @@ export function CashVaultPage() {
                   <option value="">Sélectionner…</option>
                   {(storesQuery.data?.items ?? []).map((store) => (
                     <option key={store.id} value={store.id}>
-                      {store.code} — {store.name}
+                      {store.code} · {store.name}
                     </option>
                   ))}
                 </select>
@@ -283,7 +283,7 @@ export function CashVaultPage() {
                 <td className="px-4 py-3 text-fg-muted">
                   {[row.store ? `${row.store.code}` : null, row.remittance?.number, row.reference, row.note]
                     .filter(Boolean)
-                    .join(" · ") || "—"}
+                    .join(" · ") || "-"}
                 </td>
               </tr>
             ))}

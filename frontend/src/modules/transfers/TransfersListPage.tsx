@@ -127,7 +127,7 @@ export function TransfersListPage({ posReceiveMode = false }: TransfersListPageP
         setShipPrintPayload(buildTransferShipPrintPayload(data as TransferDetail));
         pushToast({
           tone: "success",
-          message: "Expédié — imprimez la fiche de transfert (caissière, témoin, expéditeur).",
+          message: "Expédié. Imprimez la fiche de transfert (caissière, témoin, expéditeur).",
         });
         return;
       }

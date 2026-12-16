@@ -83,23 +83,23 @@ export function PaymentsListPage() {
       <MetricStrip>
         <Kpi
           label="Paiements du jour"
-          value={String(summary?.todayLineCount ?? "—")}
+          value={String(summary?.todayLineCount ?? "-")}
           hint="Paiements sur ventes validées"
         />
         <Kpi
           label="Encaissé aujourd’hui (USD)"
-          value={summary ? formatUsd(summary.todayAmountUsd) : "—"}
+          value={summary ? formatUsd(summary.todayAmountUsd) : "-"}
           hint="Somme des contre-valeurs USD"
           emphasize
         />
         <Kpi
           label="Dont espèces"
-          value={summary ? formatUsd(summary.todayCashUsd) : "—"}
+          value={summary ? formatUsd(summary.todayCashUsd) : "-"}
           hint={summary ? `Mobile Money : ${formatUsd(summary.todayMobileUsd)}` : "Répartition en contre-valeur USD"}
         />
         <Kpi
           label="Francs collectés"
-          value={summary ? formatCdf(summary.todayCdfCollected) : "—"}
+          value={summary ? formatCdf(summary.todayCdfCollected) : "-"}
           hint="Montants bruts en francs congolais"
         />
       </MetricStrip>
@@ -136,7 +136,7 @@ export function PaymentsListPage() {
                 <option value="">Toutes (périmètre)</option>
                 {(storesQuery.data?.items ?? []).map((store) => (
                   <option key={store.id} value={store.id}>
-                    {store.code} — {store.name}
+                    {store.code} · {store.name}
                   </option>
                 ))}
               </select>
@@ -309,7 +309,7 @@ function PaymentRow({ row }: { row: PaymentListItem }) {
         {formatUsd(row.amountUsd)}
       </td>
       <td className="px-4 py-3 align-top font-mono text-xs text-fg-muted">
-        {row.rateSnapshot != null ? `${row.rateSnapshot.toLocaleString("fr-FR")} CDF` : "—"}
+        {row.rateSnapshot != null ? `${row.rateSnapshot.toLocaleString("fr-FR")} CDF` : "-"}
       </td>
     </tr>
   );
@@ -350,7 +350,7 @@ function Kpi({
   // Indicateur du design system : une cellule de MetricStrip.
   const metricTone =
     tone === "danger" ? "danger" : tone === "warning" || tone === "warn" ? "warn" : emphasize || accent || tone === "success" ? "success" : "default";
-  return <Metric label={label} value={value ?? "—"} hint={hint} tone={metricTone} />;
+  return <Metric label={label} value={value ?? "-"} hint={hint} tone={metricTone} />;
 }
 function computePaidRange(period: PeriodPreset): { from?: string; to?: string } {
   if (period === "all") {

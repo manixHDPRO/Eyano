@@ -7,7 +7,7 @@ import type { AuthUser } from "../../common/types/auth-user";
 import { UpdateProductDiscountDto } from "../pricing/dto/update-product-discount.dto";
 import { PricingService } from "../pricing/pricing.service";
 
-/** Module remises — écritures historisées (palier 9). */
+/** Module remises : écritures historisées (palier 9). */
 @Controller("discounts")
 export class DiscountsController {
   constructor(private readonly pricing: PricingService) {}

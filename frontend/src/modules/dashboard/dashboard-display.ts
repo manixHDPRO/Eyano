@@ -24,6 +24,6 @@ export function formatRecentSaleAmount(
 }
 
 export function formatRecentSalePayment(method: PaymentMethod | null, currency: string): string {
-  const label = method ? PAYMENT_METHOD_LABELS[method] : "—";
+  const label = method ? PAYMENT_METHOD_LABELS[method] : "-";
   return `${label} · ${currency}`;
 }

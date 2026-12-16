@@ -14,7 +14,7 @@ import { DEFAULT_REPORT_BRANDING, type ReportBranding, type ReportImage } from "
 const STOCK_PREVIEW = 15;
 const PAGE_WIDTH = 595.28;
 const PAGE_HEIGHT = 841.89;
-/** Marge gauche élargie : le filet de marge (fond de page) occupe la bande 34–41 pt. */
+/** Marge gauche élargie : le filet de marge (fond de page) occupe la bande 34 à 41 pt. */
 const MARGIN_LEFT = 54;
 const MARGIN_RIGHT = 40;
 const CONTENT_WIDTH = PAGE_WIDTH - MARGIN_LEFT - MARGIN_RIGHT;
@@ -675,10 +675,10 @@ function formatScope(data: ReportsOverviewResponse): string {
     return "Toutes les boutiques";
   }
   if (data.byStore.length === 1) {
-    return `${data.byStore[0].code} — ${data.byStore[0].name}`;
+    return `${data.byStore[0].code} · ${data.byStore[0].name}`;
   }
   const match = data.byStore.find((store) => store.storeId === data.storeId);
-  return match ? `${match.code} — ${match.name}` : "Boutique sélectionnée";
+  return match ? `${match.code} · ${match.name}` : "Boutique sélectionnée";
 }
 
 function formatRates(data: ReportsOverviewResponse): string | null {
@@ -687,8 +687,8 @@ function formatRates(data: ReportsOverviewResponse): string | null {
   if (enc == null && dec == null) {
     return null;
   }
-  const encLabel = enc == null ? "—" : `${formatQty(enc)} CDF/USD`;
-  const decLabel = dec == null ? "—" : `${formatQty(dec)} CDF/USD`;
+  const encLabel = enc == null ? "-" : `${formatQty(enc)} CDF/USD`;
+  const decLabel = dec == null ? "-" : `${formatQty(dec)} CDF/USD`;
   return `Encaissement ${encLabel}, décaissement ${decLabel}`;
 }
 
@@ -696,7 +696,7 @@ function formatPeriod(from: string | null, to: string | null): string {
   if (!from && !to) {
     return "Tout l'historique";
   }
-  return `${formatDay(from) ?? "..."} — ${formatDay(to) ?? "..."}`;
+  return `${formatDay(from) ?? "..."} · ${formatDay(to) ?? "..."}`;
 }
 
 const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];

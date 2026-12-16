@@ -242,7 +242,7 @@ export function NewUserModal({ open, onClose }: NewUserModalProps) {
               <p className="text-fg-muted">Requis pour les caissiers ; optionnel pour les profils centraux.</p>
               {storeItems.length === 0 ? (
                 <p className="text-fg-muted">
-                  Aucune boutique active —{" "}
+                  Aucune boutique active.{" "}
                   <Link to="/admin/stores" className="font-medium text-fg hover:text-fg-strong" onClick={onClose}>
                     créer une boutique
                   </Link>

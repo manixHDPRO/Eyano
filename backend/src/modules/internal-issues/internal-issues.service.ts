@@ -415,7 +415,7 @@ export class InternalIssuesService {
           issueId: id,
           reference: issue.reference,
           locationLabel: locationLabelFromIssue(issue),
-          productLabel: `${detail.productReference} — ${detail.productName}`,
+          productLabel: `${detail.productReference} · ${detail.productName}`,
           quantity: issue.quantity,
           storeId: issue.storeId,
         });
@@ -969,7 +969,7 @@ function buildMovementNote(issue: InternalStockIssue, reviewNote: string | null)
   if (reviewNote) {
     parts.push(`note=${reviewNote}`);
   }
-  return parts.join(" — ").slice(0, 500);
+  return parts.join(" · ").slice(0, 500);
 }
 
 function assertReasonText(code: InternalIssueReason, text?: string | null): void {

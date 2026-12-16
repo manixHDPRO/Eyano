@@ -35,7 +35,7 @@ function payCashUsd(amount: number) {
   return [{ method: "CASH" as const, currency: "USD" as const, amount }];
 }
 
-describe("BOLA — micro-lot 4.1b (couverture complémentaire)", () => {
+describe("BOLA : micro-lot 4.1b (couverture complémentaire)", () => {
   jest.setTimeout(150_000);
 
   let app: INestApplication;
@@ -315,7 +315,7 @@ describe("BOLA — micro-lot 4.1b (couverture complémentaire)", () => {
     await app?.close();
   });
 
-  describe("1 — Utilisateurs multi-boutiques", () => {
+  describe("1 : Utilisateurs multi-boutiques", () => {
     it("utilisateur A : vente B refusée, vente A autorisée", async () => {
       await request(app.getHttpServer())
         .get(`/api/v1/sales/${ctx.saleBId}`)
@@ -414,10 +414,10 @@ describe("BOLA — micro-lot 4.1b (couverture complémentaire)", () => {
     });
   });
 
-  describe("2 — UUID et accès par identifiant (conventions documentées)", () => {
+  describe("2 : UUID et accès par identifiant (conventions documentées)", () => {
     const malformed = "not-a-valid-uuid";
 
-    it("ventes — UUID inexistant : 404 ; autre boutique : 403 ; autorisé : 200", async () => {
+    it("ventes : UUID inexistant : 404 ; autre boutique : 403 ; autorisé : 200", async () => {
       await request(app.getHttpServer())
         .get(`/api/v1/sales/${NON_EXISTENT_UUID}`)
         .set("Authorization", `Bearer ${ctx.tokenA}`)
@@ -435,14 +435,14 @@ describe("BOLA — micro-lot 4.1b (couverture complémentaire)", () => {
         .expect(200);
     });
 
-    it("ventes — UUID malformé : 400 (ParseUUIDPipe)", async () => {
+    it("ventes : UUID malformé : 400 (ParseUUIDPipe)", async () => {
       await request(app.getHttpServer())
         .get(`/api/v1/sales/${malformed}`)
         .set("Authorization", `Bearer ${ctx.tokenA}`)
         .expect(400);
     });
 
-    it("dépenses — inexistant 404 ; autre boutique 403 ; autorisé 200", async () => {
+    it("dépenses : inexistant 404 ; autre boutique 403 ; autorisé 200", async () => {
       await request(app.getHttpServer())
         .get(`/api/v1/expenses/${NON_EXISTENT_UUID}`)
         .set("Authorization", `Bearer ${ctx.tokenA}`)
@@ -460,14 +460,14 @@ describe("BOLA — micro-lot 4.1b (couverture complémentaire)", () => {
         .expect(200);
     });
 
-    it("dépenses — UUID malformé : 400", async () => {
+    it("dépenses : UUID malformé : 400", async () => {
       await request(app.getHttpServer())
         .get(`/api/v1/expenses/${malformed}`)
         .set("Authorization", `Bearer ${ctx.tokenA}`)
         .expect(400);
     });
 
-    it("transferts — inexistant 404 ; destination hors périmètre 403 ; autorisé 200", async () => {
+    it("transferts : inexistant 404 ; destination hors périmètre 403 ; autorisé 200", async () => {
       await request(app.getHttpServer())
         .get(`/api/v1/transfers/${NON_EXISTENT_UUID}`)
         .set("Authorization", `Bearer ${ctx.tokenA}`)
@@ -485,7 +485,7 @@ describe("BOLA — micro-lot 4.1b (couverture complémentaire)", () => {
         .expect(200);
     });
 
-    it("transferts — UUID malformé : 400", async () => {
+    it("transferts : UUID malformé : 400", async () => {
       await request(app.getHttpServer())
         .get(`/api/v1/transfers/${malformed}`)
         .set("Authorization", `Bearer ${ctx.tokenA}`)
@@ -493,8 +493,8 @@ describe("BOLA — micro-lot 4.1b (couverture complémentaire)", () => {
     });
   });
 
-  describe("3 — Dépenses, transferts et stocks", () => {
-    it("dépenses — liste et storeId falsifié", async () => {
+  describe("3 : Dépenses, transferts et stocks", () => {
+    it("dépenses : liste et storeId falsifié", async () => {
       await request(app.getHttpServer())
         .get(`/api/v1/expenses?storeId=${ctx.storeB.id}`)
         .set("Authorization", `Bearer ${ctx.tokenA}`)
@@ -509,7 +509,7 @@ describe("BOLA — micro-lot 4.1b (couverture complémentaire)", () => {
       expect(refs).not.toContain(`EX-B41B-${suffix}`);
     });
 
-    it("transferts — liste A ne contient pas le transfert B", async () => {
+    it("transferts : liste A ne contient pas le transfert B", async () => {
       const list = await request(app.getHttpServer())
         .get("/api/v1/transfers?page=1&pageSize=50")
         .set("Authorization", `Bearer ${ctx.tokenA}`)
@@ -518,7 +518,7 @@ describe("BOLA — micro-lot 4.1b (couverture complémentaire)", () => {
       expect(ids).not.toContain(ctx.transferBId);
     });
 
-    it("stocks — mouvements et niveaux : storeId hors périmètre → 403", async () => {
+    it("stocks : mouvements et niveaux : storeId hors périmètre → 403", async () => {
       await request(app.getHttpServer())
         .get(`/api/v1/stock/movements?storeId=${ctx.storeB.id}&page=1&pageSize=10`)
         .set("Authorization", `Bearer ${ctx.tokenA}`)
@@ -537,15 +537,15 @@ describe("BOLA — micro-lot 4.1b (couverture complémentaire)", () => {
     });
   });
 
-  describe("4 — Routes sans @StoreScoped (contrôle implicite)", () => {
-    it("GET /sales/:id — périmètre dans SalesService.findOne (pas de décorateur)", async () => {
+  describe("4 : Routes sans @StoreScoped (contrôle implicite)", () => {
+    it("GET /sales/:id : périmètre dans SalesService.findOne (pas de décorateur)", async () => {
       await request(app.getHttpServer())
         .get(`/api/v1/sales/${ctx.saleBId}`)
         .set("Authorization", `Bearer ${ctx.tokenA}`)
         .expect(403);
     });
 
-    it("GET /sales/summary — agrégation limitée au périmètre implicite", async () => {
+    it("GET /sales/summary : agrégation limitée au périmètre implicite", async () => {
       const summaryA = await request(app.getHttpServer())
         .get("/api/v1/sales/summary")
         .set("Authorization", `Bearer ${ctx.tokenA}`)
@@ -558,7 +558,7 @@ describe("BOLA — micro-lot 4.1b (couverture complémentaire)", () => {
       expect(summaryB.body.todayCount).toBeGreaterThanOrEqual(1);
     });
 
-    it("GET /payments/summary?storeId= — boutique interdite → 403 STORE_SCOPE_DENIED (LOT 4.2 phase 2)", async () => {
+    it("GET /payments/summary?storeId= : boutique interdite → 403 STORE_SCOPE_DENIED (LOT 4.2 phase 2)", async () => {
       const forged = await request(app.getHttpServer())
         .get(`/api/v1/payments/summary?storeId=${ctx.storeB.id}`)
         .set("Authorization", `Bearer ${ctx.tokenA}`)
@@ -572,21 +572,21 @@ describe("BOLA — micro-lot 4.1b (couverture complémentaire)", () => {
       expect(scoped.body.todayLineCount).toBeGreaterThanOrEqual(1);
     });
 
-    it("GET /transfers/:id — TransfersService.assertCanView (pas de @StoreScoped)", async () => {
+    it("GET /transfers/:id : TransfersService.assertCanView (pas de @StoreScoped)", async () => {
       await request(app.getHttpServer())
         .get(`/api/v1/transfers/${ctx.transferBId}`)
         .set("Authorization", `Bearer ${ctx.tokenA}`)
         .expect(403);
     });
 
-    it("GET /expenses/:id — ExpensesService.assertCanAccess (pas de @StoreScoped sur :id)", async () => {
+    it("GET /expenses/:id : ExpensesService.assertCanAccess (pas de @StoreScoped sur :id)", async () => {
       await request(app.getHttpServer())
         .get(`/api/v1/expenses/${ctx.expenseBId}`)
         .set("Authorization", `Bearer ${ctx.tokenA}`)
         .expect(403);
     });
 
-    it("GET /dashboard — périmètre implicite via DashboardService", async () => {
+    it("GET /dashboard : périmètre implicite via DashboardService", async () => {
       const dashA = await request(app.getHttpServer())
         .get("/api/v1/dashboard")
         .set("Authorization", `Bearer ${ctx.tokenA}`)

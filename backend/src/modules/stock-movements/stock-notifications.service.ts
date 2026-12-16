@@ -34,7 +34,7 @@ export class StockNotificationsService {
         data: {
           type: NotificationType.LOW_STOCK,
           severity: NotificationSeverity.WARNING,
-          title: `Stock bas — ${ctx.reference}`,
+          title: `Stock bas : ${ctx.reference}`,
           body: `« ${ctx.name} » (${ctx.locationLabel}) : ${ctx.nextOnHand} en main (seuil ${ctx.effectiveThreshold}).`,
           entityType: "Product",
           entityId: ctx.productId,
@@ -48,7 +48,7 @@ export class StockNotificationsService {
         data: {
           type: NotificationType.STOCKOUT,
           severity: NotificationSeverity.CRITICAL,
-          title: `Rupture — ${ctx.reference}`,
+          title: `Rupture : ${ctx.reference}`,
           body: `« ${ctx.name} » (${ctx.locationLabel}) est en rupture (0 en main).`,
           entityType: "Product",
           entityId: ctx.productId,

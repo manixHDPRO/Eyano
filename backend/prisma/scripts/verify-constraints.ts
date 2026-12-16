@@ -263,7 +263,7 @@ async function main(): Promise<void> {
   const failed = results.filter((result) => !result.passed);
   for (const result of results) {
     const mark = result.passed ? "OK" : "KO";
-    console.log(`[${mark}] ${result.name} — ${result.detail}`);
+    console.log(`[${mark}] ${result.name} · ${result.detail}`);
   }
 
   if (failed.length > 0) {

@@ -443,7 +443,7 @@ export class ExpensesService {
         throw registerStoreMismatch();
       }
       cashRegisterId = register.id;
-      registerLabel = `${register.code} — ${register.name}`;
+      registerLabel = `${register.code} · ${register.name}`;
       status = ExpenseStatus.PENDING_CASHIER_CONFIRMATION;
     }
 

@@ -490,7 +490,7 @@ function assertExclusiveLocation(warehouseId: string | null | undefined, storeId
   if (hasWarehouse === hasStore) {
     throw new ApiException(
       STOCK_MOVEMENTS_ERROR.LOCATION_EXCLUSIVE,
-      "Un mouvement doit cibler soit l'entrepôt, soit une boutique — pas les deux ni aucun.",
+      "Un mouvement doit cibler soit l'entrepôt, soit une boutique, pas les deux ni aucun.",
       HttpStatus.BAD_REQUEST,
     );
   }

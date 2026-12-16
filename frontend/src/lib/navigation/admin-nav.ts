@@ -95,7 +95,7 @@ export const ADMIN_SETTINGS_SECTIONS: AdminSettingsSection[] = [
           "transfers.validate",
         ],
         implemented: true,
-        description: "Centre de notifications — stock, transferts, caisse et paramètres métier.",
+        description: "Centre de notifications : stock, transferts, caisse et paramètres métier.",
       },
       {
         id: "audit",
@@ -261,7 +261,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         implemented: true,
         palier: "16",
         description:
-          "Situation de caisse par session (fond, encaissements, dépenses, solde) — même lecture qu’à la clôture POS.",
+          "Situation de caisse par session (fond, encaissements, dépenses, solde), comme à la clôture de caisse.",
       },
       {
         id: "cash-registers",

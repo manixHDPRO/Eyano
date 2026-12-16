@@ -72,7 +72,7 @@ export function PosOpenSessionPanel({ register, canOpen, busy, onOpen }: PosOpen
               <option value="">Saisie manuelle</option>
               {floatsQuery.data?.items.map((item) => (
                 <option key={item.id} value={item.id}>
-                  {formatUsd(item.amountUsd)} / {formatCdf(item.amountCdf)} —{" "}
+                  {formatUsd(item.amountUsd)} / {formatCdf(item.amountCdf)},{" "}
                   {new Date(item.occurredAt).toLocaleDateString("fr-FR")}
                 </option>
               ))}

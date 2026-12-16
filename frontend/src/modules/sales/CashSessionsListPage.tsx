@@ -50,7 +50,7 @@ export function CashSessionsListPage() {
     <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <PageHeader
         title="Sessions de caisse"
-        description="Chaque session correspond à une journée (ou plage) sur une caisse : fond, ventes encaissées, dépenses tiroir et solde — comme à la clôture POS."
+        description="Chaque session correspond à une journée (ou plage) sur une caisse : fond, ventes encaissées, dépenses tiroir et solde, comme à la clôture de caisse."
         actions={
           <div className="flex flex-wrap gap-2">
             <Link to="/admin/sales" className={ghostLinkClassName}>
@@ -63,7 +63,7 @@ export function CashSessionsListPage() {
       <MetricStrip>
         <Kpi
           label="Sessions (total)"
-          value={listQuery.data ? String(listQuery.data.total) : "—"}
+          value={listQuery.data ? String(listQuery.data.total) : "-"}
           hint="Selon filtres et périmètre"
         />
         <Kpi
@@ -99,7 +99,7 @@ export function CashSessionsListPage() {
                 <option value="">Toutes (périmètre)</option>
                 {storeOptions.map((store) => (
                   <option key={store.id} value={store.id}>
-                    {store.code} — {store.name}
+                    {store.code} · {store.name}
                   </option>
                 ))}
               </select>
@@ -193,7 +193,7 @@ function CashSessionTableRow({ session }: { session: CashSessionListItem }) {
         <span className="font-medium">{session.store.code}</span>
         <span className="text-fg-muted"> · {session.store.name}</span>
         <p className="mt-0.5 text-xs text-fg-muted">
-          {session.cashRegister.code} — {session.cashRegister.name}
+          {session.cashRegister.code} · {session.cashRegister.name}
         </p>
       </td>
       <td className="px-4 py-3 text-fg">{session.openedByName}</td>
@@ -213,7 +213,7 @@ function CashSessionTableRow({ session }: { session: CashSessionListItem }) {
             <p className="text-xs tabular-nums text-fg-muted">{closed.time}</p>
           </>
         ) : (
-          <span className="text-xs text-fg-subtle">—</span>
+          <span className="text-xs text-fg-subtle">-</span>
         )}
       </td>
       <td className="px-4 py-3">
@@ -260,5 +260,5 @@ function Kpi({
   // Indicateur du design system : une cellule de MetricStrip.
   const metricTone =
     tone === "danger" ? "danger" : tone === "warning" || tone === "warn" ? "warn" : emphasize || accent || tone === "success" ? "success" : "default";
-  return <Metric label={label} value={value ?? "—"} hint={hint} tone={metricTone} />;
+  return <Metric label={label} value={value ?? "-"} hint={hint} tone={metricTone} />;
 }

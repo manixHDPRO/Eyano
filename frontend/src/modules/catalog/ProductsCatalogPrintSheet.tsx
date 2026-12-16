@@ -92,7 +92,7 @@ export function ProductsCatalogPrintSheet({ payload }: ProductsCatalogPrintSheet
                 <td>
                   <span className={STATUS_TAG[product.status]}>{productStatusLabel(product.status)}</span>
                 </td>
-                <td className="doc-ref">{product.barcode?.code ?? "—"}</td>
+                <td className="doc-ref">{product.barcode?.code ?? "-"}</td>
               </tr>
             );
           })}

@@ -24,7 +24,7 @@ export class TransferNotificationsService {
       data: {
         type: NotificationType.TRANSFER_PENDING,
         severity: NotificationSeverity.INFO,
-        title: `Transfert en attente — ${input.reference}`,
+        title: `Transfert en attente : ${input.reference}`,
         body: `Le transfert ${input.reference} vers « ${input.storeName} » attend une validation administrative.`,
         entityType: "Transfer",
         entityId: input.transferId,
@@ -50,7 +50,7 @@ export class TransferNotificationsService {
       data: {
         type: NotificationType.TRANSFER_SHIPPED,
         severity: NotificationSeverity.INFO,
-        title: `Transfert expédié — ${input.reference}`,
+        title: `Transfert expédié : ${input.reference}`,
         body: `Le transfert ${input.reference} est en route vers « ${input.storeName} » (${input.lineCount} ligne(s)). La caissière doit vérifier et confirmer la réception.`,
         entityType: "Transfer",
         entityId: input.transferId,
@@ -78,10 +78,10 @@ export class TransferNotificationsService {
         type: NotificationType.TRANSFER_RECEIVED,
         severity: input.hasVariance ? NotificationSeverity.WARNING : NotificationSeverity.INFO,
         title: input.hasVariance
-          ? `Écart de transfert — ${input.reference}`
-          : `Transfert réceptionné — ${input.reference}`,
+          ? `Écart de transfert : ${input.reference}`
+          : `Transfert réceptionné : ${input.reference}`,
         body: input.hasVariance
-          ? `Réception ${input.reference} à « ${input.storeName} » : ${input.varianceSummary}. Le manquant reste sorti de l'entrepôt — aucun retour silencieux.`
+          ? `Réception ${input.reference} à « ${input.storeName} » : ${input.varianceSummary}. Le manquant reste sorti de l'entrepôt, sans retour automatique.`
           : `Le transfert ${input.reference} a été réceptionné sans écart à « ${input.storeName} ».`,
         entityType: "Transfer",
         entityId: input.transferId,

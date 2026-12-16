@@ -67,7 +67,7 @@ export function locationLabel(detail: {
   store: { code: string; name: string } | null;
 }): string {
   if (detail.scopeType === "WAREHOUSE" && detail.warehouse) {
-    return `Entrepôt central — ${detail.warehouse.name}`;
+    return `Entrepôt central · ${detail.warehouse.name}`;
   }
   if (detail.store) {
     return detail.store.name;

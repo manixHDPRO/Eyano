@@ -101,7 +101,7 @@ export function ProductStoreAuthorizations({ productId, canManage }: ProductStor
                     {store.name} <span className="text-xs text-fg-muted">({store.code})</span>
                   </span>
                 </span>
-                {inactive ? <span className="text-xs text-warn">Inactive — déjà autorisée</span> : null}
+                {inactive ? <span className="text-xs text-warn">Inactive, déjà autorisée</span> : null}
               </label>
             );
           })}

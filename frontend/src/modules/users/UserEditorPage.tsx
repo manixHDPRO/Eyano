@@ -204,7 +204,7 @@ export function UserEditorPage() {
             <h1 className="font-wide text-[1.75rem] leading-tight font-[650] tracking-[-0.01em] text-fg-strong sm:text-[2rem] mt-0.5 truncate">
               {userFullName({ firstName, lastName }) || "Utilisateur"}
             </h1>
-            <p className="mt-1 truncate font-mono text-xs text-fg-muted">{email || "—"}</p>
+            <p className="mt-1 truncate font-mono text-xs text-fg-muted">{email || "-"}</p>
             {userQuery.data ? (
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <StatusBadge
@@ -319,7 +319,7 @@ export function UserEditorPage() {
 
               {storeItems.length === 0 ? (
                 <p className="px-5 py-10 text-center text-sm text-fg-muted">
-                  Aucune boutique active — créez-en une dans{" "}
+                  Aucune boutique active. Créez-en une dans{" "}
                   <Link to="/admin/stores" className="font-medium text-fg hover:text-fg-strong">
                     Administration → Boutiques
                   </Link>

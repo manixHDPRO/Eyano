@@ -113,10 +113,10 @@ export function expenseLocationKey(option: ExpenseLocationOption): string {
 
 export function expenseSiteLabel(item: ExpenseListItem): string {
   if (item.store) {
-    return item.store.city ? `${item.store.name} — ${item.store.city}` : item.store.name;
+    return item.store.city ? `${item.store.name} · ${item.store.city}` : item.store.name;
   }
   if (item.warehouse) {
-    return `Entrepôt — ${item.warehouse.name}`;
+    return `Entrepôt · ${item.warehouse.name}`;
   }
-  return "—";
+  return "-";
 }
