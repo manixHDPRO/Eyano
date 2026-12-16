@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation } from "react-router-dom";
 import { AdminAtelierNav, AdminRailNav, AdminTopNav } from "../../components/admin/AdminMenuVariants";
 import { AdminShellHeader } from "../../components/admin/AdminShellHeader";
 import { AdminSidebarNav } from "../../components/admin/AdminSidebarNav";
+import { DeveloperSignature } from "../../components/admin/DeveloperSignature";
 import { EyanoLogo } from "../../components/EyanoLogo";
 import { useAdminNav } from "../../lib/navigation/useAdminNav";
 import { useAuth } from "../../modules/auth/AuthProvider";
@@ -132,7 +133,7 @@ function SidebarChrome({
   groups: ReturnType<typeof useAdminNav>;
   onNavigate?: () => void;
   onClose?: () => void;
-  /** Barre à l'encre : logo clair. */
+  /** Barre Ã  l'encre : logo clair. */
   onDark?: boolean;
 }) {
   const { branding } = useBranding();
@@ -167,6 +168,7 @@ function SidebarChrome({
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-0.5 [scrollbar-color:var(--nav-line)_transparent]">
         <AdminSidebarNav groups={groups} onNavigate={onNavigate} />
       </div>
+      <DeveloperSignature />
     </div>
   );
 }
