@@ -3,7 +3,14 @@ export const AUTH_SETTING_KEYS = {
   refreshTtlHours: "security.session_refresh_ttl_hours",
   maxFailedLogins: "security.max_failed_logins",
   lockMinutes: "security.lock_minutes",
+  twoFactorRequiredForAll: "security.two_factor_required_for_all",
 } as const;
+
+/** Rôles pour lesquels la double authentification est toujours obligatoire. */
+export const TWO_FACTOR_REQUIRED_ROLES: readonly string[] = ["SUPER_ADMIN", "CENTRAL_ADMIN"];
+
+/** Durée de l'étape « code de vérification » après un mot de passe correct. */
+export const TWO_FACTOR_CHALLENGE_TTL_SECONDS = 5 * 60;
 
 export const AUTH_ERROR = {
   INVALID_CREDENTIALS: "INVALID_CREDENTIALS",
@@ -15,4 +22,11 @@ export const AUTH_ERROR = {
   REFRESH_INVALID: "REFRESH_INVALID",
   REFRESH_REUSE: "REFRESH_REUSE",
   CURRENT_PASSWORD_INVALID: "CURRENT_PASSWORD_INVALID",
+  TWO_FACTOR_SETUP_REQUIRED: "TWO_FACTOR_SETUP_REQUIRED",
+  TWO_FACTOR_CHALLENGE_INVALID: "TWO_FACTOR_CHALLENGE_INVALID",
+  TWO_FACTOR_CODE_INVALID: "TWO_FACTOR_CODE_INVALID",
+  TWO_FACTOR_ALREADY_ENABLED: "TWO_FACTOR_ALREADY_ENABLED",
+  TWO_FACTOR_NOT_ENABLED: "TWO_FACTOR_NOT_ENABLED",
+  TWO_FACTOR_SETUP_NOT_STARTED: "TWO_FACTOR_SETUP_NOT_STARTED",
+  TWO_FACTOR_REQUIRED_BY_POLICY: "TWO_FACTOR_REQUIRED_BY_POLICY",
 } as const;

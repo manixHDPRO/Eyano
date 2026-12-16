@@ -13,5 +13,10 @@ export type AuthUser = {
     name: string;
   };
   permissions: string[];
+  /** Double authentification : activée, et obligatoire pour ce compte (rôle ou réglage). */
+  twoFactor: {
+    enabled: boolean;
+    required: boolean;
+  };
   stores: UserStoreAssignment[];
 };

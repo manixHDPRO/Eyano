@@ -9,9 +9,10 @@ type UserRoleSlice = {
   phone: string | null;
   status: string;
   role: { id: string; code: string; name: string };
+  twoFactorEnabledAt: Date | null;
 };
 
-export function mapAuthUser(user: UserRoleSlice, access: AccessContext): AuthUser {
+export function mapAuthUser(user: UserRoleSlice, access: AccessContext, twoFactorRequired: boolean): AuthUser {
   return {
     id: user.id,
     email: user.email,
@@ -26,5 +27,9 @@ export function mapAuthUser(user: UserRoleSlice, access: AccessContext): AuthUse
     },
     permissions: access.permissions,
     stores: access.stores,
+    twoFactor: {
+      enabled: user.twoFactorEnabledAt !== null,
+      required: twoFactorRequired,
+    },
   };
 }

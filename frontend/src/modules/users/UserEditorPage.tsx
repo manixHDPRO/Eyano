@@ -10,7 +10,7 @@ import { FormField, FormSection, compactInputClassName } from "../../components/
 import { useToast } from "../../components/ui/Toast";
 import { fetchRoles } from "../../lib/api/roles";
 import { fetchStoresForAssignment } from "../../lib/api/stores";
-import { deactivateUser, fetchUser, setUserStores, updateUser } from "../../lib/api/users";
+import { deactivateUser, fetchUser, resetUserTwoFactor, setUserStores, updateUser } from "../../lib/api/users";
 import { hasPermission } from "../../lib/auth/permissions";
 import { useAuth } from "../auth/AuthProvider";
 import { LoginHistoryRecentPanel } from "../login-history/LoginHistoryRecentPanel";
@@ -131,6 +131,18 @@ export function UserEditorPage() {
     },
   });
 
+  const resetTwoFactorMutation = useMutation({
+    mutationFn: () => resetUserTwoFactor(id!),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["users"] });
+      await queryClient.invalidateQueries({ queryKey: ["user", id] });
+      pushToast({ tone: "success", message: "Double authentification réinitialisée. Les sessions du compte sont fermées." });
+    },
+    onError: (caught) => {
+      pushToast({ tone: "error", message: formatApiErrorMessage(caught, "Réinitialisation refusée.") });
+    },
+  });
+
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     await saveMutation.mutateAsync();
@@ -215,6 +227,11 @@ export function UserEditorPage() {
                 <span className="text-xs text-fg-subtle">
                   {selectedStoreCount} boutique{selectedStoreCount > 1 ? "s" : ""}
                 </span>
+                {userQuery.data.twoFactorEnabled ? (
+                  <span className="rounded-control border border-success/25 bg-success-soft px-2 py-0.5 text-xs font-medium text-success">
+                    Double authentification
+                  </span>
+                ) : null}
               </div>
             ) : null}
           </div>
@@ -363,6 +380,51 @@ export function UserEditorPage() {
                 </ul>
               )}
             </section>
+
+            {userQuery.data ? (
+              <section className="rounded-panel border border-line bg-surface px-5 py-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h2 className="text-sm font-semibold text-fg-strong">Double authentification</h2>
+                    <p className="mt-1 text-xs text-fg-muted">
+                      {userQuery.data.twoFactorEnabled
+                        ? "Activée : un code de l’application est demandé à chaque connexion."
+                        : "Pas activée : le mot de passe suffit pour se connecter."}
+                      {TWO_FACTOR_ROLES.includes(userQuery.data.role.code)
+                        ? userQuery.data.twoFactorEnabled
+                          ? " Obligatoire pour ce rôle."
+                          : " Obligatoire pour ce rôle : l’activation sera demandée à la prochaine connexion."
+                        : ""}
+                    </p>
+                  </div>
+                  {userQuery.data.twoFactorEnabled && userQuery.data.id !== actor?.id ? (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      loading={resetTwoFactorMutation.isPending}
+                      disabled={targetIsSuperAdmin && !canEditSuper}
+                      onClick={() => {
+                        void (async () => {
+                          const accepted = await confirm({
+                            title: "Réinitialiser la double authentification",
+                            message:
+                              "À utiliser si le téléphone de cette personne est perdu ou changé. Ses sessions ouvertes seront fermées et elle devra configurer de nouveau l’application à sa prochaine connexion.",
+                            confirmLabel: "Réinitialiser",
+                            tone: "danger",
+                          });
+                          if (accepted) {
+                            void resetTwoFactorMutation.mutateAsync();
+                          }
+                        })();
+                      }}
+                    >
+                      Réinitialiser
+                    </Button>
+                  ) : null}
+                </div>
+              </section>
+            ) : null}
           </div>
 
           {canReadAudit && id ? (
@@ -420,3 +482,6 @@ function storeMonogram(code: string): string {
   }
   return cleaned.slice(0, 3).toUpperCase();
 }
+
+/** Rôles pour lesquels le serveur impose toujours la double authentification. */
+const TWO_FACTOR_ROLES = ["SUPER_ADMIN", "CENTRAL_ADMIN"];

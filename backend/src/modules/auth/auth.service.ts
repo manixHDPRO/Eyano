@@ -6,8 +6,8 @@ import { ApiException } from "../../common/exceptions/api.exception";
 import type { AuthUser } from "../../common/types/auth-user";
 import { jsonToNumber } from "../../common/utils/json-number";
 import { PrismaService } from "../../prisma/prisma.service";
-import { AUTH_ERROR, AUTH_SETTING_KEYS } from "./auth.constants";
-import type { AccessTokenPayload, AuthSession, RequestMeta, SecuritySettings } from "./auth.types";
+import { AUTH_ERROR, AUTH_SETTING_KEYS, TWO_FACTOR_CHALLENGE_TTL_SECONDS } from "./auth.constants";
+import type { AccessTokenPayload, AuthSession, LoginOutcome, RequestMeta, SecuritySettings } from "./auth.types";
 import { AccessService } from "../../common/access/access.service";
 import { mapAuthUser } from "../../common/mappers/auth-user.mapper";
 import { AUDIT_ACTION, AUDIT_ENTITY } from "../audit-logs/audit-logs.constants";
@@ -15,6 +15,8 @@ import { AuditLogsService } from "../audit-logs/audit-logs.service";
 import { JwtTokenService } from "./jwt-token.service";
 import { PasswordService } from "./password.service";
 import { LiveSyncService } from "../live-sync/live-sync.service";
+import { TwoFactorPolicyService } from "./two-factor/two-factor-policy.service";
+import { TwoFactorService, type SecondFactorMethod } from "./two-factor/two-factor.service";
 
 type UserWithRole = Prisma.UserGetPayload<{ include: { role: true } }>;
 
@@ -35,9 +37,11 @@ export class AuthService {
     private readonly audit: AuditLogsService,
     @Inject(forwardRef(() => LiveSyncService))
     private readonly liveSync: LiveSyncService,
+    private readonly twoFactor: TwoFactorService,
+    private readonly twoFactorPolicy: TwoFactorPolicyService,
   ) {}
 
-  async login(email: string, password: string, meta: RequestMeta): Promise<AuthSession> {
+  async login(email: string, password: string, meta: RequestMeta): Promise<LoginOutcome> {
     const normalizedEmail = email.trim().toLowerCase();
     const settings = await this.loadSettings();
     const user = await this.prisma.user.findUnique({
@@ -59,6 +63,53 @@ export class AuthService {
       throw this.invalidCredentials();
     }
 
+    // Double authentification active : pas de session avant le code. Le compteur d'échecs n'est pas remis
+    // à zéro ici, sinon le mot de passe permettrait d'essayer des codes sans fin.
+    if (user.twoFactorEnabledAt !== null && user.twoFactorSecret) {
+      return {
+        type: "two-factor",
+        challengeToken: this.jwt.signChallenge(user.id, TWO_FACTOR_CHALLENGE_TTL_SECONDS),
+        expiresIn: TWO_FACTOR_CHALLENGE_TTL_SECONDS,
+      };
+    }
+
+    return { type: "session", session: await this.completeLogin(user, meta, settings, null) };
+  }
+
+  /** Deuxième étape : code de l'application ou code de secours. Un code faux compte comme un échec de connexion. */
+  async loginWithSecondFactor(challengeToken: string, code: string, meta: RequestMeta): Promise<AuthSession> {
+    let userId: string;
+    try {
+      userId = this.jwt.verifyChallenge(challengeToken);
+    } catch {
+      throw this.challengeInvalid();
+    }
+
+    const settings = await this.loadSettings();
+    const user = await this.prisma.user.findUnique({ where: { id: userId }, include: { role: true } });
+    if (!user || user.twoFactorEnabledAt === null) {
+      throw this.challengeInvalid();
+    }
+    this.assertLoginAllowed(user);
+
+    const method = await this.twoFactor.consumeCode(user, code);
+    if (!method) {
+      await this.registerFailure(user, settings, meta);
+      throw new ApiException(
+        AUTH_ERROR.TWO_FACTOR_CODE_INVALID,
+        "Code incorrect ou expiré. Saisissez le code affiché maintenant dans l'application.",
+        HttpStatus.UNAUTHORIZED,
+      );
+    }
+    return this.completeLogin(user, meta, settings, method);
+  }
+
+  private async completeLogin(
+    user: UserWithRole,
+    meta: RequestMeta,
+    settings: SecuritySettings,
+    secondFactor: SecondFactorMethod | null,
+  ): Promise<AuthSession> {
     await this.resetLockout(user.id, user.status);
     await this.recordHistory(user.id, true, meta);
     await this.audit.write({
@@ -66,11 +117,19 @@ export class AuthService {
       action: AUDIT_ACTION.LOGIN_SUCCESS,
       entityType: AUDIT_ENTITY.USER,
       entityId: user.id,
-      newValue: { email: user.email },
+      newValue: secondFactor ? { email: user.email, secondFactor } : { email: user.email },
       ip: meta.ip,
       userAgent: meta.userAgent,
     });
     return this.issueSession(user, meta, settings);
+  }
+
+  private challengeInvalid(): ApiException {
+    return new ApiException(
+      AUTH_ERROR.TWO_FACTOR_CHALLENGE_INVALID,
+      "Délai dépassé. Saisissez de nouveau votre e-mail et votre mot de passe.",
+      HttpStatus.UNAUTHORIZED,
+    );
   }
 
   async refresh(rawToken: string | undefined, meta: RequestMeta): Promise<AuthSession> {
@@ -83,6 +142,7 @@ export class AuthService {
     }
 
     const settings = await this.loadSettings();
+    const requiredForAll = await this.twoFactorPolicy.requiredForAll();
     const tokenHash = hashRefreshToken(rawToken);
     const now = new Date();
 
@@ -143,7 +203,10 @@ export class AuthService {
       });
 
       const accessContext = await this.access.loadContext(user.id);
-      return { type: "session", session: this.toSession(user, accessContext, rotated.raw, settings) };
+      return {
+        type: "session",
+        session: this.toSession(user, accessContext, rotated.raw, settings, requiredForAll),
+      };
     });
 
     switch (outcome.type) {
@@ -194,7 +257,7 @@ export class AuthService {
     }
     this.assertActiveUser(user);
     const accessContext = await this.access.loadContext(user.id);
-    return mapAuthUser(user, accessContext);
+    return mapAuthUser(user, accessContext, await this.twoFactorPolicy.isRequiredFor(user.role.code));
   }
 
   private async issueSession(user: UserWithRole, meta: RequestMeta, settings: SecuritySettings): Promise<AuthSession> {
@@ -211,7 +274,7 @@ export class AuthService {
       },
     });
     const accessContext = await this.access.loadContext(user.id);
-    return this.toSession(user, accessContext, refresh.raw, settings);
+    return this.toSession(user, accessContext, refresh.raw, settings, await this.twoFactorPolicy.requiredForAll());
   }
 
   private toSession(
@@ -219,6 +282,7 @@ export class AuthService {
     accessContext: Awaited<ReturnType<AccessService["loadContext"]>>,
     refreshRaw: string,
     settings: SecuritySettings,
+    twoFactorRequiredForAll: boolean,
   ): AuthSession {
     const payload: AccessTokenPayload = {
       sub: user.id,
@@ -232,7 +296,11 @@ export class AuthService {
       expiresIn,
       refreshRaw,
       refreshMaxAgeMs: settings.refreshTtlHours * 60 * 60 * 1000,
-      user: mapAuthUser(user, accessContext),
+      user: mapAuthUser(
+        user,
+        accessContext,
+        this.twoFactorPolicy.isRequired(user.role.code, twoFactorRequiredForAll),
+      ),
     };
   }
 

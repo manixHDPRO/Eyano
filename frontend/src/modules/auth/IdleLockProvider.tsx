@@ -5,6 +5,7 @@ import { ApiError } from "../../lib/api/errors";
 import { useBranding } from "../branding/BrandingProvider";
 import { ThemePicker } from "../theme/ThemeProvider";
 import { useAuth } from "./AuthProvider";
+import { TwoFactorCodeForm } from "./TwoFactorCodeForm";
 
 const ACTIVITY_EVENTS: Array<keyof WindowEventMap> = [
   "mousedown",
@@ -21,12 +22,13 @@ type IdleLockProviderProps = {
 };
 
 export function IdleLockProvider({ children }: IdleLockProviderProps) {
-  const { user, login } = useAuth();
+  const { user, login, completeTwoFactor } = useAuth();
   const { branding } = useBranding();
   const [locked, setLocked] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [challengeToken, setChallengeToken] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
   const lastActivityRef = useRef(Date.now());
 
@@ -50,6 +52,7 @@ export function IdleLockProvider({ children }: IdleLockProviderProps) {
       setLocked(true);
       setPassword("");
       setError(null);
+      setChallengeToken(null);
     }, delayMs);
   }, [clearTimer, enabled, idleMinutes, locked]);
 
@@ -106,17 +109,45 @@ export function IdleLockProvider({ children }: IdleLockProviderProps) {
     setError(null);
     setPending(true);
     try {
-      await login(user.email, password);
+      const result = await login(user.email, password);
       setPassword("");
-      setLocked(false);
-      lastActivityRef.current = Date.now();
-      armTimer();
+      if (result.status === "two-factor") {
+        setChallengeToken(result.challengeToken);
+        return;
+      }
+      unlock();
     } catch (caught) {
       if (caught instanceof ApiError) {
         setError(caught.message);
       } else {
         setError("Impossible de déverrouiller la session.");
       }
+    } finally {
+      setPending(false);
+    }
+  }
+
+  function unlock() {
+    setChallengeToken(null);
+    setLocked(false);
+    lastActivityRef.current = Date.now();
+    armTimer();
+  }
+
+  async function onVerifyCode(code: string) {
+    if (!challengeToken) {
+      return;
+    }
+    setError(null);
+    setPending(true);
+    try {
+      await completeTwoFactor(challengeToken, code);
+      unlock();
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.code === "TWO_FACTOR_CHALLENGE_INVALID") {
+        setChallengeToken(null);
+      }
+      setError(caught instanceof ApiError ? caught.message : "Impossible de déverrouiller la session.");
     } finally {
       setPending(false);
     }
@@ -137,18 +168,35 @@ export function IdleLockProvider({ children }: IdleLockProviderProps) {
               <div className="space-y-1">
                 <h1 className="font-wide text-[1.75rem] leading-tight font-[650] tracking-[-0.01em] text-fg-strong sm:text-[2rem]">Session verrouillée</h1>
                 <p className="text-sm text-[var(--eyano-muted)]">
-                  {user.firstName} {user.lastName} — saisissez votre mot de passe pour continuer.
+                  {user.firstName} {user.lastName} —{" "}
+                  {challengeToken
+                    ? "saisissez le code de votre application d’authentification."
+                    : "saisissez votre mot de passe pour continuer."}
                 </p>
               </div>
             </div>
 
-            {error ? (
+            {challengeToken ? (
+              <TwoFactorCodeForm
+                onSubmit={(code) => void onVerifyCode(code)}
+                pending={pending}
+                error={error}
+                submitLabel="Déverrouiller"
+                onCancel={() => {
+                  setChallengeToken(null);
+                  setError(null);
+                }}
+                cancelLabel="Retour au mot de passe"
+              />
+            ) : null}
+
+            {error && !challengeToken ? (
               <div className="rounded-control border border-danger/25 bg-danger-soft p-3 text-xs text-danger" role="alert">
                 {error}
               </div>
             ) : null}
 
-            <form className="space-y-4" onSubmit={onUnlock}>
+            <form className={challengeToken ? "hidden" : "space-y-4"} onSubmit={onUnlock}>
               <label className="block space-y-1.5">
                 <span className="text-xs font-medium text-[var(--eyano-muted)]">Mot de passe</span>
                 <input

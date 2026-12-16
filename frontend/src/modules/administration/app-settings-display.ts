@@ -45,6 +45,7 @@ export const PREFERRED_SETTING_KEYS: Record<string, readonly string[]> = {
     "security.idle_lock_minutes",
     "security.max_failed_logins",
     "security.lock_minutes",
+    "security.two_factor_required_for_all",
   ],
   cash: ["cash.force_close_after_hours"],
   notifications: [
@@ -86,6 +87,8 @@ const FIELD_LABELS: Record<string, string> = {
   "security.session_refresh_ttl_hours": "Durée maximale de session (heures)",
   "security.idle_lock_minutes": "Verrouillage après inactivité (minutes, 0 = désactivé)",
   "security.lock_minutes": "Durée de verrouillage après échecs de connexion (minutes)",
+  "security.two_factor_required_for_all":
+    "Double authentification obligatoire pour tous (toujours exigée pour les administrateurs)",
 };
 
 /** Libellé lisible d'une clé de paramètre (journal d'audit, notifications). */

@@ -1,14 +1,28 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { fetchCurrentUser, login as loginRequest, logout as logoutRequest } from "../../lib/api/auth";
+import {
+  fetchCurrentUser,
+  login as loginRequest,
+  logout as logoutRequest,
+  verifyLoginCode,
+} from "../../lib/api/auth";
 import { restoreSession } from "../../lib/api/client";
 import { onAccessTokenCleared } from "../../lib/auth/session-store";
 import type { AuthUser } from "../../lib/api/types";
 
+/** Mot de passe accepté : session ouverte, ou code de vérification attendu (double authentification). */
+export type LoginResult =
+  | { status: "signed-in"; user: AuthUser }
+  | { status: "two-factor"; challengeToken: string; expiresIn: number };
+
 type AuthContextValue = {
   user: AuthUser | null;
   ready: boolean;
-  login: (email: string, password: string) => Promise<AuthUser>;
+  login: (email: string, password: string) => Promise<LoginResult>;
+  /** Deuxième étape de connexion : code de l'application ou code de secours. */
+  completeTwoFactor: (challengeToken: string, code: string) => Promise<AuthUser>;
+  /** Relit le compte connecté (après activation ou désactivation de la double authentification). */
+  reloadUser: () => Promise<AuthUser | null>;
   logout: () => Promise<void>;
 };
 
@@ -53,10 +67,29 @@ export function AuthProvider({ children }: AuthProviderProps) {
     };
   }, []);
 
-  const login = useCallback(async (email: string, password: string) => {
-    const session = await loginRequest(email, password);
+  const login = useCallback(async (email: string, password: string): Promise<LoginResult> => {
+    const result = await loginRequest(email, password);
+    if ("twoFactorRequired" in result) {
+      return { status: "two-factor", challengeToken: result.challengeToken, expiresIn: result.expiresIn };
+    }
+    setUser(result.user);
+    return { status: "signed-in", user: result.user };
+  }, []);
+
+  const completeTwoFactor = useCallback(async (challengeToken: string, code: string) => {
+    const session = await verifyLoginCode(challengeToken, code);
     setUser(session.user);
     return session.user;
+  }, []);
+
+  const reloadUser = useCallback(async () => {
+    try {
+      const me = await fetchCurrentUser();
+      setUser(me);
+      return me;
+    } catch {
+      return null;
+    }
   }, []);
 
   const logout = useCallback(async () => {
@@ -69,9 +102,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
       user,
       ready,
       login,
+      completeTwoFactor,
+      reloadUser,
       logout,
     }),
-    [user, ready, login, logout],
+    [user, ready, login, completeTwoFactor, reloadUser, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

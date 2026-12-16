@@ -107,6 +107,19 @@ export function UsersAccountsSection({ onNewUser }: UsersAccountsSectionProps) {
         ),
       },
       {
+        id: "two-factor",
+        header: "Double auth.",
+        cell: (row) =>
+          row.twoFactorEnabled ? (
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-success">
+              <span className="size-1.5 rounded-full bg-success" aria-hidden />
+              Activée
+            </span>
+          ) : (
+            <span className="text-xs text-fg-subtle">Non</span>
+          ),
+      },
+      {
         id: "stores",
         header: "Boutiques",
         cell: (row) => (

@@ -23,6 +23,11 @@ export type SecuritySettings = {
   lockMinutes: number;
 };
 
+/** Résultat du mot de passe : session ouverte, ou code de vérification attendu. */
+export type LoginOutcome =
+  | { type: "session"; session: AuthSession }
+  | { type: "two-factor"; challengeToken: string; expiresIn: number };
+
 export type AuthSession = {
   accessToken: string;
   expiresIn: number;

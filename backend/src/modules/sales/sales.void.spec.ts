@@ -15,6 +15,7 @@ const cashier: AuthUser = {
   role: { id: "role-cashier", code: "CASHIER", name: "Caissier" },
   permissions: ["sales.void", "sales.create"],
   stores: [{ id: "store-a", code: "GOM", name: "Gombe", isPrimary: true }],
+  twoFactor: { enabled: false, required: false },
 };
 
 const meta = { ip: "127.0.0.1", userAgent: "jest" };

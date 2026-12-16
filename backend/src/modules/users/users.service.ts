@@ -14,6 +14,7 @@ import type { UpdateUserDto } from "./dto/update-user.dto";
 import { USERS_ERROR } from "./users.constants";
 import { UsersPolicyService } from "./users-policy.service";
 import { LiveSyncService } from "../live-sync/live-sync.service";
+import { clearedTwoFactor } from "../auth/two-factor/two-factor.service";
 
 export type UserListItem = {
   id: string;
@@ -24,6 +25,8 @@ export type UserListItem = {
   status: UserStatus;
   role: { id: string; code: string; name: string };
   storeCount: number;
+  /** Double authentification activée (le secret lui-même n'est jamais renvoyé). */
+  twoFactorEnabled: boolean;
   updatedAt: string;
 };
 
@@ -83,6 +86,7 @@ export class UsersService {
       status: row.status,
       role: { id: row.role.id, code: row.role.code, name: row.role.name },
       storeCount: row._count.storeMemberships,
+      twoFactorEnabled: row.twoFactorEnabledAt !== null,
       updatedAt: row.updatedAt.toISOString(),
     }));
 
@@ -253,6 +257,58 @@ export class UsersService {
     return toDetail(updated);
   }
 
+  /**
+   * Téléphone perdu : un administrateur retire la double authentification d'un autre compte.
+   * Les sessions de ce compte sont fermées ; il la réactivera à sa prochaine connexion si son rôle l'exige.
+   */
+  async resetTwoFactor(actor: AuthUser, id: string, meta: RequestMeta): Promise<UserDetail> {
+    const user = await this.prisma.user.findUnique({ where: { id }, include: { role: true } });
+    if (!user) {
+      throw notFound();
+    }
+    this.policy.assertActorCanManageTarget(actor, user.role.code);
+    if (actor.id === id) {
+      throw new ApiException(
+        USERS_ERROR.SELF_TWO_FACTOR_RESET,
+        "Gérez votre propre double authentification depuis votre profil.",
+        HttpStatus.FORBIDDEN,
+      );
+    }
+    if (user.twoFactorEnabledAt === null && user.twoFactorPendingSecret === null) {
+      throw new ApiException(
+        USERS_ERROR.TWO_FACTOR_NOT_ENABLED,
+        "La double authentification n'est pas activée pour ce compte.",
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    const now = new Date();
+    const [updated] = await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id },
+        data: clearedTwoFactor(),
+        include: {
+          role: true,
+          storeMemberships: { include: { store: true } },
+          _count: { select: { storeMemberships: true } },
+        },
+      }),
+      this.prisma.refreshToken.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: now } }),
+    ]);
+    await this.audit.write({
+      actorId: actor.id,
+      action: AUDIT_ACTION.TWO_FACTOR_RESET,
+      entityType: AUDIT_ENTITY.USER,
+      entityId: id,
+      oldValue: { twoFactorEnabled: user.twoFactorEnabledAt !== null, email: user.email },
+      newValue: { twoFactorEnabled: false },
+      ip: meta.ip,
+      userAgent: meta.userAgent,
+    });
+    this.liveSync.disconnectUserSessions(id);
+    return toDetail(updated);
+  }
+
   async setStores(actor: AuthUser, userId: string, dto: SetUserStoresDto, meta: RequestMeta): Promise<UserDetail> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -341,6 +397,7 @@ function toDetail(
     status: user.status,
     role: { id: user.role.id, code: user.role.code, name: user.role.name },
     storeCount: user._count.storeMemberships,
+    twoFactorEnabled: user.twoFactorEnabledAt !== null,
     updatedAt: user.updatedAt.toISOString(),
     createdAt: user.createdAt.toISOString(),
     stores: user.storeMemberships.map((row) => ({

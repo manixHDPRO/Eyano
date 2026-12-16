@@ -1,6 +1,7 @@
 import { CanActivate, ExecutionContext, HttpStatus, Injectable } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { UserStatus } from "@prisma/client";
+import { ALLOW_TWO_FACTOR_SETUP_KEY } from "../decorators/allow-two-factor-setup.decorator";
 import { IS_PUBLIC_KEY } from "../decorators/public.decorator";
 import { ApiException } from "../exceptions/api.exception";
 import type { AuthenticatedRequest } from "../types/authenticated-request";
@@ -10,6 +11,7 @@ import { PrismaService } from "../../prisma/prisma.service";
 import { isAccessTokenStaleForPasswordChange } from "../../modules/auth/access-token-lifecycle";
 import { AUTH_ERROR } from "../../modules/auth/auth.constants";
 import { JwtTokenService } from "../../modules/auth/jwt-token.service";
+import { TwoFactorPolicyService } from "../../modules/auth/two-factor/two-factor-policy.service";
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -18,6 +20,7 @@ export class JwtAuthGuard implements CanActivate {
     private readonly jwt: JwtTokenService,
     private readonly prisma: PrismaService,
     private readonly access: AccessService,
+    private readonly twoFactorPolicy: TwoFactorPolicyService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -95,9 +98,24 @@ export class JwtAuthGuard implements CanActivate {
       );
     }
 
+    const twoFactorRequired = await this.twoFactorPolicy.isRequiredFor(user.role.code);
+    if (twoFactorRequired && user.twoFactorEnabledAt === null) {
+      const allowed = this.reflector.getAllAndOverride<boolean>(ALLOW_TWO_FACTOR_SETUP_KEY, [
+        context.getHandler(),
+        context.getClass(),
+      ]);
+      if (!allowed) {
+        throw new ApiException(
+          AUTH_ERROR.TWO_FACTOR_SETUP_REQUIRED,
+          "Activez la double authentification pour continuer.",
+          HttpStatus.FORBIDDEN,
+        );
+      }
+    }
+
     const accessContext = await this.access.loadContext(user.id);
     request.access = accessContext;
-    request.user = mapAuthUser(user, accessContext);
+    request.user = mapAuthUser(user, accessContext, twoFactorRequired);
     return true;
   }
 }

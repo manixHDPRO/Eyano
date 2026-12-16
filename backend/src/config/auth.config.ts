@@ -10,8 +10,16 @@ export default registerAs("auth", () => {
     throw new Error("JWT_SECRET doit être défini et contenir au moins 32 caractères.");
   }
 
+  // Clé de chiffrement des secrets de double authentification. À défaut, dérivée de JWT_SECRET :
+  // changer JWT_SECRET rendrait alors illisibles les secrets déjà enregistrés.
+  const twoFactorKey = process.env.TWO_FACTOR_ENCRYPTION_KEY ?? secret;
+  if (twoFactorKey.length < 32) {
+    throw new Error("TWO_FACTOR_ENCRYPTION_KEY doit contenir au moins 32 caractères.");
+  }
+
   return {
     jwtSecret: secret,
+    twoFactorKey,
     refreshCookieName: process.env.REFRESH_COOKIE_NAME ?? "eyano_refresh",
     defaults: {
       accessTtlMinutes: 15,

@@ -314,6 +314,13 @@ model User {
   failedLoginCount   Int        @default(0) @map("failed_login_count")
   lockedUntil        DateTime?  @map("locked_until") @db.Timestamptz
   passwordChangedAt  DateTime?  @map("password_changed_at") @db.Timestamptz
+  /// Double authentification (TOTP) : secrets chiffrés (AES-256-GCM), codes de secours hachés (SHA-256).
+  twoFactorSecret        String?   @map("two_factor_secret")
+  twoFactorPendingSecret String?   @map("two_factor_pending_secret")
+  twoFactorEnabledAt     DateTime? @map("two_factor_enabled_at") @db.Timestamptz
+  /// Dernier pas de temps accepté : un même code ne sert qu'une fois.
+  twoFactorLastStep      Int?      @map("two_factor_last_step")
+  twoFactorRecoveryCodes String[]  @default([]) @map("two_factor_recovery_codes")
   createdAt          DateTime   @default(now()) @map("created_at") @db.Timestamptz
   updatedAt          DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 

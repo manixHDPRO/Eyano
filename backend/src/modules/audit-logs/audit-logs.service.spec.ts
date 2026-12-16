@@ -13,6 +13,7 @@ const actor = {
   role: { id: "role-1", code: "SUPER_ADMIN", name: "Super admin" },
   permissions: ["audit.read"],
   stores: [] as { id: string; code: string; name: string; isPrimary: boolean }[],
+  twoFactor: { enabled: false, required: false },
 };
 
 describe("AuditLogsService", () => {

@@ -16,6 +16,7 @@ const actor: AuthUser = {
   role: { id: "role-1", code: "CENTRAL_ADMIN", name: "Administrateur central" },
   permissions: ["products.manage"],
   stores: [],
+  twoFactor: { enabled: false, required: false },
 };
 
 const meta = { ip: "127.0.0.1", userAgent: "jest" };
@@ -307,6 +308,7 @@ describe("ProductsService", () => {
       role: { id: "role-c", code: "CASHIER", name: "Caissier" },
       permissions: ["products.read"],
       stores: [{ id: "store-1", code: "GX", name: "Gombe", isPrimary: true }],
+      twoFactor: { enabled: false, required: false },
     };
     prisma.product.count.mockResolvedValue(1);
     prisma.product.findMany.mockResolvedValue([productRow()]);
