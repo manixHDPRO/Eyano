@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { StatusBadge } from "../../components/StatusBadge";
-import { ghostLinkClassName, linkButtonClassName } from "../../components/ui/Button";
+import { ghostLinkClassName } from "../../components/ui/Button";
 import { Alert } from "../../components/ui/Alert";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { formatApiErrorMessage } from "../../lib/api/errors";
@@ -92,11 +92,6 @@ export function CashSessionDetailPage() {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge label={isOpen ? "Ouverte" : "Clôturée"} tone={isOpen ? "success" : "neutral"} />
-            {isOpen ? (
-              <Link to="/pos" className={linkButtonClassName}>
-                Aller au POS
-              </Link>
-            ) : null}
           </div>
         }
       />

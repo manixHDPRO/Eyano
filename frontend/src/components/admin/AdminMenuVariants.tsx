@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { DeveloperSignature } from "./DeveloperSignature";
 import { Link, useLocation } from "react-router-dom";
 import { EyanoLogo } from "../EyanoLogo";
 import type { AdminNavGroup } from "../../lib/navigation/admin-nav";
@@ -167,6 +168,9 @@ export function AdminAtelierNav({ groups, onNavigate }: MenuVariantProps) {
           </div>
         ))}
       </nav>
+      <div className="mt-4">
+        <DeveloperSignature tone="atelier" />
+      </div>
     </div>
   );
 }

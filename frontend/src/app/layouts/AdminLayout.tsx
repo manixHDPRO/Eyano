@@ -3,9 +3,8 @@ import { Link, Outlet, useLocation } from "react-router-dom";
 import { AdminAtelierNav, AdminRailNav, AdminTopNav } from "../../components/admin/AdminMenuVariants";
 import { AdminShellHeader } from "../../components/admin/AdminShellHeader";
 import { AdminSidebarNav } from "../../components/admin/AdminSidebarNav";
+import { DeveloperSignature } from "../../components/admin/DeveloperSignature";
 import { EyanoLogo } from "../../components/EyanoLogo";
-import { buttonClassName } from "../../components/ui/button-styles";
-import { hasPermission } from "../../lib/auth/permissions";
 import { useAdminNav } from "../../lib/navigation/useAdminNav";
 import { useAuth } from "../../modules/auth/AuthProvider";
 import { useBranding } from "../../modules/branding/BrandingProvider";
@@ -16,7 +15,6 @@ export function AdminLayout() {
   const { user } = useAuth();
   const { menu } = usePresentation();
   const navGroups = useAdminNav(user);
-  const canPos = hasPermission(user, "sales.create") || hasPermission(user, "cash.session");
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
 
@@ -46,7 +44,7 @@ export function AdminLayout() {
         menu === "top" ? "" : "lg:grid lg:grid-cols-[auto_minmax(0,1fr)]"
       }`}
     >
-      <DesktopMenu menu={menu} groups={navGroups} canPos={canPos} />
+      <DesktopMenu menu={menu} groups={navGroups} />
 
       <div
         className={`fixed inset-0 z-40 bg-slate-950/45 transition-opacity duration-200 motion-reduce:transition-none lg:hidden ${
@@ -63,7 +61,7 @@ export function AdminLayout() {
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <SidebarChrome groups={navGroups} canPos={canPos} onNavigate={closeMobile} onClose={closeMobile} onDark />
+        <SidebarChrome groups={navGroups} onNavigate={closeMobile} onClose={closeMobile} onDark />
       </aside>
 
       <div className="flex min-h-dvh min-w-0 flex-col">
@@ -84,11 +82,9 @@ export function AdminLayout() {
 function DesktopMenu({
   menu,
   groups,
-  canPos,
 }: {
   menu: MenuModelId;
   groups: ReturnType<typeof useAdminNav>;
-  canPos: boolean;
 }) {
   switch (menu) {
     case "top":
@@ -103,7 +99,7 @@ function DesktopMenu({
       return (
         <aside className="sticky top-0 hidden h-dvh p-3 lg:block">
           <div className="ey-nav-plain eyano-glass-panel flex h-full w-64 flex-col overflow-hidden rounded-[1.75rem]">
-            <SidebarChrome groups={groups} canPos={canPos} />
+            <SidebarChrome groups={groups} />
           </div>
         </aside>
       );
@@ -117,7 +113,7 @@ function DesktopMenu({
       return (
         <aside className="ey-nav-ink sticky top-0 hidden h-dvh bg-nav lg:flex">
           <div className="w-64">
-            <SidebarChrome groups={groups} canPos={canPos} onDark />
+            <SidebarChrome groups={groups} onDark />
           </div>
         </aside>
       );
@@ -130,19 +126,16 @@ function DesktopMenu({
 
 function SidebarChrome({
   groups,
-  canPos,
   onNavigate,
   onClose,
   onDark = false,
 }: {
   groups: ReturnType<typeof useAdminNav>;
-  canPos: boolean;
   onNavigate?: () => void;
   onClose?: () => void;
   /** Barre à l'encre : logo clair. */
   onDark?: boolean;
 }) {
-  const { pathname } = useLocation();
   const { branding } = useBranding();
   const legalName = branding.legalName?.trim();
   const spaceName = legalName && legalName.toLowerCase() !== "eyano" ? legalName : null;
@@ -175,17 +168,7 @@ function SidebarChrome({
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-0.5 [scrollbar-color:var(--nav-line)_transparent]">
         <AdminSidebarNav groups={groups} onNavigate={onNavigate} />
       </div>
-      {canPos && pathname !== "/pos" ? (
-        <div className="shrink-0 border-t border-nav-line pt-3">
-          <Link to="/pos" onClick={onNavigate} className={buttonClassName({ variant: "signal", size: "lg", className: "w-full" })}>
-            <svg className="size-[18px]" viewBox="0 0 24 24" fill="none" aria-hidden>
-              <rect x="3" y="4" width="18" height="12" rx="2" stroke="currentColor" strokeWidth="2" />
-              <path d="M7 20h10M12 16v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-            Ouvrir la caisse POS
-          </Link>
-        </div>
-      ) : null}
+      <DeveloperSignature />
     </div>
   );
 }

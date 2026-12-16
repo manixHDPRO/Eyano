@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Metric, MetricStrip } from "../../components/ui/Money";
 import { Link } from "react-router-dom";
 import { StatusBadge } from "../../components/StatusBadge";
-import { ghostLinkClassName, linkButtonClassName } from "../../components/ui/Button";
+import { ghostLinkClassName } from "../../components/ui/Button";
 import { Alert } from "../../components/ui/Alert";
 import { filterInputClassName, filterLabelClassName } from "../../components/ui/form-styles";
 import { inputClassName } from "../../components/ui/FormField";
@@ -70,14 +70,11 @@ export function PaymentsListPage() {
     <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <PageHeader
         title="Encaissements"
-        description="Registre des lignes de paiement figées (USD / CDF, taux snapshot sur chaque ligne CDF). Lecture seule — la saisie se fait sur la caisse /pos."
+        description="Registre des lignes de paiement figées (USD / CDF, taux snapshot sur chaque ligne CDF). Lecture seule : les paiements sont saisis à la caisse."
         actions={
           <div className="flex flex-wrap gap-2">
             <Link to="/admin/exchange-rates" className={ghostLinkClassName}>
               Taux de change
-            </Link>
-            <Link to="/pos" className={linkButtonClassName}>
-              Caisse POS
             </Link>
           </div>
         }

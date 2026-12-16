@@ -81,9 +81,6 @@ export function CashRegistersPage() {
             <Link to="/admin/cash-sessions" className={ghostLinkClassName}>
               Sessions de caisse
             </Link>
-            <Link to="/pos" className={linkButtonClassName}>
-              Ouvrir le POS
-            </Link>
           </div>
         }
       />

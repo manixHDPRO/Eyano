@@ -1,8 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
-import { Link, Outlet } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 import { StatusBadge } from "../../components/StatusBadge";
-import { buttonClassName } from "../../components/ui/button-styles";
 import { Alert } from "../../components/ui/Alert";
 import { Disclosure } from "../../components/ui/Disclosure";
 import { EmptyState } from "../../components/ui/EmptyState";
@@ -95,11 +94,6 @@ export function SalesListPage() {
       <PageHeader
         title="Historique des ventes"
         description="Toutes les ventes de votre périmètre, regroupées par jour. Filtrez par période, boutique ou statut."
-        actions={
-          <Link to="/pos" className={buttonClassName({ variant: "signal" })}>
-            Ouvrir la caisse POS
-          </Link>
-        }
       />
 
       <MetricStrip label="Ventes du jour">
