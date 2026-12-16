@@ -100,18 +100,18 @@ export function LoginHistoryJournalPage() {
       ) : null}
 
       <MetricStrip>
-        <Kpi label="Tentatives aujourd’hui" value={String(summary?.todayTotal ?? "—")} hint="Succès + échecs" />
-        <Kpi label="Connexions réussies" value={String(summary?.todaySuccess ?? "—")} hint="Depuis minuit" />
+        <Kpi label="Tentatives aujourd’hui" value={String(summary?.todayTotal ?? "-")} hint="Succès + échecs" />
+        <Kpi label="Connexions réussies" value={String(summary?.todaySuccess ?? "-")} hint="Depuis minuit" />
         <Kpi
           label="Échecs aujourd’hui"
-          value={String(summary?.todayFailed ?? "—")}
-          hint={`${summary?.unknownAttemptsToday ?? "—"} identité(s) inconnue(s)`}
+          value={String(summary?.todayFailed ?? "-")}
+          hint={`${summary?.unknownAttemptsToday ?? "-"} identité(s) inconnue(s)`}
           emphasize={(summary?.todayFailed ?? 0) > 0}
         />
         <Kpi
           label="Échecs 24 h"
-          value={String(summary?.failedLast24h ?? "—")}
-          hint={`${summary?.last7DaysFailed ?? "—"} sur 7 jours`}
+          value={String(summary?.failedLast24h ?? "-")}
+          hint={`${summary?.last7DaysFailed ?? "-"} sur 7 jours`}
         />
       </MetricStrip>
 
@@ -453,7 +453,7 @@ function Kpi({
   // Indicateur du design system : une cellule de MetricStrip.
   const metricTone =
     tone === "danger" ? "danger" : tone === "warning" || tone === "warn" ? "warn" : emphasize || accent || tone === "success" ? "success" : "default";
-  return <Metric label={label} value={value ?? "—"} hint={hint} tone={metricTone} />;
+  return <Metric label={label} value={value ?? "-"} hint={hint} tone={metricTone} />;
 }
 function computeCreatedRange(period: PeriodPreset): { from?: string; to?: string } {
   if (period === "all") {

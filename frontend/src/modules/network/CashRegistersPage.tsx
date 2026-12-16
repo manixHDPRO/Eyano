@@ -111,7 +111,7 @@ export function CashRegistersPage() {
                 <option value="">Toutes les boutiques</option>
                 {storesQuery.data?.items.map((store) => (
                   <option key={store.id} value={store.id}>
-                    {store.code} — {store.name}
+                    {store.code} · {store.name}
                   </option>
                 ))}
               </select>
@@ -247,7 +247,7 @@ function Kpi({
   // Indicateur du design system : une cellule de MetricStrip.
   const metricTone =
     tone === "danger" ? "danger" : tone === "warning" || tone === "warn" ? "warn" : emphasize || accent || tone === "success" ? "success" : "default";
-  return <Metric label={label} value={value ?? "—"} hint={hint} tone={metricTone} />;
+  return <Metric label={label} value={value ?? "-"} hint={hint} tone={metricTone} />;
 }
 function groupByStore(items: CashRegisterDetail[]) {
   const groups = new Map<

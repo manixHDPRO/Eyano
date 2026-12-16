@@ -126,7 +126,7 @@ describe("BOLA / isolation multi-boutiques (LOT 4.1)", () => {
       data: {
         code: `BOLA_CSH_${suffix}`.slice(0, 32),
         name: "Caissier BOLA test",
-        description: "LOT 4.1 — ventes + void + rapports, périmètre boutique",
+        description: "LOT 4.1 : ventes + void + rapports, périmètre boutique",
         isSystem: false,
         rolePermissions: {
           create: [
@@ -323,7 +323,7 @@ describe("BOLA / isolation multi-boutiques (LOT 4.1)", () => {
     await app?.close();
   });
 
-  describe("T1 — isolation des ventes", () => {
+  describe("T1 : isolation des ventes", () => {
     it("refuse GET /sales/:id pour une vente de la boutique B", async () => {
       const response = await request(app.getHttpServer())
         .get(`/api/v1/sales/${ctx.saleBId}`)
@@ -378,11 +378,11 @@ describe("BOLA / isolation multi-boutiques (LOT 4.1)", () => {
           payments: payCashUsd(30),
         })
         .expect(403);
-      // Guard ou service — dans tous les cas, pas de vente créée sur B.
+      // Guard ou service : dans tous les cas, pas de vente créée sur B.
     });
   });
 
-  describe("T5 — isolation des rapports", () => {
+  describe("T5 : isolation des rapports", () => {
     it("refuse GET /reports/overview?storeId= boutique B", async () => {
       const response = await request(app.getHttpServer())
         .get(`/api/v1/reports/overview?storeId=${ctx.storeB.id}`)
@@ -436,7 +436,7 @@ describe("BOLA / isolation multi-boutiques (LOT 4.1)", () => {
     });
   });
 
-  describe("T10 — contenu des exports (fuite de données)", () => {
+  describe("T10 : contenu des exports (fuite de données)", () => {
     it("sales.xlsx filtré boutique A : pas de code ni CA boutique B", async () => {
       const { status, body } = await fetchBinary(
         app,

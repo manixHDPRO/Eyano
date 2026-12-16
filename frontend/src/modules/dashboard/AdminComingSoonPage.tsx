@@ -27,7 +27,7 @@ export function AdminComingSoonPage() {
 
       <div className="rounded-panel border border-dashed border-line-strong bg-gradient-to-br from-slate-50 to-white p-8 text-center">
         <p className="text-xs font-semibold text-fg-muted">
-          Palier {item.palier ?? "—"}
+          Palier {item.palier ?? "-"}
         </p>
         <p className="mt-3 text-lg font-medium text-fg-strong">En cours de conception</p>
         <p className="mx-auto mt-2 max-w-md text-sm text-fg-subtle">

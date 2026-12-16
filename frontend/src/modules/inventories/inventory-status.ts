@@ -53,10 +53,10 @@ export function locationLabel(item: {
   store: { name: string; code: string } | null;
 }): string {
   if (item.scopeType === "WAREHOUSE" && item.warehouse) {
-    return `Entrepôt central — ${item.warehouse.name}`;
+    return `Entrepôt central · ${item.warehouse.name}`;
   }
   if (item.store) {
-    return `Boutique ${item.store.code} — ${item.store.name}`;
+    return `Boutique ${item.store.code} · ${item.store.name}`;
   }
   return "Lieu non défini";
 }

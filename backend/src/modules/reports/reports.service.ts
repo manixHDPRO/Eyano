@@ -368,7 +368,7 @@ export class ReportsService {
         throw new ApiException("STORE_NOT_FOUND", "Boutique introuvable ou hors périmètre.", HttpStatus.NOT_FOUND);
       }
       store = found;
-      scopeLabel = `${found.code} — ${found.name}`;
+      scopeLabel = `${found.code} · ${found.name}`;
     }
 
     const completedAt = buildCompletedAtFilter(query.from, query.to);

@@ -3,7 +3,7 @@ export const DEFAULT_ENCAISSEMENT_CDF_PER_USD = 24_000;
 export const DEFAULT_DECAISSEMENT_CDF_PER_USD = 22_500;
 
 export function formatCdfPerUsd(rate: number): string {
-  return Number.isFinite(rate) ? rate.toLocaleString("fr-FR") : "—";
+  return Number.isFinite(rate) ? rate.toLocaleString("fr-FR") : "-";
 }
 
 export function formatUsdEqualsCdf(encaissementRate: number): string {

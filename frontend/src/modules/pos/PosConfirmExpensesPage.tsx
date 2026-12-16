@@ -52,7 +52,7 @@ export function PosConfirmExpensesPage() {
       await queryClient.invalidateQueries({ queryKey: ["notifications"] });
       pushToast({
         tone: "success",
-        message: `Sortie confirmée — dépense ${detail.reference} imputée au tiroir.`,
+        message: `Sortie confirmée : dépense ${detail.reference} imputée au tiroir.`,
       });
     },
     onError: (error) =>
@@ -114,7 +114,7 @@ export function PosConfirmExpensesPage() {
                 <tr key={expense.id}>
                   <td className="px-4 py-3 font-mono font-semibold text-fg-strong">{expense.reference}</td>
                   <td className="px-4 py-3 text-fg">
-                    {expense.cashRegister ? `${expense.cashRegister.code} — ${expense.cashRegister.name}` : "—"}
+                    {expense.cashRegister ? `${expense.cashRegister.code} · ${expense.cashRegister.name}` : "-"}
                   </td>
                   <td className="px-4 py-3 text-fg">{expenseCategoryLabel(expense.category)}</td>
                   <td className="px-4 py-3 text-right font-semibold tabular-nums text-fg-strong">

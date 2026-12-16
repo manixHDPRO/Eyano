@@ -1,7 +1,7 @@
-/** Polling hors WebSocket — listes / tableaux de bord (ms). */
+/** Polling hors WebSocket : listes et tableaux de bord (ms). */
 export const LIVE_SYNC_INTERVAL_MS = 3_000;
 
-/** Polling hors WebSocket — caisse et alertes (ms). */
+/** Polling hors WebSocket : caisse et alertes (ms). */
 export const LIVE_SYNC_POS_INTERVAL_MS = 2_000;
 
 /** Filet de sécurité quand le socket est connecté (ms). */

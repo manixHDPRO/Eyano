@@ -564,5 +564,5 @@ function StatCard({
   // Indicateur du design system : une cellule de MetricStrip.
   const metricTone =
     tone === "danger" ? "danger" : tone === "warning" || tone === "warn" ? "warn" : emphasize || accent || tone === "success" ? "success" : "default";
-  return <Metric label={label} value={value ?? "—"} hint={hint} tone={metricTone} />;
+  return <Metric label={label} value={value ?? "-"} hint={hint} tone={metricTone} />;
 }

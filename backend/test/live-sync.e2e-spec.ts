@@ -295,7 +295,7 @@ describe("Live Sync Socket.IO (e2e)", () => {
         expect(payload).not.toHaveProperty("storeId");
         expect(Object.keys(payload).sort()).toEqual(["at", "keys"].sort());
       }
-      /** Comportement actuel : émission globale — les deux caissiers reçoivent la même invalidation. */
+      /** Comportement actuel : émission globale : les deux caissiers reçoivent la même invalidation. */
       expect(payloadA.keys).toEqual(payloadB.keys);
     } finally {
       socketA.close();

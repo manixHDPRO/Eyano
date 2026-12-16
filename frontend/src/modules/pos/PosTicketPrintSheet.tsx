@@ -4,7 +4,7 @@ import type { SaleDetail } from "../../lib/api/types";
 import { PAYMENT_METHOD_LABELS } from "./pos-payments";
 import { printCdf, printUsd } from "./pos-ticket-print-format";
 
-/** Contenu réservé à l'impression thermique — ne pas réutiliser dans l'aperçu modal. */
+/** Contenu réservé à l'impression thermique : ne pas réutiliser dans l'aperçu modal. */
 export function PosTicketPrintSheet({ sale }: { sale: SaleDetail }) {
   const { documentImageSrc } = useBranding();
   const header = sale.store.receiptHeader?.trim() || sale.store.name;

@@ -208,7 +208,7 @@ export function CashRemittanceDetailPage() {
                 {remittance.lines.map((line) => (
                   <tr key={line.id} className="border-t border-line">
                     <td className="px-4 py-2">
-                      {line.store.code} — {line.store.name}
+                      {line.store.code} · {line.store.name}
                     </td>
                     <td className="px-4 py-2">{line.cashRegister.code}</td>
                     <td className="px-4 py-2 font-mono text-xs">
@@ -248,7 +248,7 @@ export function CashRemittanceDetailPage() {
                     <td className="px-4 py-2 font-mono text-xs">
                       {expense.currency === "USD" ? formatUsd(expense.amount) : formatCdf(expense.amount)}
                     </td>
-                    <td className="px-4 py-2 text-fg-muted">{expense.description || "—"}</td>
+                    <td className="px-4 py-2 text-fg-muted">{expense.description || "-"}</td>
                   </tr>
                 ))}
                 {remittance.expenses.length === 0 ? (
@@ -282,7 +282,7 @@ export function CashRemittanceDetailPage() {
                   <span className="font-mono font-medium text-fg-strong">
                     {vaultQuery.data
                       ? `${formatUsd(vaultQuery.data.balanceUsd)} / ${formatCdf(vaultQuery.data.balanceCdf)}`
-                      : "—"}
+                      : "-"}
                   </span>
                 </p>
               )}

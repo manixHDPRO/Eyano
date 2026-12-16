@@ -1,3 +1,4 @@
+import { HelpLink } from "../../components/HelpLink";
 import { useQuery } from "@tanstack/react-query";
 import { POS_BAR_SLOT_ID } from "../../modules/pos/pos-bar";
 import { Link, Outlet } from "react-router-dom";
@@ -114,6 +115,7 @@ export function PosLayout() {
           >
             1 USD = <strong className="font-semibold text-nav-strong">{formatCdfPerUsd(enc)}</strong> CDF
           </p>
+          <HelpLink space="pos" tone="nav" />
           <Link
             to={bellHref}
             className="ey-press relative grid size-10 shrink-0 place-items-center rounded-control border border-nav-line text-nav-fg hover:bg-nav-hover hover:text-nav-strong"

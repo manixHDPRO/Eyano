@@ -20,7 +20,7 @@ type DraftLine = { productId: string; quantity: number };
 
 function formatStoreLabel(store: { name: string; code: string; city: string | null }): string {
   const locality = store.city?.trim();
-  return locality ? `${store.name} — ${locality} (${store.code})` : `${store.name} (${store.code})`;
+  return locality ? `${store.name} · ${locality} (${store.code})` : `${store.name} (${store.code})`;
 }
 
 export function TransferCreateModal({ onClose, onCreated, busy, setBusy, onError }: TransferCreateModalProps) {

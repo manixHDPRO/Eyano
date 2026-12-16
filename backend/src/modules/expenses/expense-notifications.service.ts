@@ -27,7 +27,7 @@ export class ExpenseNotificationsService {
       data: {
         type: NotificationType.EXPENSE_DRAWER_PENDING,
         severity: NotificationSeverity.WARNING,
-        title: `Dépense tiroir à confirmer — ${input.reference}`,
+        title: `Dépense tiroir à confirmer : ${input.reference}`,
         body: `${input.amountLabel} sur ${input.registerLabel} (saisie par ${input.createdByName}). Confirmez la sortie d’espèces en caisse.`,
         entityType: "Expense",
         entityId: input.expenseId,

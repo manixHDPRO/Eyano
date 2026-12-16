@@ -33,8 +33,8 @@ export function stockAlertTone(status: StockAlertStatus): "success" | "warning" 
 export function movementTypeLabel(type: string): string {
   const map: Record<string, string> = {
     GOODS_RECEIPT: "Réception fournisseur",
-    TRANSFER_OUT: "Transfert — sortie",
-    TRANSFER_IN: "Transfert — entrée",
+    TRANSFER_OUT: "Transfert sortant",
+    TRANSFER_IN: "Transfert entrant",
     SALE: "Vente",
     SALE_REVERSAL: "Annulation vente",
     INTERNAL_ISSUE: "Sortie interne",
@@ -51,5 +51,5 @@ export function locationLabel(level: { warehouse: { code: string; name: string }
   if (level.store) {
     return `Boutique ${level.store.code}`;
   }
-  return "—";
+  return "-";
 }

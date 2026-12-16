@@ -82,8 +82,8 @@ export function SuppliersListPage() {
             </select>
           </label>
           <p className="text-[0.8125rem] text-fg-muted tabular-nums md:ml-auto">
-            <span className="font-semibold text-fg-strong">{query.data?.stats.active ?? "—"}</span> en service,{" "}
-            <span className="font-semibold text-fg-strong">{query.data?.stats.inactive ?? "—"}</span> hors service
+            <span className="font-semibold text-fg-strong">{query.data?.stats.active ?? "-"}</span> en service,{" "}
+            <span className="font-semibold text-fg-strong">{query.data?.stats.inactive ?? "-"}</span> hors service
           </p>
         </div>
 
@@ -114,8 +114,8 @@ export function SuppliersListPage() {
                         </Link>
                       </td>
                       <td className="text-fg-muted">
-                        <span className="block">{supplier.phone ?? "—"}</span>
-                        <span className="block text-xs">{supplier.email ?? "—"}</span>
+                        <span className="block">{supplier.phone ?? "-"}</span>
+                        <span className="block text-xs">{supplier.email ?? "-"}</span>
                       </td>
                       <td className="is-num">{supplier.receiptCount}</td>
                       <td>

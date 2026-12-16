@@ -94,7 +94,7 @@ export function TopSellingProductsPage() {
         }
       />
 
-      <h1 className="sr-only">Top ventes par quantité — boutique</h1>
+      <h1 className="sr-only">Top ventes par quantité par boutique</h1>
 
       <div className="flex flex-wrap items-end gap-4 rounded-panel border border-line bg-surface p-4">
         <div>
@@ -125,10 +125,10 @@ export function TopSellingProductsPage() {
             onChange={(event) => setStoreId(event.target.value)}
             required
           >
-            <option value="">— Sélectionner —</option>
+            <option value="">Sélectionner…</option>
             {storeOptions.map((store) => (
               <option key={store.id} value={store.id}>
-                {store.code} — {store.name}
+                {store.code} · {store.name}
               </option>
             ))}
           </select>
@@ -162,7 +162,7 @@ export function TopSellingProductsPage() {
         <article className="rounded-panel border border-line bg-surface">
           <div className="border-b border-line px-5 py-3.5">
             <h2 className="text-base font-semibold text-fg-strong">
-              {reportQuery.data.store.code} — {reportQuery.data.store.name}
+              {reportQuery.data.store.code} · {reportQuery.data.store.name}
             </h2>
             <p className="mt-0.5 text-xs text-fg-muted">
               {items.length.toLocaleString("fr-FR")} produit{items.length > 1 ? "s" : ""} ·{" "}

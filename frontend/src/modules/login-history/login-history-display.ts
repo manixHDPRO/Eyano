@@ -38,10 +38,10 @@ export function formatLoginWhen(iso: string): string {
 export function parseClientHint(userAgent: string | null): { browser: string; os: string } {
   const parsed = parseUserAgent(userAgent);
   if (!parsed) {
-    return { browser: "—", os: "—" };
+    return { browser: "-", os: "-" };
   }
   if (parsed.kind === "app" || parsed.kind === "tool") {
-    return { browser: deviceKindLabel(parsed.kind), os: parsed.os ?? "—" };
+    return { browser: deviceKindLabel(parsed.kind), os: parsed.os ?? "-" };
   }
   return { browser: parsed.browser ?? "Navigateur", os: parsed.os ?? "Système" };
 }

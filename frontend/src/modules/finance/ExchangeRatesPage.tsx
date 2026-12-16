@@ -173,9 +173,9 @@ export function ExchangeRatesPage() {
                       {row.encaissementRate.toLocaleString("fr-FR")} CDF
                     </td>
                     <td className="py-2 text-right tabular-nums">
-                      {row.decaissementRate != null ? `${row.decaissementRate.toLocaleString("fr-FR")} CDF` : "—"}
+                      {row.decaissementRate != null ? `${row.decaissementRate.toLocaleString("fr-FR")} CDF` : "-"}
                     </td>
-                    <td className="py-2 pl-3 text-fg-muted">{row.note?.trim() || "—"}</td>
+                    <td className="py-2 pl-3 text-fg-muted">{row.note?.trim() || "-"}</td>
                   </tr>
                 ))}
                 {!revisionsQuery.isLoading && revisionRows.length === 0 ? (

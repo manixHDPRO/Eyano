@@ -259,7 +259,7 @@ export class DashboardService {
         currency: row.currency,
         amountUsdEquivalent: row.amountUsdEquivalent,
         spentAt: row.spentAt,
-        locationName: row.store?.name ?? row.warehouse?.name ?? "—",
+        locationName: row.store?.name ?? row.warehouse?.name ?? "-",
         fromCashDrawer: row.fromCashDrawer,
         createdByName: row.createdByName,
       })),

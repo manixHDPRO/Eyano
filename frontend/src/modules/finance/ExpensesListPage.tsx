@@ -103,21 +103,21 @@ export function ExpensesListPage() {
       />
 
       <MetricStrip>
-        <Kpi label="Dépenses aujourd’hui" value={String(summary?.todayCount ?? "—")} hint="Pièces enregistrées" />
+        <Kpi label="Dépenses aujourd’hui" value={String(summary?.todayCount ?? "-")} hint="Pièces enregistrées" />
         <Kpi
           label="Montant du jour (USD eq.)"
-          value={summary ? formatUsd(summary.todayAmountUsd) : "—"}
+          value={summary ? formatUsd(summary.todayAmountUsd) : "-"}
           hint="Taux décaissement"
           emphasize
         />
         <Kpi
           label="Prélevées tiroir (jour)"
-          value={summary ? formatUsd(summary.drawerTodayUsd) : "—"}
+          value={summary ? formatUsd(summary.drawerTodayUsd) : "-"}
           hint="Liées à une session ouverte"
         />
         <Kpi
           label="Cumul mois (USD eq.)"
-          value={summary ? formatUsd(summary.monthAmountUsd) : "—"}
+          value={summary ? formatUsd(summary.monthAmountUsd) : "-"}
           hint={
             summary?.decaissementRate
               ? `Taux décaissement ${Math.round(summary.decaissementRate)} CDF/USD`
@@ -128,7 +128,7 @@ export function ExpensesListPage() {
 
       {summary && summary.pendingCashierToday > 0 ? (
         <Alert tone="info">
-          {summary.pendingCashierToday} dépense(s) tiroir en attente de confirmation caissière aujourd’hui — le solde
+          {summary.pendingCashierToday} dépense(s) tiroir en attente de confirmation caissière aujourd’hui : le solde
           théorique n’est impacté qu’après confirmation sur la caisse.
         </Alert>
       ) : null}
@@ -210,7 +210,7 @@ export function ExpensesListPage() {
                 }}
                 className={filterInputClassName}
               >
-                <option value="">—</option>
+                <option value="">-</option>
                 <option value="USD">USD</option>
                 <option value="CDF">CDF</option>
               </select>
@@ -353,7 +353,7 @@ function ExpenseRow({ row }: { row: ExpenseListItem }) {
       </td>
       <td className="px-4 py-3 text-fg-muted">{row.createdByName}</td>
       <td className="px-4 py-3">
-        {row.receiptUrl ? <ExpenseReceiptViewButton expenseId={row.id} /> : <span className="text-fg-subtle">—</span>}
+        {row.receiptUrl ? <ExpenseReceiptViewButton expenseId={row.id} /> : <span className="text-fg-subtle">-</span>}
       </td>
     </tr>
   );
@@ -411,7 +411,7 @@ function Kpi({
   // Indicateur du design system : une cellule de MetricStrip.
   const metricTone =
     tone === "danger" ? "danger" : tone === "warning" || tone === "warn" ? "warn" : emphasize || accent || tone === "success" ? "success" : "default";
-  return <Metric label={label} value={value ?? "—"} hint={hint} tone={metricTone} />;
+  return <Metric label={label} value={value ?? "-"} hint={hint} tone={metricTone} />;
 }
 function computeSpentRange(period: PeriodPreset): { from?: string; to?: string } {
   if (period === "all") {

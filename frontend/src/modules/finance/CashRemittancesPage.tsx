@@ -133,7 +133,7 @@ export function CashRemittancesPage() {
                         <input type="checkbox" checked={checked} onChange={() => toggleSession(session)} />
                       </td>
                       <td className="px-3 py-2">
-                        {session.store.code} — {session.store.name}
+                        {session.store.code} · {session.store.name}
                       </td>
                       <td className="px-3 py-2">{session.cashRegister.code}</td>
                       <td className="px-3 py-2 font-mono text-xs">

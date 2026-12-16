@@ -1,6 +1,6 @@
 /**
- * Encodeur Code 128 subset B — motifs 11 bits (stop 13 bits).
- * Les payloads Eyano (EY + 6 chiffres) restent dans ASCII 32–126.
+ * Encodeur Code 128 subset B : motifs 11 bits (stop 13 bits).
+ * Les payloads Eyano (EY + 6 chiffres) restent dans ASCII 32 à 126.
  */
 
 const PATTERNS: readonly string[] = [

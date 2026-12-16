@@ -1,5 +1,5 @@
-// Eyano — schéma Prisma (palier 2)
-// Source : docs/ARCHITECTURE.md §3–§4. Aucune logique métier applicative ici.
+// Eyano : schéma Prisma (palier 2)
+// Source : docs/ARCHITECTURE.md §3 à §4. Aucune logique métier applicative ici.
 // UUID v7 : défaut SQL eyano_uuid_v7() (migration). Contraintes CHECK et
 // index uniques partiels : SQL de la migration initiale.
 

@@ -265,7 +265,7 @@ export function ReportsPage() {
                 <option value="">{canStores ? "Toutes les boutiques" : "Ma boutique"}</option>
                 {storeOptions.map((store) => (
                   <option key={store.id} value={store.id}>
-                    {store.code} — {store.name}
+                    {store.code} · {store.name}
                   </option>
                 ))}
               </select>
@@ -314,14 +314,14 @@ export function ReportsPage() {
 
           {data.exchangeRates.encaissementRate || data.exchangeRates.decaissementRate ? (
             <p className="text-xs text-fg-muted">
-              Taux actifs — encaissement{" "}
+              Taux actifs : encaissement{" "}
               <span className="font-mono font-medium text-fg">
-                {data.exchangeRates.encaissementRate ? `${formatCdfPerUsd(data.exchangeRates.encaissementRate)} CDF` : "—"}
+                {data.exchangeRates.encaissementRate ? `${formatCdfPerUsd(data.exchangeRates.encaissementRate)} CDF` : "-"}
               </span>
               {" · "}
               décaissement{" "}
               <span className="font-mono font-medium text-fg">
-                {data.exchangeRates.decaissementRate ? `${formatCdfPerUsd(data.exchangeRates.decaissementRate)} CDF` : "—"}
+                {data.exchangeRates.decaissementRate ? `${formatCdfPerUsd(data.exchangeRates.decaissementRate)} CDF` : "-"}
               </span>
               . Les dépenses CDF sont converties au taux décaissement.
             </p>
@@ -717,7 +717,7 @@ function KpiCard({
   // Indicateur du design system : une cellule de MetricStrip.
   const metricTone =
     tone === "danger" ? "danger" : tone === "warning" || tone === "warn" ? "warn" : emphasize || accent || tone === "success" ? "success" : "default";
-  return <Metric label={label} value={value ?? "—"} hint={hint} tone={metricTone} />;
+  return <Metric label={label} value={value ?? "-"} hint={hint} tone={metricTone} />;
 }
 function VarianceBadge({ usd, cdf }: { usd: number; cdf: number }) {
   const hasGap = Math.abs(usd) > 0.01 || Math.abs(cdf) > 0;

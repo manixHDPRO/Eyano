@@ -238,7 +238,7 @@ export function PurchaseOrderFromSalesPage() {
             <option value="">Toutes (périmètre)</option>
             {storeOptions.map((store) => (
               <option key={store.id} value={store.id}>
-                {store.code} — {store.name}
+                {store.code} · {store.name}
               </option>
             ))}
           </select>
@@ -268,7 +268,7 @@ export function PurchaseOrderFromSalesPage() {
               value={supplierId}
               onChange={(event) => setSupplierId(event.target.value)}
             >
-              <option value="">— Sélectionner —</option>
+              <option value="">Sélectionner…</option>
               {suppliers.map((supplier) => (
                 <option key={supplier.id} value={supplier.id}>
                   {supplier.name}

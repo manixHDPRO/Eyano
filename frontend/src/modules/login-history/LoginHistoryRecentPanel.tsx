@@ -37,7 +37,7 @@ export function LoginHistoryRecentPanel({ userId }: LoginHistoryRecentPanelProps
         <div>
           <p className="text-xs font-medium text-fg-muted">Connexions récentes</p>
           <p className="mt-1 text-sm text-fg-muted">
-            Tentatives enregistrées pour ce compte — succès et échecs avec IP et client.
+            Tentatives enregistrées pour ce compte : succès et échecs, avec adresse IP et appareil.
           </p>
         </div>
         <Link to={`/admin/login-history?userId=${encodeURIComponent(userId)}`} className={ghostLinkClassName}>

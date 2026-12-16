@@ -651,7 +651,7 @@ export class CashVaultService {
             createdById: actor.id,
             remittanceId,
             remittanceExpenseId: expense.id,
-            note: `Dépense agent ${dto.category} — ${remittance.number}`,
+            note: `Dépense agent ${dto.category} · ${remittance.number}`,
           },
         });
       }

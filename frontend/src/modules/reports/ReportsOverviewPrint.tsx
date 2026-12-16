@@ -438,7 +438,7 @@ function varianceTone(usd: number, cdf: number): "positive" | "negative" | "neut
 }
 
 function share(part: number, total: number): string {
-  if (total <= 0) return "—";
+  if (total <= 0) return "-";
   return `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format((part / total) * 100)} %`;
 }
 
@@ -453,6 +453,6 @@ function ratesLabel(data: ReportsOverview): string {
   const enc = data.exchangeRates.encaissementRate;
   const dec = data.exchangeRates.decaissementRate;
   if (enc == null && dec == null) return "Non renseignés";
-  const fmt = (rate: number | null) => (rate == null ? "—" : `${formatCdfPerUsd(rate)} CDF`);
+  const fmt = (rate: number | null) => (rate == null ? "-" : `${formatCdfPerUsd(rate)} CDF`);
   return `Encaissement ${fmt(enc)}, décaissement ${fmt(dec)}`;
 }

@@ -71,7 +71,7 @@ async function waitForStableNoConnection(socket: Socket): Promise<void> {
   expect(socket.connected).toBe(false);
 }
 
-describe("Live Sync — révocation WebSocket (LOT 3)", () => {
+describe("Live Sync : révocation WebSocket (LOT 3)", () => {
   jest.setTimeout(90_000);
   let app: INestApplication;
   let port: number;
@@ -154,7 +154,7 @@ describe("Live Sync — révocation WebSocket (LOT 3)", () => {
     });
   }
 
-  it("T1 — désactivation admin : connexion WebSocket coupée", async () => {
+  it("T1 : désactivation admin : connexion WebSocket coupée", async () => {
     await restoreVictimActive();
     const token = await loginToken(app, victimEmail);
     const socket = openLiveSyncSocket(port, token);
@@ -174,7 +174,7 @@ describe("Live Sync — révocation WebSocket (LOT 3)", () => {
     }
   });
 
-  it("T2 — plusieurs connexions : toutes coupées à la désactivation", async () => {
+  it("T2 : plusieurs connexions : toutes coupées à la désactivation", async () => {
     await restoreVictimActive();
     const token = await loginToken(app, victimEmail);
     const socketA = openLiveSyncSocket(port, token);
@@ -196,7 +196,7 @@ describe("Live Sync — révocation WebSocket (LOT 3)", () => {
     }
   });
 
-  it("T3 — verrouillage automatique : connexions coupées", async () => {
+  it("T3 : verrouillage automatique : connexions coupées", async () => {
     await restoreVictimActive();
     const lockUser = await prisma.user.create({
       data: {
@@ -232,7 +232,7 @@ describe("Live Sync — révocation WebSocket (LOT 3)", () => {
     }
   });
 
-  it("T4 — utilisateur INACTIVE : reconnexion WebSocket refusée", async () => {
+  it("T4 : utilisateur INACTIVE : reconnexion WebSocket refusée", async () => {
     await restoreVictimActive();
     const token = await loginToken(app, victimEmail);
     await prisma.user.update({ where: { id: victimId }, data: { status: UserStatus.INACTIVE } });
@@ -245,7 +245,7 @@ describe("Live Sync — révocation WebSocket (LOT 3)", () => {
     }
   });
 
-  it("T5 — utilisateur LOCKED : reconnexion WebSocket refusée", async () => {
+  it("T5 : utilisateur LOCKED : reconnexion WebSocket refusée", async () => {
     await restoreVictimActive();
     const token = await loginToken(app, victimEmail);
     await prisma.user.update({
@@ -261,7 +261,7 @@ describe("Live Sync — révocation WebSocket (LOT 3)", () => {
     }
   });
 
-  it("T6 — les autres utilisateurs continuent de recevoir Live Sync", async () => {
+  it("T6 : les autres utilisateurs continuent de recevoir Live Sync", async () => {
     await restoreVictimActive();
     const observerToken = await loginToken(app, observerEmail);
     const victimToken = await loginToken(app, victimEmail);
@@ -296,7 +296,7 @@ describe("Live Sync — révocation WebSocket (LOT 3)", () => {
     }
   });
 
-  it("T7 — compte réactivé : nouvelle connexion WebSocket possible", async () => {
+  it("T7 : compte réactivé : nouvelle connexion WebSocket possible", async () => {
     await restoreVictimActive();
     const adminToken = await loginToken(app, adminEmail);
     await request(app.getHttpServer())
@@ -319,7 +319,7 @@ describe("Live Sync — révocation WebSocket (LOT 3)", () => {
     }
   });
 
-  it("T8 — diffusion pendant déconnexion forcée sans erreur serveur", async () => {
+  it("T8 : diffusion pendant déconnexion forcée sans erreur serveur", async () => {
     await restoreVictimActive();
     const token = await loginToken(app, victimEmail);
     const socket = openLiveSyncSocket(port, token);

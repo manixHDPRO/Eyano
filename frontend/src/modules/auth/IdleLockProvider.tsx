@@ -168,7 +168,7 @@ export function IdleLockProvider({ children }: IdleLockProviderProps) {
               <div className="space-y-1">
                 <h1 className="font-wide text-[1.75rem] leading-tight font-[650] tracking-[-0.01em] text-fg-strong sm:text-[2rem]">Session verrouillée</h1>
                 <p className="text-sm text-[var(--eyano-muted)]">
-                  {user.firstName} {user.lastName} —{" "}
+                  {user.firstName} {user.lastName},{" "}
                   {challengeToken
                     ? "saisissez le code de votre application d’authentification."
                     : "saisissez votre mot de passe pour continuer."}

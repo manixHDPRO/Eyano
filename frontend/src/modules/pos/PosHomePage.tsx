@@ -565,6 +565,10 @@ export function PosHomePage() {
           },
         ]
       : []),
+    {
+      title: "Aide",
+      items: [{ label: "Aide de la caisse", onSelect: () => navigate("/pos/aide?page=/pos") }],
+    },
   ];
 
   return (

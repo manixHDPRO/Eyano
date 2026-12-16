@@ -8,7 +8,7 @@ export const ARGON2ID_PARAMS = {
   hashLength: 32,
 } as const;
 
-/** Hash encodé d'un secret fictif — comparaison à durée constante si l'e-mail est inconnu. */
+/** Hash encodé d'un secret fictif : comparaison à durée constante si l'e-mail est inconnu. */
 export const DUMMY_ARGON2_HASH =
   "$argon2id$v=19$m=65536,t=3,p=1$njKEH/1ZZ8ZztWMxSRS24Q$x1tos8JxYq6+D+339Rr1qOcody7e6tQkkGNBK6U8tM8";
 

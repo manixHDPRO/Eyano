@@ -38,7 +38,7 @@ export function BarcodePrintJournal({ productId }: BarcodePrintJournalProps) {
           <li key={row.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-fg-strong">
-                {row.product.reference} — {row.product.name}
+                {row.product.reference} · {row.product.name}
               </p>
               <p className="mt-0.5 font-mono text-xs tracking-wider text-fg-muted">{row.barcode.code}</p>
               <p className="mt-1 text-xs text-fg-muted">

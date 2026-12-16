@@ -100,7 +100,7 @@ export function NotificationsCenterPage() {
     <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
       <PageHeader
         title="Centre de notifications"
-        description="Alertes stock (rupture et seuil), transferts, caisse, tarifs et opérations boutique — selon votre périmètre."
+        description="Alertes stock (rupture et seuil), transferts, caisse, tarifs et opérations boutique, selon votre périmètre."
         actions={
           <div className="flex flex-wrap gap-2">
             {canSettings ? (
@@ -152,7 +152,7 @@ export function NotificationsCenterPage() {
                 <option value="">Toutes (périmètre)</option>
                 {storeOptions.map((store) => (
                   <option key={store.id} value={store.id}>
-                    {store.code} — {store.name}
+                    {store.code} · {store.name}
                   </option>
                 ))}
               </select>

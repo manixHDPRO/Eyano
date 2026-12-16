@@ -158,7 +158,7 @@ export function InternalIssueCreateModal({ open, onClose }: InternalIssueCreateM
             {(locationsQuery.data?.items ?? []).map((option) => (
               <option key={locationKeyFromOption(option)} value={locationKeyFromOption(option)}>
                 {option.scopeType === "WAREHOUSE"
-                  ? `Entrepôt central — ${option.warehouse?.name}`
+                  ? `Entrepôt central · ${option.warehouse?.name}`
                   : option.store?.name}
               </option>
             ))}
@@ -184,7 +184,7 @@ export function InternalIssueCreateModal({ open, onClose }: InternalIssueCreateM
             ) : null}
             {(catalogQuery.data?.items ?? []).map((product) => (
               <option key={product.productId} value={product.productId}>
-                {product.reference} — {product.name} (disponible : {product.quantityAvailable})
+                {product.reference} · {product.name} (disponible : {product.quantityAvailable})
               </option>
             ))}
           </select>

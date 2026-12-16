@@ -103,7 +103,7 @@ export function SalesListPage() {
         </div>
         <Metric
           label="Ventes du jour"
-          value={summary ? summary.todayCount.toLocaleString("fr-FR") : "—"}
+          value={summary ? summary.todayCount.toLocaleString("fr-FR") : "-"}
           hint={
             summary && summary.todayCount > 0
               ? `Panier moyen ${formatUsd((summary.todayTotalUsd ?? 0) / summary.todayCount)}`
@@ -112,7 +112,7 @@ export function SalesListPage() {
         />
         <Metric
           label="Ventes annulées"
-          value={summary ? String(summary.voidedCount) : "—"}
+          value={summary ? String(summary.voidedCount) : "-"}
           tone={summary && summary.voidedCount > 0 ? "danger" : "default"}
           hint="Toutes périodes, hors chiffre d’affaires"
         />
@@ -177,7 +177,7 @@ export function SalesListPage() {
               <option value="">Toutes les boutiques</option>
               {storeOptions.map((store) => (
                 <option key={store.id} value={store.id}>
-                  {store.code} — {store.name}
+                  {store.code} · {store.name}
                 </option>
               ))}
             </select>

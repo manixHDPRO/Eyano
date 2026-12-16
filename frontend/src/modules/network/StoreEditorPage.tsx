@@ -209,7 +209,7 @@ export function StoreEditorPage() {
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <span className="rounded-control border border-line bg-sunken px-2 py-0.5 font-mono text-xs text-fg-muted">
-                {code || storeQuery.data?.code || "—"}
+                {code || storeQuery.data?.code || "-"}
               </span>
               <StatusBadge label={referentialStatusLabel(status)} tone={referentialStatusTone(status)} compact />
               {storeQuery.data ? (
@@ -300,7 +300,7 @@ export function StoreEditorPage() {
                     value={receiptHeader}
                     onChange={(event) => setReceiptHeader(event.target.value)}
                     className={compactTextareaClassName}
-                    placeholder="EYANO — Boutique Gombe"
+                    placeholder="EYANO Boutique Gombe"
                   />
                 </FormField>
                 <FormField label="Pied de ticket">
@@ -335,7 +335,7 @@ export function StoreEditorPage() {
           <h2 className="text-sm font-semibold text-danger">Suppression définitive</h2>
           <p className="mt-1 max-w-2xl text-xs leading-relaxed text-danger">
             La boutique ne doit avoir aucune vente, session de caisse, transfert, dépense, inventaire, mouvement de
-            stock ni recouvrement — sinon désactivez-la plutôt que de la supprimer.
+            stock ni recouvrement. Sinon, désactivez-la plutôt que de la supprimer.
           </p>
           <Button
             type="button"
@@ -347,7 +347,7 @@ export function StoreEditorPage() {
                 const label = storeQuery.data?.code ?? code;
                 const accepted = await confirm({
                   title: "Supprimer la boutique",
-                  message: `Supprimer définitivement la boutique « ${label} — ${name || storeQuery.data?.name} » ? Les caisses et affectations agents seront effacées. Action irréversible.`,
+                  message: `Supprimer définitivement la boutique « ${label} · ${name || storeQuery.data?.name} » ? Les caisses et affectations agents seront effacées. Action irréversible.`,
                   confirmLabel: "Supprimer",
                   tone: "danger",
                 });
@@ -433,7 +433,7 @@ function CashRegistersPanel({
       </div>
 
       {registers.length === 0 ? (
-        <p className="px-5 py-10 text-center text-sm text-fg-muted">Aucune caisse — ajoutez le premier terminal.</p>
+        <p className="px-5 py-10 text-center text-sm text-fg-muted">Aucune caisse. Ajoutez le premier terminal.</p>
       ) : (
         <ul className="divide-y divide-line">
           {registers.map((register) => {

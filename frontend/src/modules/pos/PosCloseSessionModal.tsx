@@ -78,7 +78,7 @@ export function PosCloseSessionModal({ session, onConfirm, onClose, busy }: PosC
             Clôture de caisse
           </h2>
           <p className="mt-1 text-xs text-fg-muted">
-            {session.store.name} — {session.cashRegister.code} · comparez le comptage physique au solde théorique.
+            {session.store.name} · {session.cashRegister.code} · comparez le comptage physique au solde théorique.
           </p>
         </header>
 

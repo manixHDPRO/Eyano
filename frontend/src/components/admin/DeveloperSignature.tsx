@@ -1,7 +1,9 @@
 /** Signature du développeur, en pied de la barre de menu gauche. */
-const DEVELOPER_NAME = "Ir MANIX MAYINDA";
-const DEVELOPER_PHONE = "+243 823620874";
-const DEVELOPER_EMAIL = "manixmayinda11@gmail.com";
+import { DEVELOPER_CONTACT } from "./developer-contact";
+
+const DEVELOPER_NAME = DEVELOPER_CONTACT.name;
+const DEVELOPER_PHONE = DEVELOPER_CONTACT.phone;
+const DEVELOPER_EMAIL = DEVELOPER_CONTACT.email;
 
 type DeveloperSignatureProps = {
   /** « nav » : couleurs du menu (thèmes) ; « atelier » : menu atelier, toujours foncé. */

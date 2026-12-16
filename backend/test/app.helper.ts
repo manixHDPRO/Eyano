@@ -22,7 +22,7 @@ export async function createApp(): Promise<INestApplication> {
   return bootstrapNestApp({ webSockets: false });
 }
 
-/** Écoute TCP (port éphémère) — requis pour socket.io-client en e2e. */
+/** Écoute TCP (port éphémère) : requis pour socket.io-client en e2e. */
 export async function createListeningApp(): Promise<INestApplication> {
   const app = await bootstrapNestApp({ webSockets: true });
   await app.listen(0, "127.0.0.1");
@@ -32,7 +32,7 @@ export async function createListeningApp(): Promise<INestApplication> {
 export function listeningPort(app: INestApplication): number {
   const address = app.getHttpServer().address();
   if (!address || typeof address === "string") {
-    throw new Error("Adresse du serveur e2e indisponible — utiliser createListeningApp().");
+    throw new Error("Adresse du serveur e2e indisponible : utiliser createListeningApp().");
   }
   return address.port;
 }

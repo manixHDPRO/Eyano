@@ -3,7 +3,7 @@
  * avant le palier 9 (cache sur la fiche sans lignes historiques ouvertes).
  *
  * Usage : npm run prisma:backfill-pricing
- * (exige DATABASE_URL ; idempotent — ne touche pas aux produits déjà conformes).
+ * (exige DATABASE_URL ; idempotent : ne touche pas aux produits déjà conformes).
  */
 import "dotenv/config";
 import { CurrencyCode, PrismaClient } from "@prisma/client";
@@ -49,7 +49,7 @@ async function main(): Promise<void> {
           createdPrices += 1;
         } else {
           console.warn(
-            `[backfill] ${product.reference} : prix historisés mais aucune ligne ouverte — intervention manuelle requise.`,
+            `[backfill] ${product.reference} : prix historisés mais aucune ligne ouverte : intervention manuelle requise.`,
           );
         }
       }
@@ -72,7 +72,7 @@ async function main(): Promise<void> {
           createdDiscounts += 1;
         } else {
           console.warn(
-            `[backfill] ${product.reference} : remises historisées mais aucune ligne ouverte — intervention manuelle requise.`,
+            `[backfill] ${product.reference} : remises historisées mais aucune ligne ouverte : intervention manuelle requise.`,
           );
         }
       }

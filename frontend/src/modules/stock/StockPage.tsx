@@ -122,7 +122,7 @@ export function StockPage() {
         tone: data.discrepancyCount === 0 ? "success" : "info",
         message:
           data.discrepancyCount === 0
-            ? `Réconciliation OK — ${data.checked} lignes vérifiées.`
+            ? `Réconciliation réussie : ${data.checked} lignes vérifiées.`
             : `${data.discrepancyCount} écart(s) journalisé(s) sur ${data.checked} lignes.`,
       });
     },
@@ -134,10 +134,10 @@ export function StockPage() {
   const summary = summaryQuery.data;
   const kpiCards = useMemo(
     () => [
-      { label: "Lignes de solde", value: summary?.totalLevels ?? "—", tone: "default" as const, hint: "Articles suivis par lieu" },
-      { label: "Confortables", value: summary?.ok ?? "—", tone: "success" as const, hint: "Au-dessus du seuil d’alerte" },
-      { label: "Sous le seuil", value: summary?.low ?? "—", tone: "warn" as const, hint: "À réapprovisionner" },
-      { label: "Ruptures", value: summary?.stockout ?? "—", tone: "danger" as const, hint: "Stock disponible nul" },
+      { label: "Lignes de solde", value: summary?.totalLevels ?? "-", tone: "default" as const, hint: "Articles suivis par lieu" },
+      { label: "Confortables", value: summary?.ok ?? "-", tone: "success" as const, hint: "Au-dessus du seuil d’alerte" },
+      { label: "Sous le seuil", value: summary?.low ?? "-", tone: "warn" as const, hint: "À réapprovisionner" },
+      { label: "Ruptures", value: summary?.stockout ?? "-", tone: "danger" as const, hint: "Stock disponible nul" },
     ],
     [summary],
   );
@@ -187,7 +187,7 @@ export function StockPage() {
         <section className="rounded-panel border border-line bg-surface p-5">
           <h2 className="text-[1.0625rem] font-[650] text-fg-strong">Ajustement manuel</h2>
           <p className="mt-1 text-sm text-fg-muted">
-            Réservé à <span className="font-mono text-xs">stock.adjust</span> — trace audit + mouvement{" "}
+            Réservé à <span className="font-mono text-xs">stock.adjust</span>, avec trace d’audit et mouvement{" "}
             <span className="font-mono text-xs">MANUAL_ADJUSTMENT</span>.
           </p>
           <form
@@ -240,12 +240,12 @@ export function StockPage() {
                         className="flex w-full justify-between gap-2 px-3 py-2 text-left hover:bg-wash"
                         onClick={() => {
                           setAdjustProductId(product.id);
-                          setAdjustProductLabel(`${product.reference} — ${product.name}`);
+                          setAdjustProductLabel(`${product.reference} · ${product.name}`);
                           setAdjustProductSearch("");
                         }}
                       >
                         <span>
-                          <span className="font-mono text-fg-subtle">{product.reference}</span> — {product.name}
+                          <span className="font-mono text-fg-subtle">{product.reference}</span> · {product.name}
                         </span>
                       </button>
                     </li>
@@ -274,10 +274,10 @@ export function StockPage() {
                 }}
                 className={inputClassName}
               >
-                <option value="">—</option>
+                <option value="">-</option>
                 {(warehousesQuery.data?.items ?? []).map((wh) => (
                   <option key={wh.id} value={wh.id}>
-                    {wh.code} — {wh.name}
+                    {wh.code} · {wh.name}
                   </option>
                 ))}
               </select>
@@ -292,10 +292,10 @@ export function StockPage() {
                 }}
                 className={inputClassName}
               >
-                <option value="">—</option>
+                <option value="">-</option>
                 {(storesQuery.data?.items ?? []).map((store) => (
                   <option key={store.id} value={store.id}>
-                    {store.code} — {store.name}
+                    {store.code} · {store.name}
                   </option>
                 ))}
               </select>
@@ -482,8 +482,8 @@ export function StockPage() {
                   <option value="">Tous</option>
                   <option value="GOODS_RECEIPT">Réception fournisseur</option>
                   <option value="MANUAL_ADJUSTMENT">Ajustement manuel</option>
-                  <option value="TRANSFER_IN">Transfert — entrée</option>
-                  <option value="TRANSFER_OUT">Transfert — sortie</option>
+                  <option value="TRANSFER_IN">Transfert entrant</option>
+                  <option value="TRANSFER_OUT">Transfert sortant</option>
                   <option value="SALE">Vente</option>
                   <option value="SALE_REVERSAL">Annulation vente</option>
                   <option value="INTERNAL_ISSUE">Sortie interne</option>

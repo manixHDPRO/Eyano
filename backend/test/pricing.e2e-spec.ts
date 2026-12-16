@@ -63,7 +63,7 @@ describe("Prix et remises (palier 9)", () => {
       data: {
         code: `P9_CATALOG_${suffix}`.slice(0, 32),
         name: "Catalogue sans tarif",
-        description: "Test palier 9 — products.manage sans prices.update",
+        description: "Test palier 9 : products.manage sans prices.update",
         isSystem: false,
         rolePermissions: { create: { permissionId: productsManage.id } },
       },

@@ -5,6 +5,7 @@ import { AuthLayout } from "./layouts/AuthLayout";
 import { PosLayout } from "./layouts/PosLayout";
 import { ChangePasswordPage } from "../modules/auth/ChangePasswordPage";
 import { TwoFactorPage } from "../modules/auth/TwoFactorPage";
+import { HelpCenterPage } from "../modules/help/HelpCenterPage";
 import { TWO_FACTOR_PATH } from "../modules/auth/two-factor-paths";
 import { LoginPage } from "../modules/auth/LoginPage";
 import { RequireAdminAccess } from "../modules/auth/RequireAdminAccess";
@@ -74,6 +75,7 @@ export function AppRouter() {
           <Route element={<RequireAdminAccess />}>
             <Route element={<AdminLayout />}>
               <Route path="/admin" element={<AdminHomePage />} />
+              <Route path="/admin/aide" element={<HelpCenterPage space="admin" />} />
               <Route element={<AdministrationSectionLayout />}>
                 <Route path="/admin/administration" element={<AdministrationRedirect />} />
                 <Route path="/admin/presentation" element={<PresentationPage />} />
@@ -440,6 +442,7 @@ export function AppRouter() {
           </Route>
           <Route element={<PosLayout />}>
             <Route path="/pos" element={<PosHomePage />} />
+            <Route path="/pos/aide" element={<HelpCenterPage space="pos" />} />
             <Route
               path="/pos/receive-transfers"
               element={

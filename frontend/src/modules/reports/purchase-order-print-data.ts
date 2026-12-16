@@ -37,7 +37,7 @@ export function buildPurchaseOrderPrintPayload(
     scopeLabel: report.scopeLabel,
     basis: report.basis,
     supplierName,
-    warehouseLabel: `${report.warehouse.code} — ${report.warehouse.name}`,
+    warehouseLabel: `${report.warehouse.code} · ${report.warehouse.name}`,
     lines,
     totalOrderQty,
     totalOrderUsd,

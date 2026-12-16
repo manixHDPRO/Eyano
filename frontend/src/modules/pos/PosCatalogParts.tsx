@@ -209,7 +209,7 @@ export function PosProductListRow({ product, inCart, onAdd }: { product: PosCata
         )}
       </span>
       <span className="w-24 text-right text-sm font-bold text-fg-strong tabular-nums">
-        {product.isAuthorized ? formatUsd(product.finalPrice) : "—"}
+        {product.isAuthorized ? formatUsd(product.finalPrice) : "-"}
       </span>
     </button>
   );

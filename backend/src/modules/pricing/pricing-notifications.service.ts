@@ -20,7 +20,7 @@ export class PricingNotificationsService {
       data: {
         type: NotificationType.PRICE_CHANGED,
         severity: NotificationSeverity.INFO,
-        title: `Prix — ${input.reference}`,
+        title: `Prix : ${input.reference}`,
         body: `Le tarif de « ${input.name} » a été modifié.`,
         entityType: "Product",
         entityId: input.productId,
@@ -39,7 +39,7 @@ export class PricingNotificationsService {
       data: {
         type: NotificationType.DISCOUNT_CHANGED,
         severity: NotificationSeverity.INFO,
-        title: `Remise — ${input.reference}`,
+        title: `Remise : ${input.reference}`,
         body: `La remise de « ${input.name} » a été modifiée.`,
         entityType: "Product",
         entityId: input.productId,

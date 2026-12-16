@@ -144,7 +144,7 @@ describe("StoreScope PermissionsGuard (LOT 4.2 phase 2)", () => {
     await app.close();
   });
 
-  describe("access-demo — modes", () => {
+  describe("access-demo : modes", () => {
     it("cross-store-only : absent 200, interdit 403, malformé 400, autorisé 200", async () => {
       await request(app.getHttpServer())
         .get("/api/v1/access-demo/store-scope")

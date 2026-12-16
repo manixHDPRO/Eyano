@@ -29,10 +29,10 @@ export class InternalIssueNotificationsService {
         type: NotificationType.INTERNAL_ISSUE_PENDING,
         severity: NotificationSeverity.INFO,
         title: isStoreScope
-          ? `Sortie interne à confirmer — ${input.reference}`
-          : `Sortie interne à valider — ${input.reference}`,
+          ? `Sortie interne à confirmer : ${input.reference}`
+          : `Sortie interne à valider : ${input.reference}`,
         body: isStoreScope
-          ? `${input.quantity} × ${input.productLabel} (${input.locationLabel}) — confirmez en caisse avant validation centrale.`
+          ? `${input.quantity} × ${input.productLabel} (${input.locationLabel}). Confirmez en caisse avant la validation centrale.`
           : `${input.reference} (${input.locationLabel}) : ${input.quantity} × ${input.productLabel} en attente d’approbation centrale.`,
         entityType: "InternalStockIssue",
         entityId: input.issueId,

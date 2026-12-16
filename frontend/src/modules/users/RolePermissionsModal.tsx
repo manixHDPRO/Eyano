@@ -34,7 +34,7 @@ export function RolePermissionsModal({ role, onClose }: RolePermissionsModalProp
         className="flex max-h-[min(90vh,720px)] w-full max-w-2xl flex-col overflow-hidden rounded-panel border border-line bg-surface shadow-float"
       >
         <div id="role-permissions-title" className="sr-only">
-          Permissions — {role.name}
+          Permissions : {role.name}
         </div>
         <RolePermissionsForm
           role={role}

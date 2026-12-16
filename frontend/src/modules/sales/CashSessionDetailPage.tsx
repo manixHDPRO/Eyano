@@ -71,7 +71,7 @@ export function CashSessionDetailPage() {
   }
 
   const isOpen = session.status === "OPEN";
-  const registerTitle = `${session.cashRegister.code} — ${session.cashRegister.name}`;
+  const registerTitle = `${session.cashRegister.code} · ${session.cashRegister.name}`;
 
   return (
     <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">

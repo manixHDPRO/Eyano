@@ -38,7 +38,7 @@ async function readSalesSheet(buffer: Buffer): Promise<string[][]> {
   return rows;
 }
 
-describe("Reports — isolation boutique (LOT 4.2 phase 3.3)", () => {
+describe("Reports : isolation boutique (LOT 4.2 phase 3.3)", () => {
   jest.setTimeout(180_000);
 
   let app: INestApplication;

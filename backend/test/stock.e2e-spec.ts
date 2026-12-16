@@ -16,7 +16,7 @@ async function login(app: INestApplication, email: string): Promise<string> {
   return response.body.accessToken as string;
 }
 
-describe("Stock — soldes, mouvements, alertes (palier 12)", () => {
+describe("Stock : soldes, mouvements, alertes (palier 12)", () => {
   let app: INestApplication;
   let prisma: PrismaService;
   const suffix = `${Date.now()}`;

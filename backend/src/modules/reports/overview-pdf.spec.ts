@@ -60,7 +60,7 @@ async function imageCount(buffer: Buffer): Promise<number> {
   return images - masks;
 }
 
-describe("renderOverviewPdf — identité visuelle", () => {
+describe("renderOverviewPdf : identité visuelle", () => {
   it("sans marque configurée : PDF valide, nom par défaut, aucune image", async () => {
     const buffer = await renderOverviewPdf(data);
     const pdf = await PDFDocument.load(buffer);

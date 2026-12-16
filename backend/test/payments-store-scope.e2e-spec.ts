@@ -29,7 +29,7 @@ async function login(app: INestApplication, email: string): Promise<string> {
   return response.body.accessToken as string;
 }
 
-describe("Payments — isolation boutique (LOT 4.2 phase 3)", () => {
+describe("Payments : isolation boutique (LOT 4.2 phase 3)", () => {
   jest.setTimeout(180_000);
 
   let app: INestApplication;
@@ -80,7 +80,7 @@ describe("Payments — isolation boutique (LOT 4.2 phase 3)", () => {
       data: {
         code: `P3WM_${suffix}`.slice(0, 32),
         name: "P3 profil WM rapports (e2e)",
-        description: "Non global, sans boutique — équivalent périmètre WM pour paiements",
+        description: "Non global, sans boutique : équivalent périmètre WM pour paiements",
         isSystem: false,
         rolePermissions: { create: [{ permissionId: permReportsRead.id }] },
       },

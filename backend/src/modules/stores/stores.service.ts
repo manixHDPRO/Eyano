@@ -311,7 +311,7 @@ export class StoresService {
         });
         skipped.push({
           id,
-          code: row?.code ?? "—",
+          code: row?.code ?? "-",
           name: row?.name ?? "Boutique introuvable",
           reason,
         });

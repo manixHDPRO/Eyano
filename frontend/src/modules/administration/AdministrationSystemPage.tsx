@@ -75,7 +75,7 @@ export function AdministrationSystemPage() {
           <StatusBadge label={apiLabel} tone={apiTone} />
           {healthQuery.data?.database.status === "up" ? (
             <span className="text-sm text-fg-muted">
-              PostgreSQL — <span className="tabular-nums">{healthQuery.data.database.latencyMs ?? "—"} ms</span>
+              PostgreSQL : <span className="tabular-nums">{healthQuery.data.database.latencyMs ?? "-"} ms</span>
             </span>
           ) : healthQuery.data?.database.status === "down" ? (
             <span className="text-sm font-medium text-danger">Base de données injoignable</span>
@@ -138,7 +138,7 @@ function BackupStatusPanel({ backup, loading }: { backup: BackupStatusSnapshot |
       <p className="mt-1">
         {backup.lastSuccessAt
           ? new Date(backup.lastSuccessAt).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" })
-          : "—"}
+          : "-"}
         {backup.lastFile ? (
           <>
             {" "}

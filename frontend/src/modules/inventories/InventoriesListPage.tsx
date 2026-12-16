@@ -144,7 +144,7 @@ export function InventoriesListPage() {
               {(locationsQuery.data?.items ?? []).map((option) => (
                 <option key={locationKeyFromOption(option)} value={locationKeyFromOption(option)}>
                   {option.scopeType === "WAREHOUSE"
-                    ? `Entrepôt — ${option.warehouse?.name ?? option.warehouse?.code}`
+                    ? `Entrepôt · ${option.warehouse?.name ?? option.warehouse?.code}`
                     : option.store?.name}
                 </option>
               ))}
