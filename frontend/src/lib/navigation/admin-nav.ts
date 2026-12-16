@@ -386,6 +386,14 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         implemented: true,
         description: "Boutiques, entrepôt, identité, paramètres applicatifs, notifications et audit.",
       },
+      {
+        id: "help",
+        label: "Aide",
+        to: "/admin/aide",
+        permissions: [],
+        implemented: true,
+        description: "Guides pas à pas pour chaque page, recherche et contact.",
+      },
     ],
   },
 ];

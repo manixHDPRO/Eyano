@@ -10,6 +10,7 @@ import { usePresentation } from "../../modules/presentation/PresentationProvider
 import { AdminLiveSyncIndicator } from "./AdminLiveSyncIndicator";
 import { AdminStockAlertsBell } from "./AdminStockAlertsBell";
 import { EyanoLogo } from "../EyanoLogo";
+import { HelpLink } from "../HelpLink";
 import { SessionActions } from "../SessionActions";
 import { useAdminNav } from "../../lib/navigation/useAdminNav";
 import { CommandPalette } from "./CommandPalette";
@@ -85,6 +86,7 @@ export function AdminShellHeader({ onOpenMenu }: AdminShellHeaderProps) {
             1 USD = <strong className="font-semibold text-fg-strong">{formatCdfPerUsd(encRate)}</strong> CDF
           </p>
           <AdminLiveSyncIndicator />
+          <HelpLink space="admin" />
           <AdminStockAlertsBell />
           <SessionActions variant="cluster" onLight />
         </div>
