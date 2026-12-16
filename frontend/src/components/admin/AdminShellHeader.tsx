@@ -5,14 +5,12 @@ import { fetchCurrentExchangeRates } from "../../lib/api/exchange-rates";
 import { ADMIN_NAV_GROUPS, findNavItemByPath, listAdministrationNavItems } from "../../lib/navigation/admin-nav";
 import { DEFAULT_ENCAISSEMENT_CDF_PER_USD, formatCdfPerUsd } from "../../lib/money/exchange-rate-defaults";
 import { LIVE_SYNC_STALE_TIME_MS } from "../../lib/query/live-sync";
-import { hasPermission } from "../../lib/auth/permissions";
 import { useAuth } from "../../modules/auth/AuthProvider";
 import { usePresentation } from "../../modules/presentation/PresentationProvider";
 import { AdminLiveSyncIndicator } from "./AdminLiveSyncIndicator";
 import { AdminStockAlertsBell } from "./AdminStockAlertsBell";
 import { EyanoLogo } from "../EyanoLogo";
 import { SessionActions } from "../SessionActions";
-import { buttonClassName } from "../ui/button-styles";
 import { useAdminNav } from "../../lib/navigation/useAdminNav";
 import { CommandPalette } from "./CommandPalette";
 
@@ -36,9 +34,6 @@ export function AdminShellHeader({ onOpenMenu }: AdminShellHeaderProps) {
   const location = useLocation();
   const current = useMemo(() => findNavItemByPath(location.pathname), [location.pathname]);
   const section = current ? findSectionLabel(current.id) : null;
-  const canPos = hasPermission(user, "sales.create") || hasPermission(user, "cash.session");
-  // Le bouton caisse vit dans la barre latérale ; l'en-tête le reprend pour les menus sans colonne.
-  const showHeaderPos = canPos && location.pathname !== "/pos" && (menu === "top" || menu === "rail" || menu === "atelier");
 
   const ratesQuery = useQuery({
     queryKey: ["exchange-rates", "current"],
@@ -89,11 +84,6 @@ export function AdminShellHeader({ onOpenMenu }: AdminShellHeaderProps) {
           >
             1 USD = <strong className="font-semibold text-fg-strong">{formatCdfPerUsd(encRate)}</strong> CDF
           </p>
-          {showHeaderPos ? (
-            <Link to="/pos" className={buttonClassName({ variant: "signal", size: "sm", className: "hidden sm:inline-flex" })}>
-              Caisse POS
-            </Link>
-          ) : null}
           <AdminLiveSyncIndicator />
           <AdminStockAlertsBell />
           <SessionActions variant="cluster" onLight />

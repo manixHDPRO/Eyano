@@ -50,7 +50,6 @@ export function AdminHomePage() {
   const canReports = hasPermission(user, "reports.read");
   const canExpenses = hasPermission(user, "expenses.manage") || hasPermission(user, "reports.read");
   const canManageExpenses = hasPermission(user, "expenses.manage");
-  const canPos = hasPermission(user, "sales.create") || hasPermission(user, "cash.session");
 
   const dashboardQuery = useQuery({
     queryKey: ["admin-dashboard"],
@@ -99,11 +98,6 @@ export function AdminHomePage() {
           {canTransfers ? (
             <Link to="/admin/transfers" className={buttonClassName({ variant: "secondary" })}>
               Nouveau transfert
-            </Link>
-          ) : null}
-          {canPos ? (
-            <Link to="/pos" className={buttonClassName({ variant: "signal" })}>
-              Ouvrir la caisse POS
             </Link>
           ) : null}
         </div>

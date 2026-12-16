@@ -17,6 +17,7 @@ import {
   startTwoFactorSetup,
 } from "../../lib/api/auth";
 import { formatApiErrorMessage } from "../../lib/api/errors";
+import { canAccessAdmin } from "../../lib/navigation/admin-access";
 import type { TwoFactorSetup } from "../../lib/api/types";
 import { useBranding } from "../branding/BrandingProvider";
 import { useAuth } from "./AuthProvider";
@@ -100,15 +101,14 @@ export function TwoFactorPage() {
             <button type="button" onClick={() => void logout()} className="font-medium text-fg hover:text-fg-strong">
               Se déconnecter
             </button>
+          ) : canAccessAdmin(user) ? (
+            <Link to="/admin" className="font-medium text-fg hover:text-fg-strong">
+              Retour à l&apos;administration
+            </Link>
           ) : (
-            <>
-              <Link to="/admin" className="font-medium text-fg hover:text-fg-strong">
-                Retour à l&apos;administration
-              </Link>
-              <Link to="/pos" className="font-medium text-fg hover:text-fg-strong">
-                Caisse
-              </Link>
-            </>
+            <Link to="/pos" className="font-medium text-fg hover:text-fg-strong">
+              Retour à la caisse
+            </Link>
           )}
         </p>
       </div>

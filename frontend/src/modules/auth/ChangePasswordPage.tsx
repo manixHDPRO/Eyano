@@ -7,8 +7,11 @@ import { EyanoLogo } from "../../components/EyanoLogo";
 import { useToast } from "../../components/ui/Toast";
 import { changePassword } from "../../lib/api/auth";
 import { formatApiErrorMessage } from "../../lib/api/errors";
+import { canAccessAdmin } from "../../lib/navigation/admin-access";
+import { useAuth } from "./AuthProvider";
 
 export function ChangePasswordPage() {
+  const { user } = useAuth();
   const { pushToast } = useToast();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -83,13 +86,16 @@ export function ChangePasswordPage() {
         </form>
 
         <p className="mt-6 text-center text-xs text-fg-muted">
-          <Link to="/admin" className="font-medium text-fg hover:text-fg-strong">
-            Retour à l&apos;administration
-          </Link>
-          <span className="mx-2">·</span>
-          <Link to="/pos" className="font-medium text-fg hover:text-fg-strong">
-            Caisse
-          </Link>
+          {/* Comptes d'administration : retour à l'Admin seulement ; les autres retournent à la caisse. */}
+          {canAccessAdmin(user) ? (
+            <Link to="/admin" className="font-medium text-fg hover:text-fg-strong">
+              Retour à l&apos;administration
+            </Link>
+          ) : (
+            <Link to="/pos" className="font-medium text-fg hover:text-fg-strong">
+              Retour à la caisse
+            </Link>
+          )}
         </p>
       </PageCard>
     </div>

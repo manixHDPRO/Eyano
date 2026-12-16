@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Metric, MetricStrip } from "../../components/ui/Money";
 import { Link } from "react-router-dom";
 import { StatusBadge } from "../../components/StatusBadge";
-import { ghostLinkClassName, linkButtonClassName } from "../../components/ui/Button";
+import { ghostLinkClassName } from "../../components/ui/Button";
 import { Alert } from "../../components/ui/Alert";
 import { filterInputClassName, filterLabelClassName } from "../../components/ui/form-styles";
 import { PageHeader } from "../../components/ui/PageHeader";
@@ -55,9 +55,6 @@ export function CashSessionsListPage() {
           <div className="flex flex-wrap gap-2">
             <Link to="/admin/sales" className={ghostLinkClassName}>
               Historique ventes
-            </Link>
-            <Link to="/pos" className={linkButtonClassName}>
-              Ouvrir / clôturer (POS)
             </Link>
           </div>
         }
