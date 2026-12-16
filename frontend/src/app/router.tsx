@@ -4,6 +4,8 @@ import { AdminLayout } from "./layouts/AdminLayout";
 import { AuthLayout } from "./layouts/AuthLayout";
 import { PosLayout } from "./layouts/PosLayout";
 import { ChangePasswordPage } from "../modules/auth/ChangePasswordPage";
+import { TwoFactorPage } from "../modules/auth/TwoFactorPage";
+import { TWO_FACTOR_PATH } from "../modules/auth/two-factor-paths";
 import { LoginPage } from "../modules/auth/LoginPage";
 import { RequireAdminAccess } from "../modules/auth/RequireAdminAccess";
 import { RequireAdminNavSection } from "../modules/auth/RequireAdminNavSection";
@@ -68,6 +70,7 @@ export function AppRouter() {
         </Route>
         <Route element={<RequireAuth />}>
           <Route path="/account/password" element={<ChangePasswordPage />} />
+          <Route path={TWO_FACTOR_PATH} element={<TwoFactorPage />} />
           <Route element={<RequireAdminAccess />}>
             <Route element={<AdminLayout />}>
               <Route path="/admin" element={<AdminHomePage />} />

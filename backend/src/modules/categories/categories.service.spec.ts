@@ -15,6 +15,7 @@ const actor: AuthUser = {
   role: { id: "role-1", code: "CENTRAL_ADMIN", name: "Administrateur central" },
   permissions: ["products.manage"],
   stores: [],
+  twoFactor: { enabled: false, required: false },
 };
 
 const meta = { ip: "127.0.0.1", userAgent: "jest" };

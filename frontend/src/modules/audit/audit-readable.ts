@@ -102,6 +102,8 @@ const FIELD_LABELS: Record<string, string> = {
   autoApproved: "Approbation automatique",
   passwordChanged: "Mot de passe modifié",
   confirmedWithPassword: "Confirmation",
+  secondFactor: "Vérification",
+  twoFactorEnabled: "Double authentification",
   scopeType: "Périmètre",
   fileName: "Fichier",
   lastSuccessAt: "Dernière réussite",
@@ -201,6 +203,7 @@ function formatScalar(key: string, value: unknown): string {
   if (key === "photoPath") return "Photo enregistrée";
   if (key === "receiptPath") return "Justificatif joint";
   if (key === "key" && typeof value === "string") return settingKeyLabel(value) ?? value;
+  if (key === "secondFactor") return value === "recovery" ? "Code de secours" : "Application d’authentification";
   if (key === "permissions" && typeof value === "string") return PERMISSION_LABELS[value] ?? value;
   if (key === "rate" && typeof value === "number") return `1 USD = ${value.toLocaleString("fr-FR")} CDF`;
   if (key === "discountPercent") return `${Number(value).toLocaleString("fr-FR")} %`;

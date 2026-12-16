@@ -35,6 +35,11 @@ export type AuthUser = {
   };
   permissions: string[];
   stores: UserStoreAssignment[];
+  /** Double authentification : activée, et obligatoire pour ce compte. */
+  twoFactor: {
+    enabled: boolean;
+    required: boolean;
+  };
 };
 
 export type RoleSummary = {
@@ -75,6 +80,7 @@ export type UserListItem = {
   status: string;
   role: { id: string; code: string; name: string };
   storeCount: number;
+  twoFactorEnabled: boolean;
   updatedAt: string;
 };
 
@@ -163,6 +169,27 @@ export type AuthResponse = {
   accessToken: string;
   expiresIn: number;
   user: AuthUser;
+};
+
+/** Mot de passe juste, double authentification active : le code est attendu. */
+export type TwoFactorChallenge = {
+  twoFactorRequired: true;
+  challengeToken: string;
+  expiresIn: number;
+};
+
+export type TwoFactorStatus = {
+  enabled: boolean;
+  required: boolean;
+  enabledAt: string | null;
+  recoveryCodesRemaining: number;
+};
+
+export type TwoFactorSetup = {
+  secret: string;
+  otpauthUrl: string;
+  issuer: string;
+  account: string;
 };
 
 export type MeResponse = {

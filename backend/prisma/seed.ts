@@ -213,6 +213,7 @@ const SETTINGS: SettingSeed[] = [
   { key: "security.session_refresh_ttl_hours", group: "security", value: 12, valueType: SettingValueType.NUMBER, isCritical: false, description: "TTL du refresh (heures)" },
   { key: "security.max_failed_logins", group: "security", value: 5, valueType: SettingValueType.NUMBER, isCritical: false, description: "Échecs avant verrouillage" },
   { key: "security.lock_minutes", group: "security", value: 15, valueType: SettingValueType.NUMBER, isCritical: false, description: "Durée de verrouillage après échecs de connexion" },
+  { key: "security.two_factor_required_for_all", group: "security", value: false, valueType: SettingValueType.BOOLEAN, isCritical: false, description: "Double authentification obligatoire pour tous les utilisateurs" },
   {
     key: "security.idle_lock_minutes",
     group: "security",

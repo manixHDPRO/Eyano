@@ -23,6 +23,11 @@ function makeUser(overrides: Record<string, unknown> = {}) {
     failedLoginCount: 0,
     lockedUntil: null,
     passwordChangedAt: new Date(),
+    twoFactorSecret: null,
+    twoFactorPendingSecret: null,
+    twoFactorEnabledAt: null,
+    twoFactorLastStep: null,
+    twoFactorRecoveryCodes: [],
     createdAt: new Date(),
     updatedAt: new Date(),
     role,
@@ -67,7 +72,13 @@ describe("AuthService", () => {
     $queryRaw: jest.fn(),
   };
 
-  const jwt = { sign: jest.fn() };
+  const jwt = { sign: jest.fn(), signChallenge: jest.fn(), verifyChallenge: jest.fn() };
+  const twoFactor = { consumeCode: jest.fn() };
+  const twoFactorPolicy = {
+    requiredForAll: jest.fn().mockResolvedValue(false),
+    isRequired: jest.fn().mockReturnValue(false),
+    isRequiredFor: jest.fn().mockResolvedValue(false),
+  };
   const passwords = { verify: jest.fn(), verifyDummy: jest.fn(), hash: jest.fn() };
   const access = {
     loadContext: jest.fn().mockResolvedValue({
@@ -101,6 +112,9 @@ describe("AuthService", () => {
     prisma.user.update.mockResolvedValue({});
     prisma.refreshToken.create.mockResolvedValue({ id: "rt-1" });
     jwt.sign.mockReturnValue("access.jwt");
+    jwt.signChallenge.mockReturnValue("challenge.jwt");
+    twoFactorPolicy.requiredForAll.mockResolvedValue(false);
+    twoFactorPolicy.isRequired.mockReturnValue(false);
     prisma.$transaction.mockImplementation(async (callback: (tx: typeof prisma) => Promise<unknown>) =>
       callback(prisma),
     );
@@ -112,6 +126,8 @@ describe("AuthService", () => {
       access as never,
       audit as never,
       liveSync as never,
+      twoFactor as never,
+      twoFactorPolicy as never,
     );
   });
 
@@ -119,11 +135,14 @@ describe("AuthService", () => {
     prisma.user.findUnique.mockResolvedValue(makeUser());
     passwords.verify.mockResolvedValue(true);
 
-    const session = await service.login("  User@eyano.local ", "secret", meta);
+    const outcome = await service.login("  User@eyano.local ", "secret", meta);
+    if (outcome.type !== "session") throw new Error("session attendue");
+    const { session } = outcome;
 
     expect(session.accessToken).toBe("access.jwt");
     expect(session.expiresIn).toBe(15 * 60);
     expect(session.user.email).toBe("user@eyano.local");
+    expect(session.user.twoFactor).toEqual({ enabled: false, required: false });
     expect(prisma.refreshToken.create).toHaveBeenCalled();
     expect(prisma.loginHistory.create).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ success: true, userId: "user-1" }) }),
@@ -140,6 +159,63 @@ describe("AuthService", () => {
         entityType: "User",
       }),
     );
+  });
+
+  it("double authentification active : demande le code, sans session ni remise à zéro des échecs", async () => {
+    prisma.user.findUnique.mockResolvedValue(
+      makeUser({ failedLoginCount: 2, twoFactorEnabledAt: new Date(), twoFactorSecret: "sealed" }),
+    );
+    passwords.verify.mockResolvedValue(true);
+
+    const outcome = await service.login("user@eyano.local", "secret", meta);
+
+    expect(outcome).toEqual({ type: "two-factor", challengeToken: "challenge.jwt", expiresIn: 300 });
+    expect(jwt.signChallenge).toHaveBeenCalledWith("user-1", 300);
+    expect(prisma.refreshToken.create).not.toHaveBeenCalled();
+    expect(prisma.user.update).not.toHaveBeenCalled();
+    expect(prisma.loginHistory.create).not.toHaveBeenCalled();
+  });
+
+  it("deuxième étape : un code juste ouvre la session et note la méthode", async () => {
+    jwt.verifyChallenge.mockReturnValue("user-1");
+    prisma.user.findUnique.mockResolvedValue(makeUser({ twoFactorEnabledAt: new Date(), twoFactorSecret: "sealed" }));
+    twoFactor.consumeCode.mockResolvedValue("recovery");
+
+    const session = await service.loginWithSecondFactor("challenge.jwt", "ABCDE-FGHJK", meta);
+
+    expect(session.accessToken).toBe("access.jwt");
+    expect(twoFactor.consumeCode).toHaveBeenCalledWith(expect.objectContaining({ id: "user-1" }), "ABCDE-FGHJK");
+    expect(audit.write).toHaveBeenCalledWith(
+      expect.objectContaining({ action: "LOGIN_SUCCESS", newValue: { email: "user@eyano.local", secondFactor: "recovery" } }),
+    );
+  });
+
+  it("deuxième étape : un code faux compte comme un échec de connexion", async () => {
+    jwt.verifyChallenge.mockReturnValue("user-1");
+    prisma.user.findUnique.mockResolvedValue(
+      makeUser({ failedLoginCount: 4, twoFactorEnabledAt: new Date(), twoFactorSecret: "sealed" }),
+    );
+    twoFactor.consumeCode.mockResolvedValue(null);
+
+    await expect(service.loginWithSecondFactor("challenge.jwt", "000000", meta)).rejects.toMatchObject({
+      code: AUTH_ERROR.TWO_FACTOR_CODE_INVALID,
+      status: HttpStatus.UNAUTHORIZED,
+    });
+    expect(prisma.user.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ failedLoginCount: 5, status: UserStatus.LOCKED }) }),
+    );
+    expect(prisma.refreshToken.create).not.toHaveBeenCalled();
+  });
+
+  it("deuxième étape : jeton expiré ou falsifié refusé", async () => {
+    jwt.verifyChallenge.mockImplementation(() => {
+      throw new Error("jwt expired");
+    });
+
+    await expect(service.loginWithSecondFactor("old.jwt", "123456", meta)).rejects.toMatchObject({
+      code: AUTH_ERROR.TWO_FACTOR_CHALLENGE_INVALID,
+    });
+    expect(prisma.user.findUnique).not.toHaveBeenCalled();
   });
 
   it("refuse un e-mail inconnu sans révéler l'absence du compte", async () => {

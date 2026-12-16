@@ -223,6 +223,7 @@ describe("accessContextFromActor", () => {
       role: { id: "r1", code: "CENTRAL_ADMIN", name: "Central" },
       permissions: [],
       stores: [],
+      twoFactor: { enabled: false, required: false },
     };
     expect(accessContextFromActor(actor).isGlobalScope).toBe(true);
   });

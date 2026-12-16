@@ -52,6 +52,11 @@ export function deactivateUser(id: string): Promise<UserDetail> {
   return apiRequest(`/users/${id}/deactivate`, { method: "POST" });
 }
 
+/** Téléphone perdu : retire la double authentification d'un autre compte et ferme ses sessions. */
+export function resetUserTwoFactor(id: string): Promise<UserDetail> {
+  return apiRequest(`/users/${id}/two-factor/reset`, { method: "POST" });
+}
+
 export type UserStoreLink = { storeId: string; isPrimary?: boolean };
 
 export function setUserStores(id: string, stores: UserStoreLink[]): Promise<UserDetail> {

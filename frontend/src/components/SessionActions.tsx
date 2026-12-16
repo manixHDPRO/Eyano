@@ -107,6 +107,17 @@ export function SessionActions({ variant = "inline" }: SessionActionsProps) {
             >
               Changer le mot de passe
             </Link>
+            <Link
+              role="menuitem"
+              to="/account/two-factor"
+              onClick={() => setOpen(false)}
+              className="flex h-9 items-center justify-between gap-2 rounded-control px-2.5 text-sm font-medium text-fg hover:bg-wash"
+            >
+              Double authentification
+              <span className={`text-xs font-semibold ${user.twoFactor.enabled ? "text-success" : "text-fg-subtle"}`}>
+                {user.twoFactor.enabled ? "Activée" : "Désactivée"}
+              </span>
+            </Link>
             <button
               role="menuitem"
               type="button"
@@ -136,6 +147,12 @@ export function SessionActions({ variant = "inline" }: SessionActionsProps) {
         className="hidden h-9 items-center rounded-control border border-line-strong px-3 text-[0.8125rem] font-semibold text-fg-strong hover:bg-wash sm:inline-flex"
       >
         Mot de passe
+      </Link>
+      <Link
+        to="/account/two-factor"
+        className="hidden h-9 items-center rounded-control border border-line-strong px-3 text-[0.8125rem] font-semibold text-fg-strong hover:bg-wash sm:inline-flex"
+      >
+        Double authentification
       </Link>
       <button
         type="button"

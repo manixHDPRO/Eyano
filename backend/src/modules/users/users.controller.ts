@@ -50,6 +50,16 @@ export class UsersController {
     return this.users.deactivate(actor, id, meta);
   }
 
+  @Post(":id/two-factor/reset")
+  @HttpCode(HttpStatus.OK)
+  resetTwoFactor(
+    @CurrentUser() actor: AuthUser,
+    @CurrentRequestMeta() meta: RequestMeta,
+    @Param("id", ParseUUIDPipe) id: string,
+  ) {
+    return this.users.resetTwoFactor(actor, id, meta);
+  }
+
   @Patch(":id/stores")
   setStores(
     @CurrentUser() actor: AuthUser,

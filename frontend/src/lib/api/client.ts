@@ -88,6 +88,10 @@ export async function apiRequest<T>(path: string, init?: RequestOptions): Promis
 
   if (!response.ok) {
     if (isApiErrorBody(payload)) {
+      // La double authentification est devenue obligatoire pour ce compte en cours de session.
+      if (payload.code === "TWO_FACTOR_SETUP_REQUIRED" && window.location.pathname !== "/account/two-factor") {
+        window.location.assign("/account/two-factor");
+      }
       throw new ApiError(response.status, payload);
     }
     throw new ApiError(response.status, {

@@ -12,9 +12,10 @@ import { resolvePostLoginPath } from "../../lib/api/auth";
 import { useBranding } from "../branding/BrandingProvider";
 import { ThemePicker } from "../theme/ThemeProvider";
 import { useAuth } from "./AuthProvider";
+import { TwoFactorCodeForm } from "./TwoFactorCodeForm";
 
 export function LoginPage() {
-  const { user, ready, login, logout } = useAuth();
+  const { user, ready, login, completeTwoFactor, logout } = useAuth();
   const { branding, documentImageSrc } = useBranding();
   const navigate = useNavigate();
   const location = useLocation();
@@ -24,6 +25,8 @@ export function LoginPage() {
   const [pending, setPending] = useState(false);
   const [switchingUser, setSwitchingUser] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  /** Mot de passe accepté, code de vérification attendu. */
+  const [challengeToken, setChallengeToken] = useState<string | null>(null);
 
   const from = (location.state as { from?: string } | null)?.from;
   const showSessionChooser = Boolean(user) && !switchingUser;
@@ -38,9 +41,13 @@ export function LoginPage() {
       if (user) {
         await logout();
       }
-      const connected = await login(email, password);
+      const result = await login(email, password);
+      if (result.status === "two-factor") {
+        setChallengeToken(result.challengeToken);
+        return;
+      }
       setSwitchingUser(false);
-      navigate(resolvePostLoginPath(connected, from), { replace: true });
+      navigate(resolvePostLoginPath(result.user, from), { replace: true });
     } catch (caught) {
       if (caught instanceof ApiError) {
         setError(caught.message);
@@ -50,6 +57,35 @@ export function LoginPage() {
     } finally {
       setPending(false);
     }
+  }
+
+  async function onVerifyCode(code: string) {
+    if (!challengeToken) {
+      return;
+    }
+    setError(null);
+    setPending(true);
+    try {
+      const connected = await completeTwoFactor(challengeToken, code);
+      setChallengeToken(null);
+      setSwitchingUser(false);
+      navigate(resolvePostLoginPath(connected, from), { replace: true });
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.code === "TWO_FACTOR_CHALLENGE_INVALID") {
+        // Délai de 5 minutes dépassé : retour au mot de passe.
+        setChallengeToken(null);
+        setPassword("");
+      }
+      setError(caught instanceof ApiError ? caught.message : "Vérification impossible pour le moment.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  function onCancelCode() {
+    setChallengeToken(null);
+    setPassword("");
+    setError(null);
   }
 
   async function onSwitchUser() {
@@ -135,16 +171,28 @@ export function LoginPage() {
 
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10 eyano-auth-card">
           <h1 className="font-wide text-[2rem] leading-tight font-[650] tracking-[-0.01em] text-fg-strong">
-            {showSessionChooser ? "Bon retour" : "Connexion"}
+            {challengeToken ? "Vérification" : showSessionChooser ? "Bon retour" : "Connexion"}
           </h1>
           <p className="mt-2 text-[0.9375rem] leading-relaxed text-fg-muted">
-            {showSessionChooser
-              ? "Une session est déjà ouverte sur ce navigateur."
-              : `Accédez à votre espace ${brandName} avec vos identifiants.`}
+            {challengeToken
+              ? `Ouvrez votre application d’authentification et saisissez le code affiché pour ${brandName}.`
+              : showSessionChooser
+                ? "Une session est déjà ouverte sur ce navigateur."
+                : `Accédez à votre espace ${brandName} avec vos identifiants.`}
           </p>
 
           <div className="mt-8 flex flex-col gap-4">
-            {showSessionChooser && user ? (
+            {challengeToken ? (
+              <>
+                <p className="flex items-center gap-2 rounded-control bg-sunken px-3 py-2 text-[0.8125rem] text-fg-muted">
+                  <ShieldIcon />
+                  <span className="min-w-0 truncate">
+                    Mot de passe accepté pour <span className="font-medium text-fg">{email}</span>
+                  </span>
+                </p>
+                <TwoFactorCodeForm onSubmit={(code) => void onVerifyCode(code)} pending={pending} error={error} onCancel={onCancelCode} />
+              </>
+            ) : showSessionChooser && user ? (
               <>
                 <div className="flex items-center gap-3 rounded-panel border border-line bg-surface p-4">
                   <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-sm font-bold text-on-ink">
@@ -224,6 +272,15 @@ export function LoginPage() {
         <p className="text-center text-xs text-fg-subtle lg:text-left">Eyano, gestion commerciale, stocks et caisse.</p>
       </section>
     </div>
+  );
+}
+
+function ShieldIcon() {
+  return (
+    <svg className="size-4 shrink-0 text-success" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M8.8 12.2l2.2 2.2 4.2-4.4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 
