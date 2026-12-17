@@ -34,15 +34,15 @@ export function PosDailySalesReportPrintSheet({ report }: PosDailySalesReportPri
     <>
       <DocLetterhead
         kind="Rapport de caisse"
-        reference={report.cashRegister.code}
+        reference={report.cashRegister.name}
         dateLabel={`Édité le ${printedAt}`}
       />
       <DocTitle title="Rapport des ventes journalier" lead={`${storeTitle}, ${reportDay}.`} />
       <DocFacts
         items={[
-          { label: "Boutique", value: `${report.store.name} (${report.store.code})` },
+          { label: "Boutique", value: report.store.name },
           { label: "Ville", value: report.store.city || "-" },
-          { label: "Caisse", value: `${report.cashRegister.code}, ${report.cashRegister.name}` },
+          { label: "Caisse", value: report.cashRegister.name },
           { label: "Journée", value: reportDay },
         ]}
       />

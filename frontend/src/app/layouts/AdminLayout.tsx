@@ -47,7 +47,7 @@ export function AdminLayout() {
       <DesktopMenu menu={menu} groups={navGroups} />
 
       <div
-        className={`fixed inset-0 z-40 bg-slate-950/45 transition-opacity duration-200 motion-reduce:transition-none lg:hidden ${
+        className={`fixed inset-0 z-40 bg-scrim/50 transition-opacity duration-200 motion-reduce:transition-none lg:hidden ${
           mobileOpen ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
         aria-hidden

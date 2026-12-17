@@ -57,7 +57,7 @@ export function Modal({ title, description, onClose, children, size = "sm", busy
   }, []);
 
   return createPortal(
-    <div className="eyano-dialog-backdrop fixed inset-0 z-[80] flex items-end justify-center bg-slate-950/50 p-0 sm:items-center sm:p-4">
+    <div className="eyano-dialog-backdrop fixed inset-0 z-[80] flex items-end justify-center bg-scrim/50 p-0 sm:items-center sm:p-4">
       <button
         type="button"
         aria-label="Fermer"

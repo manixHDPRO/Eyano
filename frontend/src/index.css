@@ -10,8 +10,6 @@
    2. Utilitaires sémantiques Tailwind (@theme inline) : bg-surface, text-fg,
       border-line, bg-ink, text-signal-fg, bg-danger-soft…
       → tout nouveau composant utilise UNIQUEMENT ces utilitaires.
-   3. Les neutres slate-* sont re-teintés marine : les écrans pas encore
-      migrés adoptent la marque sans modification de leur code.
    ========================================================================== */
 
 @theme {
@@ -19,20 +17,9 @@
   --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  /* Neutres teintés à l'encre du logo (remplace le slate Tailwind). */
-  --color-slate-50: #f4f5f8;
-  --color-slate-100: #eceef3;
-  --color-slate-200: #e2e5ec;
-  --color-slate-300: #cdd3df;
-  --color-slate-400: #a0a8ba;
-  --color-slate-500: #5a6479;
-  --color-slate-600: #475069;
-  --color-slate-700: #353f5a;
-  --color-slate-800: #1c2a5c;
-  --color-slate-900: #0b1b4d;
-  --color-slate-950: #06102f;
+  /* Voile des modales et tiroirs, à l’encre du logo. */
+  --color-scrim: #06102f;
 
-  /* Arrondis hiérarchisés : contrôles < panneaux < modales. */
   --radius-control: 6px;
   --radius-panel: 10px;
   --radius-dialog: 14px;
@@ -701,100 +688,36 @@ html {
   outline-offset: 2px;
 }
 
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-white,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-white\/95,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-white\/80 {
-  background-color: var(--eyano-card);
-}
 
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-slate-50,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-slate-100,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-slate-100\/80,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-slate-100\/60,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .from-slate-50,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .from-slate-100,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .to-slate-50,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .to-slate-100 {
-  background-color: var(--eyano-page);
-  --tw-gradient-from: var(--eyano-page);
-  --tw-gradient-to: var(--eyano-soft);
-}
 
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-slate-900,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .hover\:bg-slate-800:hover {
-  background-color: var(--eyano-accent);
-}
 
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .text-slate-900,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .text-slate-800,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .hover\:text-slate-900:hover,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .hover\:text-slate-800:hover {
-  color: var(--eyano-text);
-}
 
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .text-slate-700,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .text-slate-600,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .text-slate-500,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .text-slate-400,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .text-slate-300,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .hover\:text-slate-700:hover,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .hover\:text-slate-600:hover {
-  color: var(--eyano-muted);
-}
 
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .border-slate-100,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .border-slate-200,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .border-slate-300,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .border-slate-400 {
-  border-color: var(--eyano-line);
-}
 
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
-  border-color: var(--eyano-line);
-}
 
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .hover\:bg-slate-50:hover,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .hover\:bg-slate-100:hover,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .hover\:bg-slate-50\/70:hover,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .hover\:bg-slate-50\/80:hover,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .hover\:bg-white:hover {
-  background-color: var(--eyano-hover);
-}
 
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .placeholder\:text-slate-400::placeholder,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .placeholder\:text-slate-500::placeholder {
-  color: var(--eyano-faint);
-}
 
-/* Fonds slate translucides : restent clairs alors que le texte est passé en clair. */
-/* Ticket caisse : papier blanc à l’écran et à l’impression, quel que soit le thème admin. */
+
+
+
+
+
+/*
+ * Ticket caisse : papier blanc à l'écran et à l'impression, quel que soit le thème.
+ * Les jetons sont re-posés en clair dans le papier, le contenu garde ses utilitaires sémantiques.
+ */
 .pos-receipt-ticket-paper {
-  background-color: #ffffff !important;
-  color: #0f172a !important;
-}
-
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .pos-receipt-ticket-paper {
-  background-color: #ffffff !important;
-  color: #0f172a !important;
-}
-
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .pos-receipt-ticket-paper .text-slate-900,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .pos-receipt-ticket-paper .text-slate-800,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .pos-receipt-ticket-paper .text-slate-700,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .pos-receipt-ticket-paper .text-slate-600,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .pos-receipt-ticket-paper .text-slate-500 {
-  color: #334155 !important;
-}
-
-/* Lignes d’encaissement : garder un fond clair (sinon bg-slate-50 devient sombre via le thème). */
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .pos-receipt-ticket-paper .bg-slate-50,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .pos-receipt-ticket-paper .bg-slate-100 {
-  background-color: #f8fafc !important;
-}
-
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .pos-receipt-ticket-paper .border-slate-300 {
-  border-color: #cbd5e1 !important;
+  --ey-surface: #ffffff;
+  --ey-sunken: #f4f5f8;
+  --ey-line: #e2e5ec;
+  --ey-line-strong: #cdd3df;
+  --ey-fg: #1a2238;
+  --ey-fg-strong: #0b1b4d;
+  --ey-fg-muted: #566079;
+  --ey-fg-subtle: #8a93a8;
+  background-color: #ffffff;
+  color: #0b1b4d;
+  color-scheme: light;
 }
 
 /* Onglets segmentés (ex. Stocks) : contrastes via tokens, indépendamment des remaps Tailwind. */
@@ -840,89 +763,25 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .po
 }
 
 .eyano-pricing-row:not(.eyano-pricing-row--active):hover {
-  background-color: rgb(248 250 252);
+  background-color: var(--ey-wash);
 }
 
 .eyano-pricing-row--active {
-  background-color: rgb(241 245 249);
-  box-shadow: inset 0 0 0 1px rgb(203 213 225);
+  background-color: var(--ey-selected);
+  box-shadow: inset 0 0 0 1px var(--ey-line-strong);
 }
 
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .eyano-pricing-row:not(.eyano-pricing-row--active):hover {
-  background-color: var(--eyano-hover);
-}
 
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .eyano-pricing-row--active {
-  background-color: var(--eyano-hover);
-  box-shadow: inset 0 0 0 1px var(--eyano-line);
-}
 
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-sky-50,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-sky-50\/80,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-sky-50\/90 {
-  background-color: var(--eyano-soft);
-}
 
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .ring-sky-200 {
-  --tw-ring-color: var(--eyano-line);
-}
 
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .text-sky-800,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .text-sky-900 {
-  color: var(--eyano-text);
-}
 
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-slate-50\/40,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-slate-50\/50,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-slate-50\/60,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-slate-50\/70,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-slate-50\/80,
-html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .bg-slate-50\/90 {
-  background-color: var(--eyano-soft);
-}
 
-/* Pastels volontairement clairs (alertes, en-têtes) : garder une encre sombre. */
-html:is([data-theme="marine"], [data-theme="ardoise"]) :is(
-    .bg-emerald-50,
-    .bg-emerald-50\/50,
-    .bg-emerald-50\/60,
-    .bg-emerald-50\/80,
-    .bg-emerald-50\/90,
-    .bg-amber-50,
-    .bg-amber-50\/80,
-    .bg-amber-50\/90,
-    .bg-rose-50,
-    .bg-rose-50\/80,
-    .from-emerald-50,
-    .from-emerald-50\/90,
-    .from-rose-50,
-    .from-amber-50,
-    .to-emerald-50\/40
-  )
-  :is(.text-slate-900, .text-slate-800, .hover\:text-slate-900:hover, .hover\:text-slate-800:hover) {
-  color: #0f172a;
-}
 
-html:is([data-theme="marine"], [data-theme="ardoise"]) :is(
-    .bg-emerald-50,
-    .bg-emerald-50\/50,
-    .bg-emerald-50\/60,
-    .bg-emerald-50\/80,
-    .bg-emerald-50\/90,
-    .bg-amber-50,
-    .bg-amber-50\/80,
-    .bg-amber-50\/90,
-    .bg-rose-50,
-    .bg-rose-50\/80,
-    .from-emerald-50,
-    .from-emerald-50\/90,
-    .from-rose-50,
-    .from-amber-50,
-    .to-emerald-50\/40
-  )
-  :is(.text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400, .text-slate-300) {
-  color: #334155;
-}
+
+
+
+
 
 html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .print-surface,
 html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) .print-surface *,
@@ -1958,6 +1817,13 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
     var(--eyano-page, #f8fafc);
 }
 
+/* Menu Glace : l'en-tête laisse transparaître le fond, comme la barre latérale. */
+html .admin-shell[data-menu="glace"] header.bg-surface {
+  background-color: color-mix(in srgb, var(--eyano-card, #ffffff) 52%, transparent);
+  border-color: color-mix(in srgb, white 40%, transparent);
+  backdrop-filter: blur(18px) saturate(1.35);
+}
+
 .eyano-glass-panel {
   background: color-mix(in srgb, var(--eyano-card, #ffffff) 58%, transparent);
   border: 1px solid color-mix(in srgb, white 62%, var(--eyano-line, #e2e8f0));
@@ -1965,11 +1831,7 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   backdrop-filter: blur(22px) saturate(1.45);
 }
 
-html .admin-shell[data-menu="glace"] header.bg-white {
-  background-color: color-mix(in srgb, var(--eyano-card, #ffffff) 52%, transparent);
-  border-color: color-mix(in srgb, white 40%, transparent);
-  backdrop-filter: blur(18px) saturate(1.35);
-}
+
 
 .dash[data-style="glace"] {
   background:
@@ -2003,7 +1865,7 @@ html .admin-shell[data-menu="glace"] header.bg-white {
 
 @media (prefers-reduced-transparency: reduce) {
   .eyano-glass-panel,
-  html .admin-shell[data-menu="glace"] header.bg-white,
+  html .admin-shell[data-menu="glace"] header.bg-surface,
   .dash[data-style="glace"] .dash-card,
   .dash[data-style="glace"] .dash-hero,
   .dash[data-style="glace"] .ey-panel {

@@ -26,7 +26,7 @@ export function RolePermissionsModal({ role, onClose }: RolePermissionsModalProp
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-4 sm:items-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-scrim/50 p-4 sm:items-center">
       <div
         role="dialog"
         aria-labelledby="role-permissions-title"

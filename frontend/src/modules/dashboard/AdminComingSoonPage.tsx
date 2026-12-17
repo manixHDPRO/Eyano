@@ -25,7 +25,7 @@ export function AdminComingSoonPage() {
         description={item.description ?? "Ce bloc métier sera livré dans un palier ultérieur, avec les mêmes garde-fous API."}
       />
 
-      <div className="rounded-panel border border-dashed border-line-strong bg-gradient-to-br from-slate-50 to-white p-8 text-center">
+      <div className="rounded-panel border border-dashed border-line-strong bg-sunken p-8 text-center">
         <p className="text-xs font-semibold text-fg-muted">
           Palier {item.palier ?? "-"}
         </p>

@@ -1,3 +1,6 @@
+import { PrintBrandMark } from "../../components/PrintBrandMark";
+import { useBranding } from "../branding/BrandingProvider";
+
 type ReceiptPreviewProps = {
   storeName: string;
   city?: string;
@@ -8,16 +11,21 @@ type ReceiptPreviewProps = {
 export function ReceiptPreview({ storeName, city, header, footer }: ReceiptPreviewProps) {
   const title = header?.trim() || storeName.trim() || "Nom de la boutique";
   const closing = footer?.trim() || "Merci de votre visite";
+  // Même règle que le ticket imprimé : le logo n'apparaît que si une image documents est configurée.
+  const { documentImageSrc } = useBranding();
 
   return (
-    <aside className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div className="border-b border-slate-200 bg-slate-50/80 px-4 py-3">
-        <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">Aperçu ticket</p>
-        <p className="mt-0.5 text-sm font-semibold text-slate-900">80 mm · POS</p>
+    <aside className="overflow-hidden rounded-panel border border-line bg-surface">
+      <div className="border-b border-line px-4 py-3">
+        <p className="text-xs font-medium text-fg-muted">Aperçu ticket</p>
+        <p className="mt-0.5 text-sm font-semibold text-fg-strong">80 mm · POS</p>
       </div>
-      <div className="bg-[radial-gradient(circle_at_top,_#f8fafc,_#e2e8f0)] px-4 py-6">
-        <div className="pos-receipt-ticket-paper mx-auto w-[210px] rounded-sm px-4 py-5 shadow-[0_16px_36px_-12px_rgba(15,23,42,0.12)] ring-1 ring-slate-200">
-          <div className="border-b border-dashed border-slate-300 pb-3 text-center">
+      <div className="bg-sunken px-4 py-6">
+        <div className="pos-receipt-ticket-paper mx-auto w-[210px] rounded-control px-4 py-5 shadow-raised">
+          <div className="border-b border-dashed border-line-strong pb-3 text-center">
+            {documentImageSrc ? (
+              <PrintBrandMark className="mx-auto mb-2 h-10 w-auto max-w-[80%] object-contain" alt={title} />
+            ) : null}
             <p className="font-mono text-[11px] font-bold uppercase tracking-wider">{title}</p>
             {city?.trim() ? <p className="mt-1 font-mono text-[10px] opacity-70">{city.trim()}</p> : null}
           </div>
@@ -31,7 +39,7 @@ export function ReceiptPreview({ storeName, city, header, footer }: ReceiptPrevi
               <span>USD</span>
             </div>
           </div>
-          <div className="border-t border-dashed border-slate-300 pt-3 font-mono text-[10px]">
+          <div className="border-t border-dashed border-line-strong pt-3 font-mono text-[10px]">
             <div className="flex justify-between font-bold">
               <span>TOTAL</span>
               <span>12.00 USD</span>

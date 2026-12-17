@@ -38,7 +38,7 @@ export function BarcodeLabel({
 
   return (
     <article
-      className={`print-surface flex w-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-[#001428] shadow-sm ${
+      className={`print-surface flex w-full flex-col overflow-hidden rounded-xl border border-[#e2e5ec] bg-white text-[#001428] shadow-sm ${
         isCompact ? "p-2.5" : "p-3"
       }`}
     >
@@ -50,7 +50,7 @@ export function BarcodeLabel({
           width={88}
           height={24}
         />
-        <span className="text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-500">Code 128</span>
+        <span className="text-[9px] font-semibold uppercase tracking-[0.18em] text-[#5a6479]">Code 128</span>
       </header>
       <h3
         className={`mt-1.5 font-semibold leading-tight text-[#002147] ${isCompact ? "line-clamp-2 text-[11px]" : "line-clamp-2 text-sm"}`}
@@ -67,8 +67,8 @@ export function BarcodeLabel({
       >
         {code}
       </p>
-      <footer className="mt-2 flex items-end justify-between gap-2 border-t border-slate-100 pt-1.5">
-        <span className="truncate font-mono text-[10px] tracking-wide text-slate-500">{reference}</span>
+      <footer className="mt-2 flex items-end justify-between gap-2 border-t border-[#eceef3] pt-1.5">
+        <span className="truncate font-mono text-[10px] tracking-wide text-[#5a6479]">{reference}</span>
         <span className={`font-semibold tabular-nums ${isCompact ? "text-[11px]" : "text-sm"}`}>{formatUsd(price)}</span>
       </footer>
     </article>

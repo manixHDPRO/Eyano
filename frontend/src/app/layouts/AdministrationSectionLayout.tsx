@@ -14,8 +14,8 @@ export function AdministrationSectionLayout() {
     <div className="space-y-6">
       <div className="space-y-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Administration & Paramètres</h1>
-          <p className="mt-0.5 text-sm text-slate-500">
+          <h1 className="font-wide text-[1.75rem] leading-tight font-[650] tracking-[-0.01em] text-fg-strong sm:text-[2rem]">Administration & Paramètres</h1>
+          <p className="mt-0.5 text-sm text-fg-muted">
             Boutiques, entrepôt, rôles et permissions, paramétrage central et traçabilité complète.
           </p>
         </div>

@@ -44,7 +44,7 @@ export function PosSessionBar(props: PosSessionBarProps) {
         <p className="truncate font-wide text-base font-[650] text-nav-strong">{props.storeLabel?.name ?? "Caisse"}</p>
         {props.storeLocked || props.registers.length <= 1 ? (
           <p className="truncate text-xs text-nav-muted">
-            {active ? `${active.name}, ${active.code}` : props.storeLabel?.city ?? "Point de vente"}
+            {active ? active.name : props.storeLabel?.city ?? "Point de vente"}
           </p>
         ) : (
           <label className="flex items-center gap-1 text-xs text-nav-muted">
@@ -56,7 +56,7 @@ export function PosSessionBar(props: PosSessionBarProps) {
             >
               {props.registers.map((register) => (
                 <option key={register.id} value={register.id} className="bg-surface text-fg-strong">
-                  {register.store.code} · {register.code}
+                  {register.store.name} · {register.name}
                   {register.openSession ? " · ouverte" : ""}
                 </option>
               ))}

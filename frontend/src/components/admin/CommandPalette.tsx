@@ -138,7 +138,7 @@ function PaletteDialog({ groups, onClose }: { groups: AdminNavGroup[]; onClose: 
   }
 
   return createPortal(
-    <div className="eyano-dialog-backdrop fixed inset-0 z-[90] flex items-start justify-center bg-slate-950/45 px-4 pt-[12vh]">
+    <div className="eyano-dialog-backdrop fixed inset-0 z-[90] flex items-start justify-center bg-scrim/50 px-4 pt-[12vh]">
       <button type="button" tabIndex={-1} aria-label="Fermer" className="absolute inset-0 cursor-default" onClick={onClose} />
       <div
         role="dialog"
