@@ -238,7 +238,7 @@ function ConfirmModal({ dialog, onDismiss }: { dialog: ConfirmDialog; onDismiss:
   }, [dialog, isDanger]);
 
   return createPortal(
-    <div className="eyano-dialog-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4">
+    <div className="eyano-dialog-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-scrim/50 p-4">
       <button
         type="button"
         aria-label="Fermer"

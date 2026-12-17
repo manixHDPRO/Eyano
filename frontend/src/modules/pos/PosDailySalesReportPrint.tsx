@@ -11,7 +11,7 @@ export function PosDailySalesReportPrint({ report, onPrinted }: PosDailySalesRep
   return (
     <PrintDocumentPortal
       documentName="Rapport de caisse"
-      reference={`${report.cashRegister.code} · ${new Date(`${report.reportDate}T12:00:00`).toLocaleDateString("fr-FR")}`}
+      reference={`${report.cashRegister.name} · ${new Date(`${report.reportDate}T12:00:00`).toLocaleDateString("fr-FR")}`}
       generatedAt={report.generatedAt}
       onPrinted={onPrinted}
     >

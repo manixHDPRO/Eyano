@@ -138,7 +138,7 @@ export function NewUserModal({ open, onClose }: NewUserModalProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-4 sm:items-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-scrim/50 p-4 sm:items-center">
       <div
         className="flex max-h-[min(92vh,680px)] w-full max-w-lg flex-col overflow-hidden rounded-panel border border-line bg-surface shadow-float"
         role="dialog"

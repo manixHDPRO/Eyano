@@ -180,7 +180,7 @@ function WarehouseFormLayout({
   return (
     <form className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,18.5rem)] lg:items-start" onSubmit={onSubmit}>
       <section className="overflow-hidden rounded-panel border border-line bg-surface">
-        <div className="border-b border-line bg-gradient-to-br from-slate-50 to-white px-5 py-5 sm:px-6">
+        <div className="border-b border-line bg-sunken px-5 py-5 sm:px-6">
           <div className="flex flex-wrap items-start gap-4">
             <WarehouseMonogram code={warehouse.code} inactive={inactive} />
             <div className="min-w-0 flex-1">
@@ -315,7 +315,7 @@ function WarehouseMonogram({ code, inactive }: { code: string; inactive: boolean
       className={`grid size-14 shrink-0 place-items-center rounded-panel font-mono text-xs font-semibold tracking-wide ${
         inactive
           ? "border border-line bg-sunken text-fg-muted"
-          : "border border-warn/25 bg-gradient-to-br from-slate-900 to-slate-800 text-white"
+          : "border border-warn/25 bg-ink text-on-ink"
       }`}
       aria-hidden
     >

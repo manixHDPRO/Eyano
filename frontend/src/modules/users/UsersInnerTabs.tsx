@@ -5,8 +5,8 @@ export type UsersHubTab = "accounts" | "roles" | "permissions";
 type TabDef = { id: UsersHubTab; label: string; icon: ReactNode };
 
 function tabClass(active: boolean) {
-  return `inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
-    active ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
+  return `inline-flex items-center gap-1.5 rounded-control px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+    active ? "bg-surface text-fg-strong shadow-raised" : "text-fg-muted hover:text-fg-strong"
   }`;
 }
 

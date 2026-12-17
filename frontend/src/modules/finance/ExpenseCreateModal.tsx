@@ -178,7 +178,7 @@ export function ExpenseCreateModal({ open, onClose }: ExpenseCreateModalProps) {
     !registersQuery.isLoading;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/50 p-4">
       <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-panel border border-line bg-surface shadow-float">
         <div className="flex items-start justify-between gap-3 border-b border-line px-6 pb-3 pt-5">
           <div>

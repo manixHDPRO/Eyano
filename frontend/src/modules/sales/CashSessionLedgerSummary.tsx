@@ -21,7 +21,7 @@ export function CashSessionLedgerSummary({
   if (variant === "pos") {
     return (
       <article className="overflow-hidden rounded-panel border border-line bg-surface">
-        <header className="border-b border-line bg-gradient-to-r from-emerald-50/90 to-white px-3 py-2.5">
+        <header className="border-b border-line bg-success-soft px-3 py-2.5">
           {title ? <p className="text-xs font-semibold text-fg-strong">{title}</p> : null}
           <p className="text-[0.6875rem] text-fg-muted">Mouvements espèces de la session</p>
         </header>
@@ -85,7 +85,7 @@ function CashSessionStatement({
 
   return (
     <article className="overflow-hidden rounded-panel border border-line bg-surface">
-      <header className="border-b border-line bg-gradient-to-br from-slate-50 via-white to-emerald-50/40 px-5 py-4">
+      <header className="border-b border-line bg-sunken px-5 py-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-xs font-semibold text-success">Relevé de caisse</p>

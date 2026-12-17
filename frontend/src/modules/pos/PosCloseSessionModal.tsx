@@ -55,7 +55,7 @@ export function PosCloseSessionModal({ session, onConfirm, onClose, busy }: PosC
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/60 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-scrim/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="pos-close-session-title"
@@ -71,18 +71,18 @@ export function PosCloseSessionModal({ session, onConfirm, onClose, busy }: PosC
         }}
       />
 
-      <div className="relative flex max-h-[94vh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-float shadow-slate-900/30 sm:rounded-panel">
-        <header className="shrink-0 border-b border-danger/25 bg-gradient-to-br from-rose-50 via-white to-white px-5 py-4">
+      <div className="relative flex max-h-[94vh] w-full max-w-xl flex-col overflow-hidden rounded-t-dialog border border-line bg-surface shadow-float sm:rounded-dialog">
+        <header className="shrink-0 border-b border-danger/25 bg-danger-soft px-5 py-4">
           <p className="text-xs font-semibold text-danger">Fin de journée</p>
           <h2 id="pos-close-session-title" className="mt-0.5 text-lg font-bold tracking-tight text-fg-strong">
             Clôture de caisse
           </h2>
           <p className="mt-1 text-xs text-fg-muted">
-            {session.store.name} · {session.cashRegister.code} · comparez le comptage physique au solde théorique.
+            {session.store.name} · comparez le comptage physique au solde théorique.
           </p>
         </header>
 
-        <form onSubmit={submit} className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
+        <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-4 [&>*]:shrink-0">
           <CashSessionLedgerSummary session={session} variant="pos" title="Situation avant clôture" />
 
           <div className="grid grid-cols-2 gap-3">

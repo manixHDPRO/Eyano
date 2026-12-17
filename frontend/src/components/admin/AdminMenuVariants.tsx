@@ -157,7 +157,7 @@ export function AdminAtelierNav({ groups, onNavigate }: MenuVariantProps) {
                     className={`border-l px-3 py-1.5 text-sm transition-colors ${
                       active
                         ? "border-[#f47a12] bg-white/10 font-semibold text-white"
-                        : "border-white/15 text-slate-300 hover:border-white/40 hover:text-white"
+                        : "border-white/15 text-white/70 hover:border-white/40 hover:text-white"
                     }`}
                   >
                     {item.label}

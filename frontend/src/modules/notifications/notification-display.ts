@@ -42,9 +42,9 @@ export function notificationSeverityDotClass(severity: string): string {
     case "WARNING":
       return "bg-warn";
     case "INFO":
-      return "bg-slate-400";
+      return "bg-fg-subtle";
     default: {
-      return "bg-slate-400";
+      return "bg-fg-subtle";
     }
   }
 }

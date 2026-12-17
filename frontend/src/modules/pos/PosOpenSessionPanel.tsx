@@ -37,12 +37,11 @@ export function PosOpenSessionPanel({ register, canOpen, busy, onOpen }: PosOpen
 
   return (
     <section className={`mx-auto max-w-xl ${posPanelClassName}`}>
-      <header className="border-b border-success/25 bg-gradient-to-br from-emerald-50 via-white to-white px-6 py-5">
+      <header className="border-b border-success/25 bg-success-soft px-6 py-5">
         <p className="text-xs font-semibold text-success">Démarrage</p>
         <h2 className="mt-1 text-xl font-bold tracking-tight text-fg-strong">Ouverture de session</h2>
         <p className="mt-2 text-sm leading-relaxed text-fg-muted">
-          Déclarez le fond de caisse pour <span className="font-medium text-fg-strong">{register.store.name}</span> (
-          {register.code}) avant la première vente. Vous pouvez lier une remise de fond issue du coffre.
+          Déclarez le fond de caisse pour <span className="font-medium text-fg-strong">{register.store.name}</span> avant la première vente. Vous pouvez lier une remise de fond issue du coffre.
         </p>
       </header>
       <form

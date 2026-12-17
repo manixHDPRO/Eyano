@@ -282,7 +282,7 @@ export function CategoriesPage() {
           )}
         </section>
 
-        <section className="rounded-panel border border-line bg-gradient-to-br from-slate-50 to-white p-5">
+        <section className="rounded-panel border border-line bg-sunken p-5">
           {!draft && !selected ? (
             <div className="grid min-h-72 place-items-center text-center">
               <div>

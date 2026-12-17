@@ -84,15 +84,15 @@ export function ProductBarcodePanel({
               ) : null}
               <Link
                 to={`/admin/barcodes?productId=${productId}`}
-                className="inline-flex items-center justify-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                className="inline-flex items-center justify-center rounded-control border border-line px-4 py-2.5 text-sm font-medium text-fg hover:bg-wash"
               >
                 Atelier d’impression
               </Link>
             </div>
           </div>
         ) : (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white p-4">
-            <p className="text-sm text-slate-600">Cet article n’a pas encore de code-barres.</p>
+          <div className="rounded-panel border border-dashed border-line-strong bg-surface p-4">
+            <p className="text-sm text-fg-muted">Cet article n’a pas encore de code-barres.</p>
             {canGenerate ? (
               <Button
                 type="button"
@@ -103,7 +103,7 @@ export function ProductBarcodePanel({
                 Générer le Code 128
               </Button>
             ) : (
-              <p className="mt-2 text-xs text-slate-500">La génération est réservée au catalogue central.</p>
+              <p className="mt-2 text-xs text-fg-muted">La génération est réservée au catalogue central.</p>
             )}
           </div>
         )}
