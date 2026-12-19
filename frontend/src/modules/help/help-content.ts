@@ -524,7 +524,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
         title: "Contrôler une session",
         steps: [
           "Ouvrez la session dans la liste.",
-          "Solde théorique = fond initial + ventes en espèces − dépenses du tiroir.",
+          "Solde théorique : fond initial plus ventes en espèces, moins dépenses du tiroir.",
           "À la clôture, l’écart compare l’argent compté à ce solde théorique.",
         ],
       },
@@ -703,6 +703,49 @@ export const HELP_ARTICLES: HelpArticle[] = [
       },
     ],
     keywords: ["top", "classement", "bon de commande", "réapprovisionnement"],
+  },
+
+  {
+    id: "financial-statements",
+    space: "admin",
+    group: "Rapports",
+    title: "États financiers",
+    summary:
+      "Trois documents à imprimer pour une période : le compte de résultat, l’état des dépenses et la situation de trésorerie (caisses et coffre).",
+    where: "Menu › Rapport & Exports › États financiers",
+    route: "/admin/reports/financial-statements",
+    matches: ["/admin/reports/financial-statements"],
+    permissions: ["reports.read"],
+    tasks: [
+      {
+        title: "Imprimer un état financier",
+        steps: [
+          "Choisissez la période : mois en cours, mois précédent, année en cours, ou « Dates au choix » avec les dates du et au.",
+          "Choisissez toutes les boutiques ou une seule.",
+          "Sur la carte de l’état voulu, cliquez sur « Imprimer » : le document A4 s’ouvre, prêt à imprimer ou à enregistrer en PDF.",
+        ],
+      },
+      {
+        title: "Lire le compte de résultat",
+        steps: [
+          "Chiffre d’affaires net = ventes avant remises, moins les remises accordées.",
+          "Marge brute = chiffre d’affaires net, moins le coût d’achat des articles vendus.",
+          "Résultat net = marge brute, moins les dépenses de la période.",
+          "Les montants entre parenthèses sont retranchés ; les dépenses en CDF sont converties au taux de décaissement.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Le coffre n’apparaît pas dans la situation de trésorerie.",
+        a: "Le coffre est central : il figure seulement quand « Toutes les boutiques » est choisi.",
+      },
+      {
+        q: "Pourquoi une colonne « Entrepôt et charges centrales » ?",
+        a: "Elle regroupe les dépenses qui ne sont rattachées à aucune boutique, par exemple celles de l’entrepôt.",
+      },
+    ],
+    keywords: ["états financiers", "compte de résultat", "bilan", "dépenses", "trésorerie", "coffre", "comptable", "résultat"],
   },
 
   // ─── Admin · Administration ─────────────────────────────────────────────

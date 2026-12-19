@@ -59,6 +59,7 @@ import { LoginHistoryJournalPage } from "../modules/login-history/LoginHistoryJo
 import { ReportsPage } from "../modules/reports/ReportsPage";
 import { PurchaseOrderFromSalesPage } from "../modules/reports/PurchaseOrderFromSalesPage";
 import { TopSellingProductsPage } from "../modules/reports/TopSellingProductsPage";
+import { FinancialStatementsPage } from "../modules/reports/FinancialStatementsPage";
 import { NOTIFICATION_READ_PERMISSIONS } from "../lib/auth/notification-access";
 
 export function AppRouter() {
@@ -434,6 +435,14 @@ export function AppRouter() {
                 element={
                   <RequirePermission permission="reports.read">
                     <PurchaseOrderFromSalesPage />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="/admin/reports/financial-statements"
+                element={
+                  <RequirePermission permission="reports.read">
+                    <FinancialStatementsPage />
                   </RequirePermission>
                 }
               />

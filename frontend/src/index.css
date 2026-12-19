@@ -1438,6 +1438,50 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
   }
 
   /* Sélecteurs doublés pour l'emporter sur l'alignement à gauche des en-têtes de colonnes. */
+  /* États financiers : libellés de ligne (th dans le corps), sous-totaux et résultat. */
+  #eyano-print-doc .doc-table tbody th.doc-row-label {
+    padding: 1.55mm 2.2mm;
+    border-bottom: 0.5pt solid var(--doc-line);
+    background: transparent;
+    color: var(--doc-fg);
+    font-size: 8.5pt;
+    font-weight: 500;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  #eyano-print-doc .doc-table tbody th.doc-row-label--indent {
+    padding-left: 6mm;
+    color: var(--doc-muted);
+  }
+
+  #eyano-print-doc .doc-table tbody tr.doc-row--subtotal > td,
+  #eyano-print-doc .doc-table tbody tr.doc-row--subtotal > th {
+    border-top: 1pt solid var(--doc-ink);
+    background: var(--doc-wash);
+    color: var(--doc-ink);
+    font-weight: 700;
+  }
+
+  #eyano-print-doc .doc-table tbody tr.doc-row--result > td,
+  #eyano-print-doc .doc-table tbody tr.doc-row--result > th {
+    border-top: 1pt solid var(--doc-ink);
+    border-bottom: 2.4pt double var(--doc-ink);
+    background: var(--doc-wash);
+    font-size: 9.5pt;
+    font-weight: 800;
+  }
+
+  #eyano-print-doc .doc-table tbody tr.doc-row--result > th {
+    color: var(--doc-ink);
+  }
+
+  #eyano-print-doc .doc-table tbody tr.doc-row--info > td,
+  #eyano-print-doc .doc-table tbody tr.doc-row--info > th {
+    color: var(--doc-muted);
+    font-size: 7.5pt;
+  }
+
   #eyano-print-doc .doc-num,
   #eyano-print-doc .doc-table th.doc-num {
     text-align: right;
