@@ -1,35 +1,76 @@
 import { useEffect, useRef } from "react";
 
-/** Lance window.print() après montage du portail thermique et signale la fin via afterprint. */
-export function usePosThermalPrint(onPrinted: () => void, resetKey: string) {
-  const finishedRef = useRef(false);
+/** Attente maximale des images (logo, filigrane) avant d'imprimer quand même. */
+const IMAGE_WAIT_MS = 5000;
+
+/**
+ * Lance window.print() une seule fois après montage du portail d'impression, puis signale la fin
+ * (événement afterprint, ou délai de secours).
+ *
+ * - L'impression attend que toutes les images du portail (`rootId`) soient chargées et décodées :
+ *   sinon le navigateur fige la page avant l'arrivée du logo et du filigrane, qui manquent alors.
+ * - `onPrinted` est lu via une référence : un nouvel affichage de la page parente (nouvelle fonction
+ *   à chaque rendu) ne relance pas l'impression.
+ */
+export function usePosThermalPrint(onPrinted: () => void, resetKey: string, rootId?: string) {
+  const onPrintedRef = useRef(onPrinted);
+  useEffect(() => {
+    onPrintedRef.current = onPrinted;
+  }, [onPrinted]);
 
   useEffect(() => {
-    finishedRef.current = false;
+    let cancelled = false;
+    let finished = false;
+    let fallback: number | undefined;
+
     const finish = () => {
-      if (finishedRef.current) {
+      if (finished) {
         return;
       }
-      finishedRef.current = true;
-      onPrinted();
+      finished = true;
+      onPrintedRef.current();
     };
 
     const onAfterPrint = () => finish();
     window.addEventListener("afterprint", onAfterPrint);
 
-    const fallback = window.setTimeout(finish, 4000);
     const kickoff = window.setTimeout(() => {
-      requestAnimationFrame(() => {
+      void waitForImages(rootId).then(() => {
+        if (cancelled) {
+          return;
+        }
         requestAnimationFrame(() => {
-          window.print();
+          requestAnimationFrame(() => {
+            if (cancelled) {
+              return;
+            }
+            window.print();
+            // Navigateurs sans « afterprint » : on referme peu après la fin de l'impression.
+            fallback = window.setTimeout(finish, 1500);
+          });
         });
       });
-    }, 150);
+    }, 50);
 
     return () => {
+      cancelled = true;
       window.clearTimeout(kickoff);
-      window.clearTimeout(fallback);
+      if (fallback !== undefined) {
+        window.clearTimeout(fallback);
+      }
       window.removeEventListener("afterprint", onAfterPrint);
     };
-  }, [onPrinted, resetKey]);
+  }, [resetKey, rootId]);
+}
+
+/** Attend le chargement et le décodage des images du portail ; une image en erreur ne bloque pas. */
+function waitForImages(rootId: string | undefined): Promise<void> {
+  const root = rootId ? document.getElementById(rootId) : null;
+  const images = Array.from((root ?? document).querySelectorAll("img"));
+  if (images.length === 0) {
+    return Promise.resolve();
+  }
+  const loaded = Promise.all(images.map((image) => image.decode().catch(() => undefined))).then(() => undefined);
+  const timeout = new Promise<void>((resolve) => window.setTimeout(resolve, IMAGE_WAIT_MS));
+  return Promise.race([loaded, timeout]);
 }

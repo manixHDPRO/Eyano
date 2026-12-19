@@ -9,7 +9,7 @@ type PosTicketPrintProps = {
 };
 
 export function PosTicketPrint({ sale, onPrinted }: PosTicketPrintProps) {
-  usePosThermalPrint(onPrinted, sale.id);
+  usePosThermalPrint(onPrinted, sale.id, "eyano-pos-ticket-print");
 
   return createPortal(
     <div id="eyano-pos-ticket-print" className="pos-ticket-print-root pos-thermal-print-host">

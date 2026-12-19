@@ -33,7 +33,7 @@ export function PrintDocumentPortal({
   onPrinted,
   children,
 }: PrintDocumentPortalProps) {
-  usePosThermalPrint(onPrinted, `${documentName}-${generatedAt}`);
+  usePosThermalPrint(onPrinted, `${documentName}-${generatedAt}`, PRINT_DOC_ID);
   const { branding } = useBranding();
   const pageName = orientation === "landscape" ? "eyano-doc-wide" : "eyano-doc";
   const runningRight = reference ? `${documentName} · ${reference}` : documentName;
