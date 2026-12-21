@@ -661,11 +661,20 @@ export const HELP_ARTICLES: HelpArticle[] = [
         note: "Statuts : Brouillon, En transit, Déposé, Annulé.",
       },
       {
+        title: "Imprimer le PV de recouvrement d’une boutique",
+        steps: [
+          "Ouvrez le bordereau de la tournée.",
+          "Dans « Caisses remisées », cliquez sur « Imprimer le PV de recouvrement » (ou « PV » suivi du code de la boutique quand la tournée en compte plusieurs).",
+          "Faites signer le PV par la caissière et le recouvreur au moment de la remise, puis par le comptable au dépôt.",
+        ],
+        note: "Le PV reprend, caisse par caisse, le fond de caisse, l’attendu, le compté, l’écart et le montant remis, puis arrête la somme en toutes lettres. « Imprimer tous les PV » sort une page par boutique.",
+      },
+      {
         title: "Consulter le coffre",
         steps: ["Coffre-fort affiche le solde central et le journal : dépôts, versements banque, paiements d’achats, remises de fond aux boutiques."],
       },
     ],
-    keywords: ["coffre", "recouvrement", "bordereau", "dépôt", "banque", "comptable"],
+    keywords: ["coffre", "recouvrement", "bordereau", "dépôt", "banque", "comptable", "pv", "procès-verbal", "recouvreur"],
   },
 
   // ─── Admin · Rapports ───────────────────────────────────────────────────

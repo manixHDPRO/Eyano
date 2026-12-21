@@ -76,9 +76,22 @@ export type RemittanceDetail = {
   depositedBy: { id: string; firstName: string; lastName: string } | null;
   lines: Array<{
     id: string;
-    store: { id: string; code: string; name: string };
+    store: { id: string; code: string; name: string; city: string | null };
     cashRegister: { id: string; code: string; name: string };
-    cashSession: { id: string; closedAt: string | null };
+    cashSession: {
+      id: string;
+      openedAt: string;
+      closedAt: string | null;
+      openingFloatUsd: number;
+      openingFloatCdf: number;
+      expectedUsd: number | null;
+      expectedCdf: number | null;
+      varianceUsd: number | null;
+      varianceCdf: number | null;
+      openedByName: string;
+      /** Caissière qui a clôturé la session (à défaut, celle qui l'a ouverte). */
+      cashierName: string;
+    };
     countedUsd: number;
     countedCdf: number;
     amountUsd: number;

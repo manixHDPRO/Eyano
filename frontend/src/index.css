@@ -1550,6 +1550,51 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
     color: var(--doc-fg);
   }
 
+  /* Arrêté d'un procès-verbal : texte légal encadré, montants en toutes lettres en gras. */
+  #eyano-print-doc .doc-attest {
+    margin: 5mm 0 0;
+    padding: 3.2mm 4mm;
+    border: 0.8pt solid var(--doc-ink);
+    font-size: 9pt;
+    line-height: 1.55;
+    color: var(--doc-fg);
+    break-inside: avoid;
+  }
+
+  #eyano-print-doc .doc-attest strong {
+    font-weight: 700;
+    color: var(--doc-ink);
+  }
+
+  /* Arrêté et signatures restent sur la même page : une signature n'est jamais isolée de ce qu'elle engage. */
+  #eyano-print-doc .doc-keep {
+    break-inside: avoid;
+  }
+
+  #eyano-print-doc .doc-keep .doc-signatures {
+    margin-top: 7mm;
+  }
+
+  #eyano-print-doc .doc-keep .doc-signatures__box {
+    min-height: 26mm;
+  }
+
+  /* Tableau dense (8 colonnes en portrait) : texte et marges réduits pour tenir dans la largeur. */
+  #eyano-print-doc .doc-table--dense {
+    font-size: 8pt;
+  }
+
+  #eyano-print-doc .doc-table--dense th,
+  #eyano-print-doc .doc-table--dense td {
+    padding-left: 1.5mm;
+    padding-right: 1.5mm;
+  }
+
+  /* Plusieurs pièces dans une même impression : chacune commence sur une nouvelle page. */
+  #eyano-print-doc .doc-break {
+    break-before: page;
+  }
+
   #eyano-print-doc .doc-empty {
     padding: 3.5mm 2.2mm;
     border-bottom: 0.5pt solid var(--doc-line);
