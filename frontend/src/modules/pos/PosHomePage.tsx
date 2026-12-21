@@ -555,6 +555,9 @@ export function PosHomePage() {
       items: [
         { label: "Résumé de la session", hint: "Tiroir", disabled: !session, onSelect: () => setShowSessionSummary(true) },
         { label: "Historique des ventes", hint: "Session", disabled: !session, onSelect: () => setShowHistory(true) },
+        ...(hasPermission(user, "cash.session")
+          ? [{ label: "PV de recouvrement", hint: "A4", onSelect: () => navigate("/pos/remittances") }]
+          : []),
       ],
     },
     ...(canReceiveTransfers

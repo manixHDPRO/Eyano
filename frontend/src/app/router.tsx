@@ -17,6 +17,7 @@ import { AdminHomePage } from "../modules/dashboard/AdminHomePage";
 import { PosHomePage } from "../modules/pos/PosHomePage";
 import { PosInternalIssuesConfirmPage } from "../modules/pos/PosInternalIssuesConfirmPage";
 import { PosConfirmExpensesPage } from "../modules/pos/PosConfirmExpensesPage";
+import { PosRemittancesPage } from "../modules/pos/PosRemittancesPage";
 import { PosTransfersReceivePage } from "../modules/pos/PosTransfersReceivePage";
 import { CategoriesPage } from "../modules/catalog/CategoriesPage";
 import { ProductEditorPage } from "../modules/catalog/ProductEditorPage";
@@ -473,6 +474,14 @@ export function AppRouter() {
               element={
                 <RequirePermission permission="cash.session">
                   <PosConfirmExpensesPage />
+                </RequirePermission>
+              }
+            />
+            <Route
+              path="/pos/remittances"
+              element={
+                <RequirePermission permission="cash.session">
+                  <PosRemittancesPage />
                 </RequirePermission>
               }
             />
