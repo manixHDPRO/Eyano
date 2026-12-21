@@ -129,6 +129,7 @@ const ROLES: { code: string; name: string; description: string; permissions: str
       "suppliers.read",
       "receipts.validate",
       "stock.read",
+      "transfers.create",
       "transfers.prepare_ship",
       "inventory.conduct",
       "internal_issues.request",

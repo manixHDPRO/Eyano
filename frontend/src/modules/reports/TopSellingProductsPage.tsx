@@ -8,10 +8,8 @@ import { PageHeader } from "../../components/ui/PageHeader";
 import { Pagination } from "../../components/ui/Pagination";
 import { formatApiErrorMessage } from "../../lib/api/errors";
 import { fetchReportsTopProducts } from "../../lib/api/reports";
-import { fetchStores } from "../../lib/api/stores";
-import { hasPermission } from "../../lib/auth/permissions";
+import { useScopeStores } from "../../lib/stores/useScopeStores";
 import { useClientPagination } from "../../lib/pagination/client-pagination";
-import { useAuth } from "../auth/AuthProvider";
 import { formatUsd } from "../catalog/money";
 import {
   REPORTS_PERIOD_OPTIONS,
@@ -24,8 +22,6 @@ import { TopSellingProductsPrint } from "./TopSellingProductsPrint";
 import { buildTopSellingPrintPayload } from "./top-selling-print-data";
 
 export function TopSellingProductsPage() {
-  const { user } = useAuth();
-  const canStores = hasPermission(user, "stores.manage");
   const [period, setPeriod] = useState<ReportsPeriodPreset>("30d");
   const [storeId, setStoreId] = useState("");
   const [printPayload, setPrintPayload] = useState<ReturnType<typeof buildTopSellingPrintPayload> | null>(null);
@@ -33,18 +29,9 @@ export function TopSellingProductsPage() {
   const range = useMemo(() => computeReportsRange(period), [period]);
   const periodLabel = formatReportsPeriodLabel(period);
 
-  const storesQuery = useQuery({
-    queryKey: ["stores-top-selling-filter"],
-    queryFn: () => fetchStores({ page: 1, pageSize: 100 }),
-    enabled: canStores,
-  });
+  const storesQuery = useScopeStores();
 
-  const storeOptions = useMemo(() => {
-    if (canStores) {
-      return storesQuery.data?.items ?? [];
-    }
-    return user?.stores ?? [];
-  }, [canStores, storesQuery.data?.items, user?.stores]);
+  const storeOptions = useMemo(() => storesQuery.data?.items ?? [], [storesQuery.data?.items]);
 
   useEffect(() => {
     if (!storeId && storeOptions.length === 1) {

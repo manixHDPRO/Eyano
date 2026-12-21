@@ -14,7 +14,7 @@ import { useToast } from "../../components/ui/Toast";
 import { formatApiErrorMessage } from "../../lib/api/errors";
 import { fetchProducts } from "../../lib/api/products";
 import { fetchStockLevels, fetchStockMovements, fetchStockSummary, postManualStockAdjustment, reconcileStock } from "../../lib/api/stock";
-import { fetchStores } from "../../lib/api/stores";
+import { useScopeStores } from "../../lib/stores/useScopeStores";
 import { fetchWarehouses } from "../../lib/api/warehouses";
 import { hasPermission } from "../../lib/auth/permissions";
 import { useAuth } from "../auth/AuthProvider";
@@ -44,10 +44,7 @@ export function StockPage() {
   });
 
   const warehousesQuery = useQuery({ queryKey: ["warehouses"], queryFn: fetchWarehouses });
-  const storesQuery = useQuery({
-    queryKey: ["stores-stock-filter"],
-    queryFn: () => fetchStores({ page: 1, pageSize: 100 }),
-  });
+  const storesQuery = useScopeStores();
 
   const levelsQuery = useQuery({
     queryKey: ["stock-levels", page, search, locationKind, alertStatus, warehouseFilter, storeFilter],

@@ -11,7 +11,7 @@ import { PageHeader } from "../../components/ui/PageHeader";
 import { Pagination } from "../../components/ui/Pagination";
 import { formatApiErrorMessage } from "../../lib/api/errors";
 import { fetchCashSessions } from "../../lib/api/cash-sessions";
-import { fetchStores } from "../../lib/api/stores";
+import { useScopeStores } from "../../lib/stores/useScopeStores";
 import type { CashSessionListItem } from "../../lib/api/types";
 import { formatCdf, formatUsd } from "../catalog/money";
 
@@ -20,10 +20,7 @@ export function CashSessionsListPage() {
   const [status, setStatus] = useState("");
   const [storeId, setStoreId] = useState("");
 
-  const storesQuery = useQuery({
-    queryKey: ["stores-cash-sessions-filter"],
-    queryFn: () => fetchStores({ page: 1, pageSize: 100, status: "ACTIVE" }),
-  });
+  const storesQuery = useScopeStores();
 
   const listQuery = useQuery({
     queryKey: ["cash-sessions-list", page, status, storeId],

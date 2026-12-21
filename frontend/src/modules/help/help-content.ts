@@ -415,6 +415,10 @@ export const HELP_ARTICLES: HelpArticle[] = [
         a: "À la réception, la caissière saisit la quantité réellement reçue : l’écart est signalé sur le transfert (« Écart signalé »).",
       },
       {
+        q: "Qui peut créer un transfert ?",
+        a: "Les administrateurs, le personnel administratif pour ses boutiques, et le gestionnaire d’entrepôt vers toutes les boutiques. La validation reste faite par un responsable qui a le droit de valider.",
+      },
+      {
         q: "Comment annuler un transfert ?",
         a: "« Annuler le transfert » avec un motif, tant qu’il n’a pas été expédié.",
       },
@@ -786,6 +790,10 @@ export const HELP_ARTICLES: HelpArticle[] = [
       {
         q: "Je ne peux pas modifier un super administrateur.",
         a: "Seul un autre super administrateur peut le faire.",
+      },
+      {
+        q: "Un compte se connecte mais ne voit aucune vente, caisse ni stock.",
+        a: "Les rôles Caissier et Personnel administratif ne voient que les boutiques cochées dans leur fiche. Ouvrez la fiche, cochez ses boutiques (« Tout cocher » pour toutes), puis enregistrez. Les administrateurs et le comptable voient déjà tout le réseau.",
       },
     ],
     keywords: ["utilisateur", "compte", "rôle", "permission", "caissier", "désactiver"],

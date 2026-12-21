@@ -63,3 +63,14 @@ export function deleteStore(id: string): Promise<void> {
 export function deleteStores(ids: string[]): Promise<BulkDeleteStoresResult> {
   return apiRequest("/stores/bulk-delete", { method: "POST", body: JSON.stringify({ ids }) });
 }
+
+export type ScopeStores = {
+  /** Vrai pour un compte à vue réseau : toutes les boutiques actives, sans affectation. */
+  allStores: boolean;
+  items: Array<{ id: string; code: string; name: string; city: string | null }>;
+};
+
+/** Boutiques que le compte connecté a le droit de voir (filtres des listes et des rapports). */
+export function fetchScopeStores(): Promise<ScopeStores> {
+  return apiRequest("/stores/in-scope");
+}

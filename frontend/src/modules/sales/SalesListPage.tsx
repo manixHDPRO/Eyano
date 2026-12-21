@@ -12,7 +12,7 @@ import { PageHeader } from "../../components/ui/PageHeader";
 import { Pagination } from "../../components/ui/Pagination";
 import { formatApiErrorMessage } from "../../lib/api/errors";
 import { fetchSale, fetchSales, fetchSalesSummary } from "../../lib/api/sales";
-import { fetchStores } from "../../lib/api/stores";
+import { useScopeStores } from "../../lib/stores/useScopeStores";
 import { hasPermission } from "../../lib/auth/permissions";
 import { useAuth } from "../auth/AuthProvider";
 import type { SaleListItem } from "../../lib/api/types";
@@ -51,10 +51,7 @@ export function SalesListPage() {
   );
   const dateRangeError = completedRange.error ?? null;
 
-  const storesQuery = useQuery({
-    queryKey: ["stores-sales-filter"],
-    queryFn: () => fetchStores({ page: 1, pageSize: 100, status: "ACTIVE" }),
-  });
+  const storesQuery = useScopeStores();
 
   const summaryQuery = useQuery({
     queryKey: ["sales-summary"],

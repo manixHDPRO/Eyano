@@ -7,9 +7,7 @@ import { PageHeader } from "../../components/ui/PageHeader";
 import { fieldClassName, filterLabelClassName } from "../../components/ui/form-styles";
 import { formatApiErrorMessage } from "../../lib/api/errors";
 import { fetchFinancialStatements, type FinancialStatements } from "../../lib/api/reports";
-import { fetchStores } from "../../lib/api/stores";
-import { hasPermission } from "../../lib/auth/permissions";
-import { useAuth } from "../auth/AuthProvider";
+import { useScopeStores } from "../../lib/stores/useScopeStores";
 import { formatCdf, formatUsd } from "../catalog/money";
 import {
   FinancialStatementPrint,
@@ -31,23 +29,16 @@ const PERIOD_OPTIONS: { value: PeriodMode; label: string }[] = [
  * pour une période et un périmètre (toutes les boutiques ou une seule).
  */
 export function FinancialStatementsPage() {
-  const { user } = useAuth();
   const [mode, setMode] = useState<PeriodMode>("month");
   const [customFrom, setCustomFrom] = useState(() => isoDay(firstDayOfMonth(new Date())));
   const [customTo, setCustomTo] = useState(() => isoDay(new Date()));
   const [storeId, setStoreId] = useState("");
   const [printPayload, setPrintPayload] = useState<FinancialStatementPrintPayload | null>(null);
 
-  const canStores = hasPermission(user, "stores.manage");
-  const storesQuery = useQuery({
-    queryKey: ["stores-reports-filter"],
-    queryFn: () => fetchStores({ page: 1, pageSize: 100 }),
-    enabled: canStores,
-  });
-  const storeOptions = useMemo(
-    () => (canStores ? (storesQuery.data?.items ?? []) : (user?.stores ?? [])),
-    [canStores, storesQuery.data?.items, user?.stores],
-  );
+  const storesQuery = useScopeStores();
+  /** Compte à vue réseau : « Toutes les boutiques » ; sinon ses boutiques affectées. */
+  const canStores = storesQuery.data?.allStores ?? false;
+  const storeOptions = useMemo(() => storesQuery.data?.items ?? [], [storesQuery.data?.items]);
 
   const range = useMemo(() => computeRange(mode, customFrom, customTo), [mode, customFrom, customTo]);
   const rangeValid = range.from <= range.to;
