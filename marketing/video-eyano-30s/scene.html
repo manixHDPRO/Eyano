@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>Eyano · vidéo 30 s</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@500;700&display=block" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #0b1b4d;
+    --ink-2: #13286b;
+    --ink-deep: #06102f;
+    --signal: #f47a12;
+    --signal-soft: #ffe3c9;
+    --paper: #f4f5f8;
+    --line: #e2e5ec;
+    --muted: #566079;
+    --success: #1e6b44;
+    --success-soft: #e7f4ec;
+    --warn: #8a5a0b;
+    --warn-soft: #fbf1de;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ink); }
+  body { font-family: "Archivo", sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--ink); }
+  .scene { position: absolute; inset: 0; overflow: hidden; display: none; }
+  .abs { position: absolute; will-change: transform, opacity; transform-origin: 50% 50%; }
+  .wide { font-stretch: 125%; }
+  .mask { overflow: hidden; display: block; padding-bottom: 0.08em; white-space: nowrap; }
+  .mask > span { display: inline-block; will-change: transform; }
+  .mono { font-family: "JetBrains Mono", monospace; }
+  .label { font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 30px; letter-spacing: 0.22em; text-transform: uppercase; }
+
+  /* ── Scène 1 : accroche ───────────────────────── */
+  #s1 { background: radial-gradient(120% 80% at 20% 10%, #16307a 0%, var(--ink) 55%, var(--ink-deep) 100%); }
+  .s1-title { left: 90px; color: #fff; font-weight: 850; font-stretch: 125%; font-size: 158px; line-height: 0.98; letter-spacing: -0.02em; }
+  .s1-sub { left: 90px; color: rgba(255,255,255,0.86); font-weight: 600; font-size: 66px; line-height: 1.12; }
+  .s1-sub em { font-style: normal; color: var(--signal); position: relative; }
+  .strike { position: absolute; left: -6px; right: -6px; top: 54%; height: 9px; background: var(--signal); border-radius: 9px; transform-origin: 0 50%; }
+  .notebook { width: 560px; height: 600px; background: #fbf8ef; border-radius: 22px; box-shadow: 0 40px 80px rgba(0,0,0,0.45); padding: 56px 48px 40px 92px;
+    background-image: repeating-linear-gradient(#fbf8ef 0 62px, #c9d6ee 62px 64px); }
+  .notebook::before { content: ""; position: absolute; left: 66px; top: 0; bottom: 0; width: 3px; background: #f3a6a6; }
+  .nb-line { font-family: "Caveat", "Segoe Print", "Comic Sans MS", cursive; font-size: 42px; color: #23306b; height: 64px; display: flex; justify-content: space-between; align-items: center; }
+  .nb-line.cross { text-decoration: line-through; text-decoration-color: #d0342c; text-decoration-thickness: 4px; color: #6b7280; }
+  .nb-line.q { color: #d0342c; font-weight: 700; }
+  .chip-q { padding: 22px 34px; border-radius: 999px; background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.22); color: #fff; font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 44px; white-space: nowrap; }
+  .chip-q b { color: var(--signal); }
+  .wipe { left: 540px; top: 960px; width: 200px; height: 200px; margin: -100px 0 0 -100px; border-radius: 50%; }
+
+  /* ── Scène 2 : marque ─────────────────────────── */
+  #s2 { background: var(--signal); }
+  #s2 .navy { background: var(--ink); }
+  .logo-big { left: 90px; top: 650px; width: 900px; }
+  .tagline { left: 0; right: 0; text-align: center; color: #fff; font-weight: 700; font-size: 84px; line-height: 1.1; }
+  .tagline .o { color: var(--signal); }
+  .glow { left: 540px; top: 820px; width: 1400px; height: 1400px; margin: -700px 0 0 -700px; border-radius: 50%; background: radial-gradient(circle, rgba(244,122,18,0.35) 0%, rgba(244,122,18,0) 60%); }
+
+  /* ── Scène 3 : caisse ─────────────────────────── */
+  #s3 { background: var(--paper); }
+  .kicker { left: 90px; color: var(--signal); }
+  .h-big { left: 90px; font-weight: 850; font-stretch: 125%; font-size: 116px; line-height: 1.0; letter-spacing: -0.02em; }
+  .h-big .o { color: var(--signal); }
+  .phone { left: 160px; top: 600px; width: 760px; height: 1060px; border-radius: 76px; background: #0a1230; padding: 22px; box-shadow: 0 60px 120px rgba(11,27,77,0.35), inset 0 0 0 3px #2a3a70; }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 56px; overflow: hidden; background: var(--paper); }
+  .p-bar { position: absolute; left: 0; right: 0; top: 0; height: 150px; background: var(--ink); color: #fff; padding: 54px 40px 0; display: flex; justify-content: space-between; align-items: flex-start; }
+  .p-bar b { font-size: 40px; font-weight: 800; display: block; }
+  .p-bar small { font-size: 24px; color: rgba(255,255,255,0.6); }
+  .p-rate { font-family: "JetBrains Mono", monospace; font-size: 22px; font-weight: 700; padding: 10px 16px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.18); margin-top: 6px; }
+  .tiles { position: absolute; left: 30px; right: 30px; top: 180px; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .tile { position: relative; height: 200px; border-radius: 26px; background: #fff; border: 2px solid var(--line); overflow: hidden; }
+  .tile .img { height: 92px; display: grid; place-items: center; font-weight: 850; font-stretch: 125%; font-size: 52px; color: rgba(11,27,77,0.35); }
+  .tile .nm { padding: 12px 20px 0; font-size: 25px; font-weight: 650; line-height: 1.15; }
+  .tile .pr { padding: 6px 20px 0; font-size: 30px; font-weight: 800; }
+  .ripple { position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; background: rgba(244,122,18,0.35); }
+  .tile.sel { border-color: var(--signal); }
+  .ticket { position: absolute; left: 0; right: 0; bottom: 0; height: 400px; background: var(--ink); color: #fff; padding: 30px 40px; border-radius: 40px 40px 0 0; }
+  .t-row { display: flex; justify-content: space-between; font-size: 27px; color: rgba(255,255,255,0.86); height: 46px; align-items: center; }
+  .t-total-l { font-size: 24px; color: rgba(255,255,255,0.6); margin-top: 6px; }
+  .t-total { font-weight: 850; font-stretch: 125%; font-size: 84px; letter-spacing: -0.02em; line-height: 1; }
+  .pay { position: absolute; left: 40px; right: 40px; bottom: 30px; height: 96px; border-radius: 26px; background: var(--signal); color: var(--ink); font-weight: 800; font-size: 38px; display: grid; place-items: center; }
+  .pay.ok { background: #2fb36b; color: #fff; }
+  .finger { left: 0; top: 0; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 50%; background: rgba(255,255,255,0.95); box-shadow: 0 10px 30px rgba(11,27,77,0.35), 0 0 0 8px rgba(255,255,255,0.35); }
+  .receipt { left: 650px; top: 1010px; width: 380px; background: #fff; border-radius: 10px; padding: 34px 30px 40px; box-shadow: 0 40px 80px rgba(11,27,77,0.28); font-family: "JetBrains Mono", monospace; font-size: 20px; color: var(--ink); transform-origin: 50% 0; }
+  .receipt .c { text-align: center; }
+  .receipt hr { border: 0; border-top: 2px dashed #cdd3df; margin: 16px 0; }
+  .receipt .r { display: flex; justify-content: space-between; margin: 6px 0; }
+  .receipt::after { content: ""; position: absolute; left: 0; right: 0; bottom: -14px; height: 14px; background: linear-gradient(-45deg, transparent 10px, #fff 0) 0 0/20px 14px, linear-gradient(45deg, transparent 10px, #fff 0) 0 0/20px 14px; }
+  .pill { padding: 18px 30px; border-radius: 999px; background: #fff; border: 2px solid var(--line); font-weight: 700; font-size: 32px; white-space: nowrap; box-shadow: 0 14px 30px rgba(11,27,77,0.1); }
+  .pill i { font-style: normal; color: var(--signal); }
+
+  /* ── Scène 4 : boutiques ──────────────────────── */
+  #s4 { background: radial-gradient(110% 70% at 80% 0%, #1a3585 0%, var(--ink) 50%, var(--ink-deep) 100%); }
+  #s4 .h-big { color: #fff; }
+  .store { left: 90px; width: 900px; height: 176px; border-radius: 30px; background: #fff; padding: 30px 36px; display: flex; align-items: center; gap: 28px; box-shadow: 0 30px 60px rgba(0,0,0,0.25); }
+  .mono-badge { width: 104px; height: 104px; border-radius: 22px; background: var(--ink); color: #fff; display: grid; place-items: center; font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 30px; flex: none; }
+  .store .info { flex: 1; min-width: 0; }
+  .store .nm { font-size: 40px; font-weight: 800; display: flex; align-items: center; gap: 14px; }
+  .live { width: 16px; height: 16px; border-radius: 50%; background: #2fb36b; box-shadow: 0 0 0 0 rgba(47,179,107,0.5); }
+  .store .bar { margin-top: 18px; height: 12px; border-radius: 12px; background: var(--paper); overflow: hidden; }
+  .store .bar > div { height: 100%; border-radius: 12px; background: var(--ink); transform-origin: 0 50%; }
+  .store .amt { font-weight: 850; font-stretch: 125%; font-size: 50px; text-align: right; white-space: nowrap; }
+  .store .amt small { display: block; font-size: 22px; font-weight: 600; font-stretch: 100%; color: var(--muted); }
+  .alert { left: 90px; width: 900px; height: 150px; border-radius: 30px; padding: 0 36px; display: flex; align-items: center; gap: 26px; font-size: 36px; font-weight: 700; }
+  .alert .ic { width: 78px; height: 78px; border-radius: 50%; display: grid; place-items: center; font-size: 44px; flex: none; color: #fff; }
+
+  /* ── Scène 5 : rapports ───────────────────────── */
+  #s5 { background: var(--paper); }
+  .kpi-card { left: 90px; top: 640px; width: 900px; border-radius: 36px; background: #fff; border: 2px solid var(--line); padding: 44px 48px 40px; box-shadow: 0 30px 70px rgba(11,27,77,0.12); }
+  .kpi-l { font-size: 32px; font-weight: 600; color: var(--muted); }
+  .kpi-v { font-weight: 850; font-stretch: 125%; font-size: 150px; letter-spacing: -0.03em; line-height: 1.02; margin-top: 8px; white-space: nowrap; }
+  .kpi-v small { font-size: 52px; font-weight: 700; color: var(--muted); margin-left: 12px; letter-spacing: 0; }
+  .kpi-s { font-size: 30px; color: var(--muted); margin-top: 6px; }
+  .chart { display: flex; align-items: flex-end; gap: 26px; height: 360px; margin-top: 40px; padding-top: 20px; border-top: 2px solid var(--line); }
+  .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 12px; }
+  .col .b { width: 100%; border-radius: 16px 16px 6px 6px; background: var(--ink); transform-origin: 50% 100%; }
+  .col.hi .b { background: var(--signal); }
+  .col span { font-size: 24px; font-weight: 600; color: var(--muted); }
+  .badge { padding: 20px 30px; border-radius: 22px; font-size: 32px; font-weight: 750; white-space: nowrap; display: flex; align-items: center; gap: 16px; }
+  .badge .ic { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 26px; }
+
+  /* ── Scène 6 : appel à l'action ───────────────── */
+  #s6 { background: radial-gradient(120% 80% at 50% 30%, #16307a 0%, var(--ink) 55%, var(--ink-deep) 100%); }
+  .cta { left: 0; right: 0; text-align: center; color: #fff; font-weight: 850; font-stretch: 125%; font-size: 104px; line-height: 1.02; letter-spacing: -0.02em; }
+  .cta .o { color: var(--signal); }
+  .underline { left: 230px; width: 620px; height: 14px; border-radius: 14px; background: var(--signal); transform-origin: 0 50%; }
+  .wa { left: 140px; width: 800px; height: 150px; border-radius: 999px; background: #25d366; color: #06301a; display: flex; align-items: center; justify-content: center; gap: 26px; font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 50px; box-shadow: 0 30px 70px rgba(37,211,102,0.35); }
+  .wa svg { width: 70px; height: 70px; }
+  .contact { left: 0; right: 0; text-align: center; color: rgba(255,255,255,0.88); font-size: 44px; font-weight: 600; }
+  .contact b { color: #fff; font-weight: 850; font-stretch: 125%; }
+  .sectors { left: 0; right: 0; text-align: center; color: rgba(255,255,255,0.7); font-size: 34px; font-weight: 600; line-height: 1.5; }
+  .sectors b { color: #fff; }
+  .progress { left: 0; top: 0; height: 8px; width: 1080px; background: var(--signal); transform-origin: 0 50%; z-index: 50; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- Scène 1 : accroche -->
+  <section class="scene" id="s1">
+    <div class="abs s1-title" id="s1l1" style="top:380px"><span class="mask"><span>Fin de</span></span></div>
+    <div class="abs s1-title" id="s1l2" style="top:535px"><span class="mask"><span>journée.</span></span></div>
+    <div class="abs s1-sub" id="s1sub" style="top:760px">
+      <span class="mask"><span>Et la caisse ne tombe</span></span>
+      <span class="mask"><span>toujours pas <em>juste<i class="strike" id="s1strike"></i></em>.</span></span>
+    </div>
+    <div class="abs notebook" id="s1nb" style="left:420px; top:1080px">
+      <div class="nb-line"><span>Riz 25 kg</span><span>24,80</span></div>
+      <div class="nb-line"><span>Huile 5 L</span><span>11,2?</span></div>
+      <div class="nb-line cross"><span>Sucre</span><span>1,35</span></div>
+      <div class="nb-line"><span>Mèches ×3</span><span>135</span></div>
+      <div class="nb-line cross"><span>Total</span><span>1 250 $</span></div>
+      <div class="nb-line q"><span>Total ???</span><span>1 190 $</span></div>
+    </div>
+    <div class="abs chip-q" id="s1c1" style="left:70px; top:1150px">385 000 FC <b>?</b></div>
+    <div class="abs chip-q" id="s1c2" style="left:110px; top:1330px">+ 50 $ <b>?</b></div>
+    <div class="abs chip-q" id="s1c3" style="left:60px; top:1510px">– 20 $ <b>??</b></div>
+    <div class="abs wipe" id="s1wipe" style="background:var(--signal)"></div>
+  </section>
+
+  <!-- Scène 2 : marque -->
+  <section class="scene" id="s2">
+    <div class="abs wipe navy" id="s2navy"></div>
+    <div class="abs glow" id="s2glow"></div>
+    <img class="abs logo-big" id="s2logo" src="eyano-logo-clair.png" alt="Eyano" />
+    <div class="abs tagline" id="s2tag" style="top:1050px">
+      <span class="mask"><span>Votre établissement,</span></span>
+      <span class="mask"><span><span class="o">sous contrôle.</span></span></span>
+    </div>
+  </section>
+
+  <!-- Scène 3 : caisse -->
+  <section class="scene" id="s3">
+    <div class="abs label kicker" id="s3k" style="top:250px">01 · Caisse</div>
+    <div class="abs h-big" id="s3h" style="top:310px">
+      <span class="mask"><span>Encaissez en</span></span>
+      <span class="mask"><span><span class="o">3 touches.</span></span></span>
+    </div>
+    <div class="abs phone" id="s3phone">
+      <div class="screen">
+        <div class="p-bar"><div><b>Gombe</b><small>Caisse principale</small></div><div class="p-rate">1 $ = 2 850 FC</div></div>
+        <div class="tiles">
+          <div class="tile" id="tile0" style=""><div class="img" style="background:#e6ecfb">MÈ</div><div class="nm">Mèche brésilienne 24"</div><div class="pr">45,00 $</div></div>
+          <div class="tile" id="tile1"><div class="img" style="background:#fdeedd">PE</div><div class="nm">Perruque lace 13×4</div><div class="pr">121,50 $</div></div>
+          <div class="tile" id="tile2"><div class="img" style="background:#e5f3ea">SO</div><div class="nm">Huile d’argan 100 ml</div><div class="pr">9,50 $</div></div>
+          <div class="tile" id="tile3"><div class="img" style="background:#efe7f6">AC</div><div class="nm">Bonnet en satin</div><div class="pr">6,00 $</div></div>
+        </div>
+        <div class="ticket" id="s3ticket">
+          <div class="t-row" id="tr1" style="opacity:0"><span>1 × Perruque lace 13×4</span><span>121,50</span></div>
+          <div class="t-row" id="tr2" style="opacity:0"><span>1 × Mèche brésilienne 24"</span><span>45,00</span></div>
+          <div class="t-total-l">Total à payer</div>
+          <div class="t-total" id="s3total">0,00 $</div>
+          <div class="pay" id="s3pay">Encaisser</div>
+        </div>
+      </div>
+    </div>
+    <div class="abs finger" id="s3finger"></div>
+    <div class="abs receipt" id="s3receipt">
+      <div class="c" style="font-weight:700; font-size:24px">GOMBE</div>
+      <div class="c" style="color:#8a93a8">Kinshasa</div>
+      <hr />
+      <div class="r"><span>Perruque lace</span><span>121,50</span></div>
+      <div class="r"><span>Mèche 24"</span><span>45,00</span></div>
+      <hr />
+      <div class="r" style="font-weight:700; font-size:24px"><span>TOTAL</span><span>166,50 $</span></div>
+      <div class="r" style="color:#8a93a8"><span>soit</span><span>474 525 FC</span></div>
+      <hr />
+      <div class="c" style="color:#8a93a8">Merci de votre visite</div>
+    </div>
+    <div class="abs pill" id="s3p1" style="left:90px; top:1712px"><i>$</i> USD + <i>FC</i> CDF</div>
+    <div class="abs pill" id="s3p2" style="left:470px; top:1712px">Espèces · M-Pesa · Orange</div>
+  </section>
+
+  <!-- Scène 4 : boutiques -->
+  <section class="scene" id="s4">
+    <div class="abs label kicker" id="s4k" style="top:250px">02 · Établissements & stock</div>
+    <div class="abs h-big" id="s4h" style="top:310px">
+      <span class="mask"><span>Tous vos</span></span>
+      <span class="mask"><span>établissements.</span></span>
+      <span class="mask"><span><span class="o">Un seul écran.</span></span></span>
+    </div>
+    <div class="abs store" id="st0" style="top:760px">
+      <div class="mono-badge">GOM</div>
+      <div class="info"><div class="nm">Gombe <i class="live" id="lv0"></i></div><div class="bar"><div id="sb0" style="width:100%; background:var(--signal)"></div></div></div>
+      <div class="amt"><span id="sa0">0</span> $<small>aujourd’hui</small></div>
+    </div>
+    <div class="abs store" id="st1" style="top:966px">
+      <div class="mono-badge">LIM</div>
+      <div class="info"><div class="nm">Limete <i class="live" id="lv1"></i></div><div class="bar"><div id="sb1" style="width:71%"></div></div></div>
+      <div class="amt"><span id="sa1">0</span> $<small>aujourd’hui</small></div>
+    </div>
+    <div class="abs store" id="st2" style="top:1172px">
+      <div class="mono-badge">BAN</div>
+      <div class="info"><div class="nm">Bandal <i class="live" id="lv2"></i></div><div class="bar"><div id="sb2" style="width:60%"></div></div></div>
+      <div class="amt"><span id="sa2">0</span> $<small>aujourd’hui</small></div>
+    </div>
+    <div class="abs alert" id="s4warn" style="top:1400px; background:var(--warn-soft); color:var(--warn)">
+      <div class="ic" style="background:#e0a21b">!</div><div>Lait en poudre · Matete<br /><span style="font-weight:600; font-size:30px">Rupture de stock</span></div>
+    </div>
+    <div class="abs alert" id="s4ok" style="top:1400px; background:var(--success-soft); color:var(--success)">
+      <div class="ic" style="background:#2fb36b">✓</div><div>Transfert de 40 unités<br /><span style="font-weight:600; font-size:30px">envoyé depuis l’entrepôt</span></div>
+    </div>
+  </section>
+
+  <!-- Scène 5 : rapports -->
+  <section class="scene" id="s5">
+    <div class="abs label kicker" id="s5k" style="top:250px">03 · Rapports</div>
+    <div class="abs h-big" id="s5h" style="top:310px">
+      <span class="mask"><span>Vos chiffres,</span></span>
+      <span class="mask"><span><span class="o">en temps réel.</span></span></span>
+    </div>
+    <div class="abs kpi-card" id="s5card">
+      <div class="kpi-l">Chiffre d’affaires de la semaine</div>
+      <div class="kpi-v"><span id="s5v">0</span><small>USD</small></div>
+      <div class="kpi-s" id="s5cdf">soit 0 CDF</div>
+      <div class="chart">
+        <div class="col"><div class="b" id="b0" style="height:46%"></div><span>Lun</span></div>
+        <div class="col"><div class="b" id="b1" style="height:58%"></div><span>Mar</span></div>
+        <div class="col"><div class="b" id="b2" style="height:52%"></div><span>Mer</span></div>
+        <div class="col"><div class="b" id="b3" style="height:70%"></div><span>Jeu</span></div>
+        <div class="col"><div class="b" id="b4" style="height:64%"></div><span>Ven</span></div>
+        <div class="col"><div class="b" id="b5" style="height:88%"></div><span>Sam</span></div>
+        <div class="col hi"><div class="b" id="b6" style="height:100%"></div><span>Dim</span></div>
+      </div>
+    </div>
+    <div class="abs badge" id="s5b1" style="left:90px; top:1520px; background:#fff; border:2px solid var(--line)"><span class="ic" style="background:var(--signal)">%</span>Marge brute 32 %</div>
+    <div class="abs badge" id="s5b2" style="left:540px; top:1520px; background:var(--success-soft); color:var(--success)"><span class="ic" style="background:#2fb36b">✓</span>Clôture juste</div>
+    <div class="abs badge" id="s5b3" style="left:90px; top:1650px; background:#fff; border:2px solid var(--line)"><span class="ic" style="background:var(--ink)">⎙</span>Rapports imprimables en 1 clic</div>
+    <div class="abs wipe navy" id="s5wipe" style="background:var(--ink)"></div>
+  </section>
+
+  <!-- Scène 6 : appel à l'action -->
+  <section class="scene" id="s6">
+    <img class="abs" id="s6logo" src="eyano-logo-clair.png" alt="Eyano" style="left:190px; top:400px; width:700px" />
+    <div class="abs cta" id="s6h" style="top:770px">
+      <span class="mask"><span>Démo gratuite</span></span>
+      <span class="mask"><span>dans votre</span></span>
+      <span class="mask"><span><span class="o">établissement.</span></span></span>
+    </div>
+    <div class="abs underline" id="s6u" style="top:1110px"></div>
+    <div class="abs contact" id="s6c" style="top:1185px">Veuillez contacter <b>HD PRO</b></div>
+    <div class="abs wa" id="s6wa" style="top:1270px">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#06301a" d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.6 1.9 6.6L3 29l7-2.2c1.9 1 4 1.6 6.1 1.6 7 0 12.7-5.6 12.7-12.6S23 3 16 3zm0 23c-2 0-3.9-.6-5.5-1.6l-.4-.2-4.1 1.3 1.3-4-.3-.4a10.2 10.2 0 0 1-1.6-5.5C5.4 9.9 10.2 5.3 16 5.3s10.6 4.6 10.6 10.3S21.8 26 16 26zm5.8-7.7c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.6 8.6 0 0 1-4.3-3.7c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.7s1.2 3.1 1.4 3.4c.2.2 2.3 3.6 5.7 5 2.1.9 2.9 1 4 .8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.3.2-1.5-.1-.1-.3-.2-.6-.3z"/></svg>
+      +243 823 620 874
+    </div>
+    <div class="abs sectors" id="s6s" style="top:1495px">
+      <b>Magasins</b> · <b>Dépôts de boissons</b><br /><b>Restaurants</b> · <b>Terrasses</b> · <b>Pharmacies</b>
+    </div>
+  </section>
+
+  <div class="abs progress" id="progress"></div>
+</div>
+
+<script>
+  // ── Moteur d'animation déterministe : render(t) pose chaque image à l'instant t (secondes). ──
+  const E = {
+    lin: (p) => p,
+    out: (p) => 1 - Math.pow(1 - p, 3),
+    expo: (p) => (p >= 1 ? 1 : 1 - Math.pow(2, -10 * p)),
+    inout: (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2),
+    inexpo: (p) => (p <= 0 ? 0 : Math.pow(2, 10 * p - 10)),
+    back: (p) => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); },
+  };
+  const $ = (id) => document.getElementById(id);
+  const P = (t, a, b, e = "expo") => (t <= a ? 0 : t >= b ? 1 : E[e]((t - a) / (b - a)));
+  const L = (a, b, p) => a + (b - a) * p;
+  function tf(el, { x = 0, y = 0, s = 1, r = 0, o = 1, sx, sy } = {}) {
+    const scale = sx !== undefined || sy !== undefined ? `scale(${sx ?? s}, ${sy ?? s})` : `scale(${s})`;
+    el.style.transform = `translate(${x}px, ${y}px) ${scale} rotate(${r}deg)`;
+    el.style.opacity = o;
+  }
+  function show(id, t, a, b) { $(id).style.display = t >= a && t < b ? "block" : "none"; }
+  /** Lignes masquées qui montent une à une. */
+  function rise(container, t, start, step = 0.12, dur = 0.7, out = null) {
+    const lines = container.querySelectorAll(".mask > span");
+    lines.forEach((span, i) => {
+      const p = P(t, start + i * step, start + i * step + dur, "expo");
+      let y = L(115, 0, p);
+      if (out) y += L(0, -115, P(t, out + i * 0.06, out + i * 0.06 + 0.45, "inexpo"));
+      span.style.transform = `translateY(${y}%)`;
+    });
+  }
+  const fmt = (n, d = 0) => n.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/\u202f/g, " ");
+  const shake = (t, amp, f = 23) => Math.sin(t * f) * amp + Math.sin(t * f * 1.7 + 1.3) * amp * 0.5;
+
+  function render(t) {
+    // Barre de progression discrète en haut.
+    tf($("progress"), { sx: t / 30, sy: 1, o: 0.9 });
+
+    // ── Scène 1 (0 → 4,3 s) ──
+    show("s1", t, 0, 4.35);
+    if (t < 4.35) {
+      rise($("s1l1"), t, 0.1, 0.1, 0.8);
+      rise($("s1l2"), t, 0.25, 0.1, 0.8);
+      rise($("s1sub"), t, 0.9, 0.16, 0.8);
+      const strike = P(t, 2.15, 2.55, "out");
+      $("s1strike").style.transform = `scaleX(${strike})`;
+      const nbIn = P(t, 1.25, 2.0, "back");
+      tf($("s1nb"), { x: L(500, 0, nbIn), y: L(140, 0, nbIn) + shake(t, 3 * nbIn, 7), r: L(18, -7, nbIn), o: P(t, 1.25, 1.5, "lin") });
+      [["s1c1", 1.55], ["s1c2", 1.8], ["s1c3", 2.05]].forEach(([id, at], i) => {
+        const p = P(t, at, at + 0.55, "back");
+        tf($(id), { x: L(-420, 0, p) + shake(t + i, 5 * P(t, 2.3, 2.6), 31), s: L(0.6, 1, p), r: L(-14, i % 2 ? 3 : -3, p), o: P(t, at, at + 0.2, "lin") });
+      });
+      // Transition : cercle orange qui envahit l'écran.
+      const w = P(t, 3.35, 4.2, "inout");
+      tf($("s1wipe"), { s: L(0, 24, w), o: t > 3.35 ? 1 : 0 });
+    }
+
+    // ── Scène 2 (4,2 → 7,3 s) ──
+    show("s2", t, 4.2, 7.35);
+    if (t >= 4.2 && t < 7.35) {
+      const n = P(t, 4.35, 5.05, "inout");
+      tf($("s2navy"), { s: L(0, 24, n) });
+      const lg = P(t, 4.85, 5.75, "back");
+      const exit = P(t, 6.75, 7.3, "inexpo");
+      tf($("s2logo"), { s: L(0.55, 1, lg) * L(1, 1.06, P(t, 5.75, 6.8, "lin")), y: L(60, 0, lg) + L(0, -700, exit), o: P(t, 4.85, 5.2, "lin") });
+      tf($("s2glow"), { s: L(0.4, 1.1, P(t, 4.9, 6.4, "out")), o: P(t, 4.9, 5.6, "lin") * (1 - exit) });
+      rise($("s2tag"), t, 5.5, 0.14, 0.8);
+      tf($("s2tag"), { y: L(0, -700, exit) });
+    }
+
+    // ── Scène 3 (7,2 → 13,6 s) : la caisse ──
+    show("s3", t, 7.2, 13.65);
+    if (t >= 7.2 && t < 13.65) {
+      const enter = P(t, 7.2, 7.9, "expo");
+      const exit = P(t, 13.0, 13.6, "inexpo");
+      const sceneX = L(0, -1080, exit);
+      $("s3").style.transform = `translateY(${L(1920, 0, enter)}px) translateX(${sceneX}px)`;
+      tf($("s3k"), { o: P(t, 7.5, 7.9, "lin"), x: L(-40, 0, P(t, 7.5, 8.1)) });
+      rise($("s3h"), t, 7.45, 0.12, 0.75);
+      const ph = P(t, 7.6, 8.5, "expo");
+      tf($("s3phone"), { x: L(0, -80, P(t, 10.8, 11.5, "inout")), y: L(500, 0, ph), s: L(0.92, 1, ph) });
+
+      // Doigt : tuile 1 (8,6 s), tuile 0 (9,5 s), bouton Encaisser (10,5 s).
+      const pts = [
+        [8.15, 900, 1750], [8.6, 709, 890], [9.0, 709, 890], [9.5, 370, 890], [9.95, 370, 890], [10.5, 540, 1554], [10.95, 540, 1554], [11.5, 980, 1900],
+      ];
+      let fx = pts[0][1], fy = pts[0][2];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [ta, xa, ya] = pts[i], [tb, xb, yb] = pts[i + 1];
+        if (t >= ta) { const p = P(t, ta, tb, "inout"); fx = L(xa, xb, p); fy = L(ya, yb, p); }
+      }
+      const press = (at) => 1 - 0.22 * Math.max(0, 1 - Math.abs(t - at) / 0.12);
+      const fs = press(8.65) * press(9.55) * press(10.55);
+      tf($("s3finger"), { x: fx, y: fy, s: fs, o: P(t, 8.0, 8.2, "lin") * (1 - P(t, 11.1, 11.4, "lin")) });
+
+      const tap = (tile, at) => {
+        const el = $(tile);
+        el.classList.toggle("sel", t >= at);
+        const k = P(t, at - 0.05, at + 0.12, "out") * (1 - P(t, at + 0.12, at + 0.35, "out"));
+        el.style.transform = `scale(${1 - 0.05 * k})`;
+      };
+      tap("tile1", 8.65); tap("tile0", 9.55);
+      [["tr1", 8.7], ["tr2", 9.6]].forEach(([id, at]) => tf($(id), { x: L(-40, 0, P(t, at, at + 0.4)), o: P(t, at, at + 0.25, "lin") }));
+      let total = 0;
+      total += 121.5 * P(t, 8.7, 9.2, "out");
+      total += 45 * P(t, 9.6, 10.1, "out");
+      $("s3total").textContent = `${fmt(total, 2)} $`;
+      const paid = t >= 10.6;
+      const pay = $("s3pay");
+      pay.classList.toggle("ok", paid);
+      pay.textContent = paid ? "Payé ✓  Monnaie : 3,50 $" : "Encaisser · 170 $ reçus";
+      pay.style.transform = `scale(${1 - 0.04 * Math.max(0, 1 - Math.abs(t - 10.55) / 0.15)})`;
+
+      // Le ticket sort de la caisse.
+      const rc = P(t, 10.85, 11.75, "back");
+      tf($("s3receipt"), { x: L(-200, 0, rc), y: L(-260, 0, rc), r: L(-25, 6, rc), s: L(0.5, 1, rc), o: P(t, 10.85, 11.05, "lin") });
+      [["s3p1", 11.6], ["s3p2", 11.75]].forEach(([id, at]) => {
+        const p = P(t, at, at + 0.55, "back");
+        tf($(id), { y: L(80, 0, p), s: L(0.8, 1, p), o: P(t, at, at + 0.2, "lin") });
+      });
+    }
+
+    // ── Scène 4 (13,1 → 19,6 s) : boutiques et stock ──
+    show("s4", t, 13.0, 19.65);
+    if (t >= 13.0 && t < 19.65) {
+      const enter = P(t, 13.0, 13.65, "expo");
+      $("s4").style.transform = `translateX(${L(1080, 0, enter)}px)`;
+      tf($("s4k"), { o: P(t, 13.5, 13.9, "lin"), x: L(-40, 0, P(t, 13.5, 14.1)) });
+      rise($("s4h"), t, 13.45, 0.12, 0.75);
+      const amounts = [15840, 11205, 9480];
+      for (let i = 0; i < 3; i++) {
+        const at = 14.15 + i * 0.18;
+        const p = P(t, at, at + 0.75, "back");
+        tf($(`st${i}`), { x: L(1100, 0, P(t, at, at + 0.75, "expo")), r: L(6, 0, p) });
+        const c = P(t, at + 0.2, at + 1.9, "out");
+        $(`sa${i}`).textContent = fmt(Math.round(amounts[i] * c + (t > at + 1.9 ? Math.floor((t - at - 1.9) * 3.3) * (i + 1) : 0)));
+        $(`sb${i}`).style.transform = `scaleX(${P(t, at + 0.2, at + 1.6, "out")})`;
+        const pulse = (t * 1.6 + i * 0.3) % 1;
+        $(`lv${i}`).style.boxShadow = `0 0 0 ${pulse * 16}px rgba(47,179,107,${0.5 * (1 - pulse)})`;
+      }
+      const warn = P(t, 16.0, 16.6, "back");
+      const swap = P(t, 17.2, 17.65, "inout");
+      tf($("s4warn"), { y: L(120, 0, warn) + shake(t, 4 * (1 - swap) * P(t, 16.5, 16.7), 40), o: P(t, 16.0, 16.2, "lin") * (1 - swap), sy: 1 - 0.1 * swap });
+      tf($("s4ok"), { y: L(30, 0, swap), s: L(0.94, 1, P(t, 17.2, 17.9, "back")), o: swap });
+      const exit = P(t, 19.05, 19.6, "inexpo");
+      if (exit > 0) $("s4").style.transform = `translateY(${L(0, -1920, exit)}px)`;
+    }
+
+    // ── Scène 5 (19,1 → 25,4 s) : rapports ──
+    show("s5", t, 19.05, 25.45);
+    if (t >= 19.05 && t < 25.45) {
+      const enter = P(t, 19.05, 19.6, "expo");
+      $("s5").style.transform = `translateY(${L(1920, 0, enter)}px)`;
+      tf($("s5k"), { o: P(t, 19.5, 19.9, "lin"), x: L(-40, 0, P(t, 19.5, 20.1)) });
+      rise($("s5h"), t, 19.45, 0.12, 0.75);
+      const card = P(t, 19.8, 20.6, "expo");
+      tf($("s5card"), { y: L(260, 0, card), o: P(t, 19.8, 20.1, "lin") });
+      const c = P(t, 20.2, 22.2, "out");
+      const val = 48920.5 * c;
+      $("s5v").textContent = fmt(Math.round(val));
+      $("s5cdf").textContent = `soit ${fmt(Math.round(val * 2850))} CDF`;
+      for (let i = 0; i < 7; i++) $(`b${i}`).style.transform = `scaleY(${P(t, 20.4 + i * 0.12, 21.2 + i * 0.12, "back")})`;
+      [["s5b1", 22.3], ["s5b2", 22.5], ["s5b3", 22.7]].forEach(([id, at]) => {
+        const p = P(t, at, at + 0.55, "back");
+        tf($(id), { y: L(70, 0, p), s: L(0.8, 1, p), o: P(t, at, at + 0.2, "lin") });
+      });
+      const w = P(t, 24.6, 25.4, "inout");
+      tf($("s5wipe"), { y: 700, s: L(0, 26, w), o: t > 24.6 ? 1 : 0 });
+    }
+
+    // ── Scène 6 (25,3 → 30 s) : appel à l'action ──
+    show("s6", t, 25.35, 30.1);
+    if (t >= 25.35) {
+      const lg = P(t, 25.4, 26.2, "back");
+      tf($("s6logo"), { s: L(0.6, 1, lg), y: L(40, 0, lg), o: P(t, 25.4, 25.7, "lin") });
+      rise($("s6h"), t, 25.75, 0.13, 0.8);
+      $("s6u").style.transform = `scaleX(${P(t, 26.6, 27.2, "out")})`;
+      const wa = P(t, 26.9, 27.6, "back");
+      const breathe = 1 + 0.025 * Math.sin(Math.max(0, t - 27.6) * 5);
+      tf($("s6wa"), { y: L(120, 0, wa), s: L(0.7, 1, wa) * breathe, o: P(t, 26.9, 27.1, "lin") });
+      tf($("s6c"), { y: L(24, 0, P(t, 26.75, 27.4)), o: P(t, 26.75, 27.15, "lin") });
+      tf($("s6s"), { y: L(30, 0, P(t, 27.5, 28.2)), o: P(t, 27.5, 28.0, "lin") });
+    }
+  }
+
+  /** Réduit la taille d'un titre si sa ligne la plus longue dépasse la largeur utile. */
+  function fitTitles() {
+    document.querySelectorAll(".h-big, .s1-title, .cta, .tagline").forEach((box) => {
+      const max = box.classList.contains("cta") || box.classList.contains("tagline") ? 960 : 900;
+      const base = parseFloat(getComputedStyle(box).fontSize);
+      const widest = Math.max(...Array.from(box.querySelectorAll(".mask > span")).map((s) => s.scrollWidth));
+      if (widest > max) box.style.fontSize = `${Math.floor(base * (max / widest))}px`;
+    });
+  }
+  window.render = render;
+  window.ready = Promise.all([document.fonts.ready, ...Array.from(document.images).map((img) => img.decode().catch(() => null))]).then(() => { document.querySelectorAll(".scene").forEach((s) => (s.style.display = "block")); fitTitles(); render(0); });
+  render(0);
+</script>
+</body>
+</html>
