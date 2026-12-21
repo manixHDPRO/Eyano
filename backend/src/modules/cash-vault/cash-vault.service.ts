@@ -37,16 +37,23 @@ const remittanceInclude = {
   depositedBy: { select: { id: true, firstName: true, lastName: true } },
   lines: {
     include: {
-      store: { select: { id: true, code: true, name: true } },
+      store: { select: { id: true, code: true, name: true, city: true } },
       cashRegister: { select: { id: true, code: true, name: true } },
       cashSession: {
         select: {
           id: true,
+          openedAt: true,
           closedAt: true,
           countedUsd: true,
           countedCdf: true,
           openingFloatUsd: true,
           openingFloatCdf: true,
+          expectedUsd: true,
+          expectedCdf: true,
+          varianceUsd: true,
+          varianceCdf: true,
+          openedBy: { select: { firstName: true, lastName: true } },
+          closedBy: { select: { firstName: true, lastName: true } },
         },
       },
     },
@@ -1005,7 +1012,17 @@ export class CashVaultService {
         cashRegister: line.cashRegister,
         cashSession: {
           id: line.cashSession.id,
+          openedAt: line.cashSession.openedAt.toISOString(),
           closedAt: line.cashSession.closedAt?.toISOString() ?? null,
+          openingFloatUsd: Number(line.cashSession.openingFloatUsd),
+          openingFloatCdf: Number(line.cashSession.openingFloatCdf),
+          expectedUsd: nullableNumber(line.cashSession.expectedUsd),
+          expectedCdf: nullableNumber(line.cashSession.expectedCdf),
+          varianceUsd: nullableNumber(line.cashSession.varianceUsd),
+          varianceCdf: nullableNumber(line.cashSession.varianceCdf),
+          openedByName: personName(line.cashSession.openedBy),
+          // La caissière qui a clôturé la session remet les fonds ; à défaut, celle qui l'a ouverte.
+          cashierName: personName(line.cashSession.closedBy ?? line.cashSession.openedBy),
         },
         countedUsd: Number(line.countedUsd),
         countedCdf: Number(line.countedCdf),
@@ -1068,4 +1085,12 @@ function round2(value: number): number {
 
 function round0(value: number): number {
   return Math.round(value);
+}
+
+function nullableNumber(value: Prisma.Decimal | null): number | null {
+  return value === null ? null : Number(value);
+}
+
+function personName(person: { firstName: string; lastName: string } | null): string {
+  return person ? `${person.firstName} ${person.lastName}`.trim() : "";
 }
