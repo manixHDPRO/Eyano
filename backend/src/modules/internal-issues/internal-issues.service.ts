@@ -20,6 +20,7 @@ import { StockMovementsService } from "../stock-movements/stock-movements.servic
 import type { CancelInternalIssueDto } from "./dto/cancel-internal-issue.dto";
 import type { CreateInternalIssueDto } from "./dto/create-internal-issue.dto";
 import type { InternalIssueCatalogQueryDto } from "./dto/internal-issue-catalog.query.dto";
+import type { InternalIssuesReportQueryDto } from "./dto/internal-issues-report.query.dto";
 import type { ListInternalIssuesQueryDto } from "./dto/list-internal-issues.query.dto";
 import type { RejectInternalIssueDto } from "./dto/reject-internal-issue.dto";
 import type { ReviewInternalIssueDto } from "./dto/review-internal-issue.dto";
@@ -37,6 +38,8 @@ import {
 type PrismaTx = Prisma.TransactionClient;
 
 const personSelect = { id: true, firstName: true, lastName: true } as const;
+/** Lignes détaillées du rapport imprimable (les totaux restent complets au-delà). */
+const REPORT_ITEMS_LIMIT = 1000;
 const placeSelect = { id: true, code: true, name: true } as const;
 
 export type InternalIssueLocationOption =
@@ -238,6 +241,91 @@ export class InternalIssuesService {
           };
         })
         .filter((row) => row.quantityOnHand > 0),
+    };
+  }
+
+  /**
+   * Rapport des sorties internes : même périmètre que la liste, période sur la date de demande.
+   * Valeur = quantité × prix d'achat actuel du produit. Les totaux portent sur toutes les sorties
+   * filtrées ; le détail est limité à REPORT_ITEMS_LIMIT lignes.
+   */
+  async report(actor: AuthUser, query: InternalIssuesReportQueryDto) {
+    const where: Prisma.InternalStockIssueWhereInput = { ...(await this.buildScope(actor, query)) };
+    if (query.status) where.status = query.status;
+    if (query.scopeType) where.scopeType = query.scopeType;
+    if (query.reasonCode) where.reasonCode = query.reasonCode;
+    if (query.from || query.to) {
+      where.createdAt = {
+        ...(query.from ? { gte: new Date(query.from) } : {}),
+        ...(query.to ? { lte: new Date(query.to) } : {}),
+      };
+    }
+
+    const rows = await this.prisma.internalStockIssue.findMany({
+      where,
+      orderBy: [{ createdAt: "asc" }, { reference: "asc" }],
+      include: {
+        warehouse: { select: placeSelect },
+        store: { select: placeSelect },
+        product: { select: { reference: true, name: true, purchasePrice: true } },
+        requestedBy: { select: personSelect },
+        reviewedBy: { select: personSelect },
+      },
+    });
+
+    const items = rows.map((row) => {
+      const unitCostUsd = Number(row.product.purchasePrice);
+      const place = row.store ?? row.warehouse;
+      return {
+        id: row.id,
+        reference: row.reference,
+        status: row.status,
+        scopeType: row.scopeType,
+        placeLabel: place ? `${place.code} · ${place.name}` : "-",
+        productReference: row.product.reference,
+        productName: row.product.name,
+        quantity: row.quantity,
+        reasonCode: row.reasonCode,
+        reasonText: row.reasonText,
+        unitCostUsd,
+        valueUsd: Number((unitCostUsd * row.quantity).toFixed(2)),
+        createdAt: row.createdAt.toISOString(),
+        reviewedAt: row.reviewedAt?.toISOString() ?? null,
+        requestedByName: `${row.requestedBy.firstName} ${row.requestedBy.lastName}`.trim(),
+        reviewedByName: row.reviewedBy ? `${row.reviewedBy.firstName} ${row.reviewedBy.lastName}`.trim() : null,
+      };
+    });
+
+    const group = <K extends string>(keyOf: (item: (typeof items)[number]) => K) => {
+      const map = new Map<K, { count: number; quantity: number; valueUsd: number }>();
+      for (const item of items) {
+        const entry = map.get(keyOf(item)) ?? { count: 0, quantity: 0, valueUsd: 0 };
+        entry.count += 1;
+        entry.quantity += item.quantity;
+        entry.valueUsd += item.valueUsd;
+        map.set(keyOf(item), entry);
+      }
+      return [...map.entries()]
+        .map(([key, entry]) => ({ key, ...entry, valueUsd: Number(entry.valueUsd.toFixed(2)) }))
+        .sort((a, b) => b.valueUsd - a.valueUsd);
+    };
+    const approved = items.filter((item) => item.status === InternalIssueStatus.APPROVED);
+
+    return {
+      generatedAt: new Date().toISOString(),
+      period: { from: query.from ?? null, to: query.to ?? null },
+      totals: {
+        count: items.length,
+        approvedCount: approved.length,
+        approvedQuantity: approved.reduce((sum, item) => sum + item.quantity, 0),
+        approvedValueUsd: Number(approved.reduce((sum, item) => sum + item.valueUsd, 0).toFixed(2)),
+        pendingCount: items.filter((item) => item.status === InternalIssueStatus.PENDING).length,
+      },
+      byReason: group((item) => item.reasonCode),
+      byPlace: group((item) => item.placeLabel),
+      byStatus: group((item) => item.status),
+      items: items.slice(0, REPORT_ITEMS_LIMIT),
+      truncated: items.length > REPORT_ITEMS_LIMIT,
     };
   }
 

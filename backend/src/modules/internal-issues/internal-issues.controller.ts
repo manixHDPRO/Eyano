@@ -13,6 +13,7 @@ import { RejectInternalIssueDto } from "./dto/reject-internal-issue.dto";
 import { ReviewInternalIssueDto } from "./dto/review-internal-issue.dto";
 import { UpdateInternalIssueDto } from "./dto/update-internal-issue.dto";
 import { INTERNAL_ISSUE_READ_PERMISSIONS } from "./internal-issues.constants";
+import { InternalIssuesReportQueryDto } from "./dto/internal-issues-report.query.dto";
 import { InternalIssuesService } from "./internal-issues.service";
 
 @Controller("internal-issues")
@@ -42,6 +43,14 @@ export class InternalIssuesController {
   @StoreScoped("query", "storeId")
   list(@CurrentUser() actor: AuthUser, @Query() query: ListInternalIssuesQueryDto) {
     return this.internalIssues.list(actor, query);
+  }
+
+  /** Rapport imprimable : toutes les sorties de la période et des filtres, avec totaux et valeur. */
+  @Get("report")
+  @RequirePermission(INTERNAL_ISSUE_READ_PERMISSIONS)
+  @StoreScoped("query", "storeId")
+  report(@CurrentUser() actor: AuthUser, @Query() query: InternalIssuesReportQueryDto) {
+    return this.internalIssues.report(actor, query);
   }
 
   @Get("pending-store-confirmation")
