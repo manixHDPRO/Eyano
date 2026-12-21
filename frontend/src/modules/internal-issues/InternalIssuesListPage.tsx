@@ -19,6 +19,8 @@ import type { InternalIssueListItem, InternalIssueStatus } from "../../lib/api/t
 import { hasPermission } from "../../lib/auth/permissions";
 import { useAuth } from "../auth/AuthProvider";
 import { InternalIssueCreateModal } from "./InternalIssueCreateModal";
+import { InternalIssuesReportModal } from "./InternalIssuesReportModal";
+import { InternalIssuesReportPrint, type InternalIssuesReportPrintPayload } from "./InternalIssuesReportPrint";
 import {
   internalIssueReasonLabel,
   internalIssueStatusLabel,
@@ -35,6 +37,8 @@ export function InternalIssuesListPage() {
   const canValidate = hasPermission(user, "internal_issues.validate");
 
   const [showModal, setShowModal] = useState(false);
+  const [showReport, setShowReport] = useState(false);
+  const [reportPayload, setReportPayload] = useState<InternalIssuesReportPrintPayload | null>(null);
   const [page, setPage] = useState(1);
 
   const listQuery = useQuery({
@@ -72,7 +76,14 @@ export function InternalIssuesListPage() {
       <PageHeader
         title="Sorties internes"
         description="Consommation interne, entretien ou casse, soumis à validation centrale avant de sortir du stock."
-        actions={canRequest ? <Button onClick={() => setShowModal(true)}>Demander une sortie</Button> : null}
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => setShowReport(true)}>
+              Imprimer le rapport
+            </Button>
+            {canRequest ? <Button onClick={() => setShowModal(true)}>Demander une sortie</Button> : null}
+          </>
+        }
       />
 
       {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
@@ -137,6 +148,16 @@ export function InternalIssuesListPage() {
       </div>
 
       <InternalIssueCreateModal open={showModal} onClose={() => setShowModal(false)} />
+      {showReport ? (
+        <InternalIssuesReportModal
+          onClose={() => setShowReport(false)}
+          onReady={(payload) => {
+            setShowReport(false);
+            setReportPayload(payload);
+          }}
+        />
+      ) : null}
+      {reportPayload ? <InternalIssuesReportPrint payload={reportPayload} onPrinted={() => setReportPayload(null)} /> : null}
     </div>
   );
 }

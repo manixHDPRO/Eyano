@@ -478,8 +478,17 @@ export const HELP_ARTICLES: HelpArticle[] = [
         ],
         note: "Pour une boutique, la caissière confirme d’abord la demande depuis la caisse.",
       },
+      {
+        title: "Imprimer le rapport des sorties",
+        steps: [
+          "Cliquez sur « Imprimer le rapport ».",
+          "Choisissez la période, et si besoin le lieu, le statut et le motif.",
+          "Cliquez sur « Imprimer le rapport » : le document s’ouvre pour l’impression ou l’enregistrement en PDF.",
+        ],
+        note: "Le rapport totalise les sorties validées par motif, par statut et par lieu, puis liste chaque article avec sa valeur au prix d’achat.",
+      },
     ],
-    keywords: ["sortie", "casse", "endommagé", "usage interne", "perte"],
+    keywords: ["sortie", "casse", "endommagé", "usage interne", "perte", "rapport", "imprimer"],
   },
 
   // ─── Admin · Ventes & caisse ────────────────────────────────────────────
