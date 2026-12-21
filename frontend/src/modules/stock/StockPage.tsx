@@ -10,6 +10,7 @@ import { FormField, inputClassName, textareaClassName } from "../../components/u
 import { filterInputClassName, filterLabelClassName } from "../../components/ui/form-styles";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { Pagination } from "../../components/ui/Pagination";
+import { InfoTip } from "../../components/ui/InfoTip";
 import { useToast } from "../../components/ui/Toast";
 import { formatApiErrorMessage } from "../../lib/api/errors";
 import { fetchProducts } from "../../lib/api/products";
@@ -182,11 +183,14 @@ export function StockPage() {
 
       {adjustOpen && canAdjust ? (
         <section className="rounded-panel border border-line bg-surface p-5">
-          <h2 className="text-[1.0625rem] font-[650] text-fg-strong">Ajustement manuel</h2>
-          <p className="mt-1 text-sm text-fg-muted">
-            Réservé à <span className="font-mono text-xs">stock.adjust</span>, avec trace d’audit et mouvement{" "}
-            <span className="font-mono text-xs">MANUAL_ADJUSTMENT</span>.
-          </p>
+          <div className="flex items-center gap-1.5">
+            <h2 className="text-[1.0625rem] font-[650] text-fg-strong">Ajustement manuel</h2>
+            <InfoTip label="À quoi sert l’ajustement manuel ?">
+              Corrigez la quantité d’un article dans un entrepôt ou une boutique, par exemple après un comptage
+              physique ou une erreur de saisie. Indiquez s’il s’agit d’une entrée ou d’une sortie, la quantité et la
+              raison : la correction apparaît dans l’historique des mouvements et dans le journal d’audit, à votre nom.
+            </InfoTip>
+          </div>
           <form
             className="mt-4 grid gap-4 md:grid-cols-2"
             onSubmit={(event) => {
@@ -257,8 +261,8 @@ export function StockPage() {
                 onChange={(e) => setAdjustDirection(e.target.value as "IN" | "OUT")}
                 className={inputClassName}
               >
-                <option value="IN">Entrée (IN)</option>
-                <option value="OUT">Sortie (OUT)</option>
+                <option value="IN">Entrée en stock</option>
+                <option value="OUT">Sortie du stock</option>
               </select>
             </FormField>
             <FormField label="Entrepôt" htmlFor="adj-wh">
@@ -315,7 +319,7 @@ export function StockPage() {
                 className={textareaClassName}
                 rows={2}
                 required
-                placeholder="Motif opérationnel obligatoire"
+                placeholder="Ex. : écart constaté lors de l’inventaire du 20 décembre"
               />
             </FormField>
             <div className="md:col-span-2 flex justify-end gap-2">

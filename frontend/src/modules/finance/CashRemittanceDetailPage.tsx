@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { StatusBadge } from "../../components/StatusBadge";
 import { ghostLinkClassName, linkButtonClassName } from "../../components/ui/Button";
 import { Alert } from "../../components/ui/Alert";
+import { Button } from "../../components/ui/Button";
 import { filterInputClassName, filterLabelClassName } from "../../components/ui/form-styles";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { formatApiErrorMessage } from "../../lib/api/errors";
@@ -20,6 +21,8 @@ import {
 import { hasPermission } from "../../lib/auth/permissions";
 import { useAuth } from "../auth/AuthProvider";
 import { formatCdf, formatUsd } from "../catalog/money";
+import { CashRemittancePvPrint, type RemittancePvPayload } from "./CashRemittancePvPrint";
+import { groupRemittanceByStore } from "./remittance-groups";
 import { remittanceStatusLabel, remittanceStatusTone } from "./vault-labels";
 
 export function CashRemittanceDetailPage() {
@@ -34,6 +37,7 @@ export function CashRemittanceDetailPage() {
   const [amount, setAmount] = useState("");
   const [currency, setCurrency] = useState<"USD" | "CDF">("USD");
   const [description, setDescription] = useState("");
+  const [pvPayload, setPvPayload] = useState<RemittancePvPayload | null>(null);
 
   const detailQuery = useQuery({
     queryKey: ["cash-remittance", id],
@@ -89,6 +93,11 @@ export function CashRemittanceDetailPage() {
   });
 
   const remittance = detailQuery.data;
+  const storeGroups = remittance ? groupRemittanceByStore(remittance) : [];
+  const printPv = (storeIds: string[]) => {
+    if (!remittance) return;
+    setPvPayload({ remittance, storeIds, generatedAt: new Date().toISOString() });
+  };
 
   useEffect(() => {
     if (!remittance) return;
@@ -192,8 +201,28 @@ export function CashRemittanceDetailPage() {
           </div>
 
           <section className="overflow-hidden rounded-panel border border-line bg-surface">
-            <header className="border-b border-line px-4 py-3 text-sm font-semibold text-fg-strong">
-              Caisses remisées
+            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
+              <h2 className="text-sm font-semibold text-fg-strong">Caisses remisées</h2>
+              {remittance.status !== "CANCELLED" && storeGroups.length > 0 ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  {storeGroups.map((group) => (
+                    <Button
+                      key={group.store.id}
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => printPv([group.store.id])}
+                      title={`Procès-verbal de recouvrement de ${group.store.name}, à signer par la caissière, le recouvreur et le comptable`}
+                    >
+                      {storeGroups.length > 1 ? `PV ${group.store.code}` : "Imprimer le PV de recouvrement"}
+                    </Button>
+                  ))}
+                  {storeGroups.length > 1 ? (
+                    <Button size="sm" onClick={() => printPv(storeGroups.map((group) => group.store.id))}>
+                      Imprimer tous les PV
+                    </Button>
+                  ) : null}
+                </div>
+              ) : null}
             </header>
             <table className="ey-table">
               <thead className="bg-sunken text-xs text-fg-muted">
@@ -355,6 +384,8 @@ export function CashRemittanceDetailPage() {
           ) : null}
         </>
       ) : null}
+
+      {pvPayload ? <CashRemittancePvPrint payload={pvPayload} onPrinted={() => setPvPayload(null)} /> : null}
     </div>
   );
 }

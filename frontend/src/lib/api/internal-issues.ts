@@ -119,3 +119,52 @@ export function fetchPendingStoreInternalIssues(storeId: string): Promise<{ item
 export function confirmStoreInternalIssue(id: string): Promise<InternalIssueDetail> {
   return apiRequest(`/internal-issues/${id}/confirm-store`, { method: "POST" });
 }
+export type InternalIssuesReportParams = {
+  from?: string;
+  to?: string;
+  status?: InternalIssueStatus;
+  scopeType?: InternalIssueScopeType;
+  storeId?: string;
+  warehouseId?: string;
+  reasonCode?: InternalIssueReason;
+};
+
+type ReportGroup<K extends string> = { key: K; count: number; quantity: number; valueUsd: number };
+
+export type InternalIssuesReport = {
+  generatedAt: string;
+  period: { from: string | null; to: string | null };
+  totals: { count: number; approvedCount: number; approvedQuantity: number; approvedValueUsd: number; pendingCount: number };
+  byReason: ReportGroup<InternalIssueReason>[];
+  byPlace: ReportGroup<string>[];
+  byStatus: ReportGroup<InternalIssueStatus>[];
+  items: Array<{
+    id: string;
+    reference: string;
+    status: InternalIssueStatus;
+    scopeType: InternalIssueScopeType;
+    placeLabel: string;
+    productReference: string;
+    productName: string;
+    quantity: number;
+    reasonCode: InternalIssueReason;
+    reasonText: string | null;
+    unitCostUsd: number;
+    valueUsd: number;
+    createdAt: string;
+    reviewedAt: string | null;
+    requestedByName: string;
+    reviewedByName: string | null;
+  }>;
+  truncated: boolean;
+};
+
+/** Rapport imprimable : sorties de la période et des filtres, totaux par motif, lieu et statut. */
+export function fetchInternalIssuesReport(params: InternalIssuesReportParams): Promise<InternalIssuesReport> {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value) query.set(key, value);
+  }
+  const suffix = query.toString();
+  return apiRequest(`/internal-issues/report${suffix ? `?${suffix}` : ""}`);
+}
