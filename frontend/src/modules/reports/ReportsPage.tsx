@@ -29,9 +29,8 @@ import {
   type ReportsOverview,
   type ReportsOverviewParams,
 } from "../../lib/api/reports";
-import { fetchStores } from "../../lib/api/stores";
+import { useScopeStores } from "../../lib/stores/useScopeStores";
 import type { PaymentMethod } from "../../lib/api/types";
-import { hasPermission } from "../../lib/auth/permissions";
 import { LIVE_SYNC_STALE_TIME_MS } from "../../lib/query/live-sync";
 import { formatCdfPerUsd } from "../../lib/money/exchange-rate-defaults";
 import { downloadCsv } from "../../lib/export/download-csv";
@@ -63,14 +62,11 @@ export function ReportsPage() {
   const [exportPending, setExportPending] = useState<"sales" | "stocks" | "pdf" | null>(null);
   const [printPayload, setPrintPayload] = useState<ReportsOverviewPrintPayload | null>(null);
 
-  const canStores = hasPermission(user, "stores.manage");
   const range = useMemo(() => computeReportsRange(period), [period]);
 
-  const storesQuery = useQuery({
-    queryKey: ["stores-reports-filter"],
-    queryFn: () => fetchStores({ page: 1, pageSize: 100 }),
-    enabled: canStores,
-  });
+  const storesQuery = useScopeStores();
+  /** Compte à vue réseau : « Toutes les boutiques » ; sinon ses boutiques affectées. */
+  const canStores = storesQuery.data?.allStores ?? false;
 
   const overviewQuery = useQuery({
     queryKey: ["reports-overview", storeId, range.from, range.to],
@@ -83,12 +79,7 @@ export function ReportsPage() {
     staleTime: LIVE_SYNC_STALE_TIME_MS,
   });
 
-  const storeOptions = useMemo(() => {
-    if (canStores) {
-      return storesQuery.data?.items ?? [];
-    }
-    return user?.stores ?? [];
-  }, [canStores, storesQuery.data?.items, user?.stores]);
+  const storeOptions = useMemo(() => storesQuery.data?.items ?? [], [storesQuery.data?.items]);
 
   const exportParams: ReportsOverviewParams = {
     storeId: storeId || undefined,

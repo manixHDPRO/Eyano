@@ -238,6 +238,15 @@ export class TransfersService {
     }
 
     if (actor.role.code === "WAREHOUSE_MANAGER") {
+      // Gestionnaire autorisé à créer des transferts : il dessert toutes les boutiques actives.
+      if (canCreateFromWarehouse(actor)) {
+        const items = await this.prisma.store.findMany({
+          where: { status: ReferentialStatus.ACTIVE },
+          orderBy: [{ code: "asc" }],
+          select: { id: true, code: true, name: true, city: true },
+        });
+        return { items };
+      }
       const warehouseIds = await this.resolveOperationalWarehouseIds();
       if (warehouseIds.length === 0) {
         return { items: [] };
@@ -1044,6 +1053,9 @@ export class TransfersService {
     }
     if (actor.role.code === "WAREHOUSE_MANAGER") {
       await this.assertWarehouseOperationalScope(warehouseId);
+      if (canCreateFromWarehouse(actor)) {
+        return;
+      }
       const operationalLink = await this.prisma.transfer.findFirst({
         where: {
           warehouseId,
@@ -1063,7 +1075,7 @@ export class TransfersService {
 
   private async assertCanMutateStore(actor: AuthUser, storeId: string): Promise<void> {
     const context = await this.access.loadContext(actor.id);
-    if (context.isGlobalScope) {
+    if (context.isGlobalScope || canCreateFromWarehouse(actor)) {
       return;
     }
     this.assertStoreAssigned(actor, storeId);
@@ -1083,6 +1095,9 @@ export class TransfersService {
       return;
     }
     if (transfer.status === TransferStatus.DRAFT || transfer.status === TransferStatus.PENDING) {
+      if (canCreateFromWarehouse(actor)) {
+        return;
+      }
       this.assertStoreAssigned(actor, transfer.storeId);
       return;
     }
@@ -1432,4 +1447,13 @@ function toDetail(
       variance: shippedOrReceived ? line.quantityReceived - line.quantityShipped : null,
     })),
   };
+}
+
+/**
+ * Gestionnaire d'entrepôt avec la permission de création : il prépare les envois de l'entrepôt
+ * vers n'importe quelle boutique active, sans affectation aux boutiques. La validation reste
+ * réservée aux validateurs (transfers.validate).
+ */
+function canCreateFromWarehouse(actor: AuthUser): boolean {
+  return actor.role.code === "WAREHOUSE_MANAGER" && actor.permissions.includes("transfers.create");
 }

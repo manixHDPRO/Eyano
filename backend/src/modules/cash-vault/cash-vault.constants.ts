@@ -1,4 +1,5 @@
-export const VAULT_READ_PERMISSIONS = ["vault.read", "reports.read"] as const;
+/** Coffre central : seuls les rôles avec vault.read (pas les caissiers, qui ont reports.read). */
+export const VAULT_READ_PERMISSIONS = ["vault.read"] as const;
 
 export const VAULT_CENTRAL_CODE = "CENTRAL";
 

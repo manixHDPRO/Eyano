@@ -226,6 +226,10 @@ describe("accessContextFromActor", () => {
       twoFactor: { enabled: false, required: false },
     };
     expect(accessContextFromActor(actor).isGlobalScope).toBe(true);
+    // Le comptable contrôle tout le réseau ; le gestionnaire d'entrepôt et le caissier restent limités.
+    expect(accessContextFromActor({ ...actor, role: { ...actor.role, code: "ACCOUNTANT" } }).isGlobalScope).toBe(true);
+    expect(accessContextFromActor({ ...actor, role: { ...actor.role, code: "WAREHOUSE_MANAGER" } }).isGlobalScope).toBe(false);
+    expect(accessContextFromActor({ ...actor, role: { ...actor.role, code: "CASHIER" } }).isGlobalScope).toBe(false);
   });
 });
 

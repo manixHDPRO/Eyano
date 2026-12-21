@@ -12,10 +12,8 @@ import { PageHeader } from "../../components/ui/PageHeader";
 import { Pagination } from "../../components/ui/Pagination";
 import { formatApiErrorMessage } from "../../lib/api/errors";
 import { fetchPayments, fetchPaymentsSummary } from "../../lib/api/payments";
-import { fetchStores } from "../../lib/api/stores";
+import { useScopeStores } from "../../lib/stores/useScopeStores";
 import type { PaymentListItem, PaymentMethod } from "../../lib/api/types";
-import { hasPermission } from "../../lib/auth/permissions";
-import { useAuth } from "../auth/AuthProvider";
 import { formatCdf, formatUsd } from "../catalog/money";
 import { PAYMENT_METHOD_LABELS } from "../pos/pos-payments";
 import { saleStatusLabel, saleStatusTone } from "../sales/sale-status";
@@ -23,8 +21,6 @@ import { saleStatusLabel, saleStatusTone } from "../sales/sale-status";
 type PeriodPreset = "today" | "7d" | "30d" | "all";
 
 export function PaymentsListPage() {
-  const { user } = useAuth();
-  const canSeeSales = hasPermission(user, "reports.read") || hasPermission(user, "sales.create");
   const [page, setPage] = useState(1);
   const [storeId, setStoreId] = useState("");
   const [method, setMethod] = useState<PaymentMethod | "">("");
@@ -35,11 +31,7 @@ export function PaymentsListPage() {
 
   const paidRange = useMemo(() => computePaidRange(period), [period]);
 
-  const storesQuery = useQuery({
-    queryKey: ["stores-payments-filter"],
-    queryFn: () => fetchStores({ page: 1, pageSize: 100 }),
-    enabled: canSeeSales,
-  });
+  const storesQuery = useScopeStores();
 
   const summaryQuery = useQuery({
     queryKey: ["payments-summary", storeId],

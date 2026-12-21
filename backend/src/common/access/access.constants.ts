@@ -1,4 +1,9 @@
-export const GLOBAL_SCOPE_ROLE_CODES = ["SUPER_ADMIN", "CENTRAL_ADMIN"] as const;
+/**
+ * Rôles à vue réseau : toutes les boutiques, l'entrepôt et le coffre, sans affectation.
+ * Le comptable en fait partie (contrôle financier de tout le réseau) ; ses actions restent
+ * limitées par ses permissions (aucune caisse, transfert ni inventaire).
+ */
+export const GLOBAL_SCOPE_ROLE_CODES = ["SUPER_ADMIN", "CENTRAL_ADMIN", "ACCOUNTANT"] as const;
 
 export type GlobalScopeRoleCode = (typeof GLOBAL_SCOPE_ROLE_CODES)[number];
 

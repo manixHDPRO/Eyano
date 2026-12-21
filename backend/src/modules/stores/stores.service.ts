@@ -4,6 +4,7 @@ import { ApiException } from "../../common/exceptions/api.exception";
 import type { RequestMeta } from "../../common/http/request-meta";
 import type { AuthUser } from "../../common/types/auth-user";
 import { emptyToNull, isPrismaUniqueViolation, isValidReferentialCode, normalizeReferentialCode } from "../../common/utils/referential-code";
+import { isGlobalScopeRole } from "../../common/access/store-scope.util";
 import { PrismaService } from "../../prisma/prisma.service";
 import { AUDIT_ACTION, AUDIT_ENTITY } from "../audit-logs/audit-logs.constants";
 import { AuditLogsService } from "../audit-logs/audit-logs.service";
@@ -83,6 +84,19 @@ export class StoresService {
       city: row.city,
     }));
     return { items };
+  }
+
+  async listInScope(actor: AuthUser): Promise<{ allStores: boolean; items: Array<{ id: string; code: string; name: string; city: string | null }> }> {
+    const allStores = isGlobalScopeRole(actor.role.code) || actor.role.code === "WAREHOUSE_MANAGER";
+    const items = await this.prisma.store.findMany({
+      where: {
+        status: ReferentialStatus.ACTIVE,
+        ...(allStores ? {} : { id: { in: actor.stores.map((store) => store.id) } }),
+      },
+      orderBy: [{ code: "asc" }],
+      select: { id: true, code: true, name: true, city: true },
+    });
+    return { allStores, items };
   }
 
   async list(query: ListStoresQueryDto) {

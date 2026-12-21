@@ -14,6 +14,16 @@ import { StoresService } from "./stores.service";
 export class StoresController {
   constructor(private readonly stores: StoresService) {}
 
+  /**
+   * Boutiques visibles par le compte connecté (filtres des listes et rapports) :
+   * toutes les boutiques actives pour un rôle à vue réseau ou le gestionnaire d'entrepôt,
+   * sinon ses boutiques affectées. Aucune permission particulière : chacun voit son propre périmètre.
+   */
+  @Get("in-scope")
+  inScope(@CurrentUser() actor: AuthUser) {
+    return this.stores.listInScope(actor);
+  }
+
   @Get("options")
   @RequirePermission("users.manage")
   options() {

@@ -308,13 +308,37 @@ export function UserEditorPage() {
                   <div>
                     <h2 className="text-sm font-semibold text-fg-strong">Boutiques affectées</h2>
                     <p className="mt-1 text-xs text-fg-muted">
-                      Obligatoire pour les caissiers.{" "}
+                      {selectedRole?.code === "WAREHOUSE_MANAGER"
+                        ? "Ce rôle travaille sur l’entrepôt et envoie vers toutes les boutiques : aucune affectation n’est nécessaire."
+                        : selectedRole && NETWORK_ROLES.includes(selectedRole.code)
+                          ? "Ce rôle voit déjà toutes les boutiques ; l’affectation indique seulement sa boutique principale."
+                          : "Ce rôle ne voit que les boutiques cochées ici."}{" "}
                       <span className="tabular-nums text-fg">
                         {selectedStoreCount} sélectionnée{selectedStoreCount > 1 ? "s" : ""}.
                       </span>
                     </p>
                   </div>
+                  {storeItems.length > 0 && !(targetIsSuperAdmin && !canEditSuper) ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSelectedStores(
+                          selectedStoreCount === storeItems.length
+                            ? {}
+                            : Object.fromEntries(storeItems.map((store) => [store.id, true])),
+                        )
+                      }
+                      className="text-xs font-semibold text-fg-strong underline-offset-4 hover:underline"
+                    >
+                      {selectedStoreCount === storeItems.length ? "Tout décocher" : "Tout cocher"}
+                    </button>
+                  ) : null}
                 </div>
+                {selectedRole && !NETWORK_ROLES.includes(selectedRole.code) && selectedStoreCount === 0 && storeItems.length > 0 ? (
+                  <p className="mt-3 rounded-control border border-warn/30 bg-warn-soft px-3 py-2 text-xs text-fg">
+                    Sans boutique cochée, ce compte ne verra aucune vente, caisse, stock ni rapport de boutique.
+                  </p>
+                ) : null}
               </div>
 
               {storeItems.length === 0 ? (
@@ -485,3 +509,6 @@ function storeMonogram(code: string): string {
 
 /** Rôles pour lesquels le serveur impose toujours la double authentification. */
 const TWO_FACTOR_ROLES = ["SUPER_ADMIN", "CENTRAL_ADMIN"];
+
+/** Rôles sans besoin d'affectation : vue réseau, ou entrepôt pour le gestionnaire. */
+const NETWORK_ROLES = ["SUPER_ADMIN", "CENTRAL_ADMIN", "ACCOUNTANT", "WAREHOUSE_MANAGER"];

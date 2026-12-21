@@ -11,7 +11,7 @@ import { filterInputClassName, filterLabelClassName } from "../../components/ui/
 import { Pagination } from "../../components/ui/Pagination";
 import { fetchAuditLogs, fetchAuditLogsCatalog, fetchAuditLogsSummary } from "../../lib/api/audit-logs";
 import { formatApiErrorMessage } from "../../lib/api/errors";
-import { fetchStores } from "../../lib/api/stores";
+import { useScopeStores } from "../../lib/stores/useScopeStores";
 import type { AuditDomain, AuditLogItem } from "../../lib/api/types";
 import { hasPermission } from "../../lib/auth/permissions";
 import { useAuth } from "../auth/AuthProvider";
@@ -45,16 +45,11 @@ export function AuditJournalPage() {
   const [sensitiveOnly, setSensitiveOnly] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
-  const canStores = hasPermission(user, "stores.manage");
   const canSettings = hasPermission(user, "settings.update") || hasPermission(user, "settings.update_critical");
   const canUsers = hasPermission(user, "users.manage");
   const range = useMemo(() => computeCreatedRange(period), [period]);
 
-  const storesQuery = useQuery({
-    queryKey: ["stores-audit-filter"],
-    queryFn: () => fetchStores({ page: 1, pageSize: 100 }),
-    enabled: canStores,
-  });
+  const storesQuery = useScopeStores();
 
   const catalogQuery = useQuery({
     queryKey: ["audit-logs-catalog"],
@@ -82,12 +77,7 @@ export function AuditJournalPage() {
       }),
   });
 
-  const storeOptions = useMemo(() => {
-    if (canStores) {
-      return storesQuery.data?.items ?? [];
-    }
-    return user?.stores ?? [];
-  }, [canStores, storesQuery.data?.items, user?.stores]);
+  const storeOptions = useMemo(() => storesQuery.data?.items ?? [], [storesQuery.data?.items]);
 
   const actionOptions = useMemo(() => {
     const rows = catalogQuery.data?.actions ?? [];

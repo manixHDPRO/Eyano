@@ -12,7 +12,7 @@ import { Pagination } from "../../components/ui/Pagination";
 import { formatApiErrorMessage } from "../../lib/api/errors";
 import { apiDownload } from "../../lib/api/download";
 import { expenseSiteLabel, fetchExpenses, fetchExpensesSummary } from "../../lib/api/expenses";
-import { fetchStores } from "../../lib/api/stores";
+import { useScopeStores } from "../../lib/stores/useScopeStores";
 import type { ExpenseCategoryCode, ExpenseListItem, ExpenseScopeType } from "../../lib/api/types";
 import { hasPermission } from "../../lib/auth/permissions";
 import { useAuth } from "../auth/AuthProvider";
@@ -38,10 +38,7 @@ export function ExpensesListPage() {
 
   const spentRange = useMemo(() => computeSpentRange(period), [period]);
 
-  const storesQuery = useQuery({
-    queryKey: ["stores-expenses-filter"],
-    queryFn: () => fetchStores({ page: 1, pageSize: 100 }),
-  });
+  const storesQuery = useScopeStores();
 
   const summaryQuery = useQuery({
     queryKey: ["expenses-summary", storeId],
