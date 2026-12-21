@@ -358,7 +358,7 @@ export function AppRouter() {
               <Route
                 path="/admin/cash-vault"
                 element={
-                  <RequirePermission anyOf={["vault.read", "vault.move", "vault.adjust", "reports.read"]}>
+                  <RequirePermission anyOf={["vault.read", "vault.move", "vault.adjust"]}>
                     <CashVaultPage />
                   </RequirePermission>
                 }
@@ -382,7 +382,7 @@ export function AppRouter() {
               <Route
                 path="/admin/vault-report"
                 element={
-                  <RequirePermission anyOf={["vault.read", "reports.read"]}>
+                  <RequirePermission anyOf={["vault.read"]}>
                     <VaultBiweeklyReportPage />
                   </RequirePermission>
                 }
