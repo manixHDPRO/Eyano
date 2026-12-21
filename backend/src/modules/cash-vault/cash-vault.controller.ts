@@ -2,6 +2,7 @@ import { Body, Controller, Get, HttpStatus, Param, ParseUUIDPipe, Post, Query } 
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
 import { CurrentRequestMeta } from "../../common/decorators/request-meta.decorator";
 import { RequirePermission } from "../../common/decorators/require-permission.decorator";
+import { StoreScoped } from "../../common/decorators/store-scoped.decorator";
 import { ApiException } from "../../common/exceptions/api.exception";
 import type { RequestMeta } from "../../common/http/request-meta";
 import type { AuthUser } from "../../common/types/auth-user";
@@ -15,6 +16,7 @@ import { CreateVaultMovementDto } from "./dto/create-vault-movement.dto";
 import { EligibleSessionsQueryDto } from "./dto/eligible-sessions.query.dto";
 import { ListRemittancesQueryDto } from "./dto/list-remittances.query.dto";
 import { ListVaultMovementsQueryDto } from "./dto/list-vault-movements.query.dto";
+import { PosRemittancesQueryDto } from "./dto/pos-remittances.query.dto";
 
 @Controller("cash-vault")
 export class CashVaultController {
@@ -153,5 +155,25 @@ export class CashRemittancesController {
     @Body() dto: CreateRemittanceExpenseDto,
   ) {
     return this.vault.addRemittanceExpense(actor, id, dto, meta);
+  }
+}
+
+/** Caisse POS : PV de recouvrement de la boutique, sans les droits du coffre. */
+@Controller("pos/remittances")
+export class PosRemittancesController {
+  constructor(private readonly vault: CashVaultService) {}
+
+  @Get()
+  @RequirePermission("cash.session")
+  @StoreScoped("query", "storeId", "require-explicit")
+  list(@Query() query: PosRemittancesQueryDto) {
+    return this.vault.listStoreRemittances(query.storeId);
+  }
+
+  @Get(":id")
+  @RequirePermission("cash.session")
+  @StoreScoped("query", "storeId", "require-explicit")
+  getOne(@Param("id", ParseUUIDPipe) id: string, @Query() query: PosRemittancesQueryDto) {
+    return this.vault.getStoreRemittance(id, query.storeId);
   }
 }

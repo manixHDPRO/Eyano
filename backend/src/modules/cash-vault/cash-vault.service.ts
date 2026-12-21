@@ -273,6 +273,60 @@ export class CashVaultService {
     };
   }
 
+  /**
+   * Caisse POS : bordereaux non annulés qui contiennent au moins une caisse de la boutique,
+   * avec les seuls montants de cette boutique (la caissière ne voit pas le reste de la tournée).
+   */
+  async listStoreRemittances(storeId: string) {
+    const rows = await this.prisma.cashRemittance.findMany({
+      where: { status: { not: CashRemittanceStatus.CANCELLED }, lines: { some: { storeId } } },
+      orderBy: { createdAt: "desc" },
+      take: 30,
+      include: {
+        agent: { select: { firstName: true, lastName: true } },
+        lines: { where: { storeId }, select: { amountUsd: true, amountCdf: true } },
+      },
+    });
+    return {
+      items: rows.map((row) => ({
+        id: row.id,
+        number: row.number,
+        status: row.status,
+        collectedAt: row.collectedAt?.toISOString() ?? null,
+        createdAt: row.createdAt.toISOString(),
+        agentName: personName(row.agent),
+        sessionsCount: row.lines.length,
+        amountUsd: round2(row.lines.reduce((sum, line) => sum + Number(line.amountUsd), 0)),
+        amountCdf: round0(row.lines.reduce((sum, line) => sum + Number(line.amountCdf), 0)),
+      })),
+    };
+  }
+
+  /** Caisse POS : bordereau réduit aux caisses de la boutique, pour imprimer son PV de recouvrement. */
+  async getStoreRemittance(id: string, storeId: string) {
+    const detail = await this.getRemittance(id);
+    const lines = detail.lines.filter((line) => line.store.id === storeId);
+    if (detail.status === CashRemittanceStatus.CANCELLED || lines.length === 0) {
+      throw new ApiException(VAULT_ERROR.REMITTANCE_NOT_FOUND, "Bordereau de recouvrement introuvable pour cette boutique.", HttpStatus.NOT_FOUND,
+      );
+    }
+    const collectedUsd = round2(lines.reduce((sum, line) => sum + line.amountUsd, 0));
+    const collectedCdf = round0(lines.reduce((sum, line) => sum + line.amountCdf, 0));
+    return {
+      ...detail,
+      agent: { ...detail.agent, email: "" },
+      collectedUsd,
+      collectedCdf,
+      expensesBeforeUsd: 0,
+      expensesBeforeCdf: 0,
+      depositedUsd: 0,
+      depositedCdf: 0,
+      depositedBy: null,
+      lines,
+      expenses: [],
+    };
+  }
+
   async listRemittances(query: ListRemittancesQueryDto) {
     const where: Prisma.CashRemittanceWhereInput = {};
     if (query.status) where.status = query.status;
