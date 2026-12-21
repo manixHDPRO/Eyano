@@ -1105,6 +1105,29 @@ export const HELP_ARTICLES: HelpArticle[] = [
     keywords: ["dépense", "tiroir", "confirmer", "sortie d'argent"],
   },
   {
+    id: "pos-remittances",
+    space: "pos",
+    group: "Fin de journée",
+    title: "PV de recouvrement",
+    summary:
+      "Quand le recouvreur ramasse l’argent des caisses clôturées, la caissière imprime le procès-verbal de la remise, signé par elle, le recouvreur et le comptable.",
+    route: "/pos/remittances",
+    matches: ["/pos/remittances"],
+    permissions: ["cash.session"],
+    tasks: [
+      {
+        title: "Imprimer le PV au passage du recouvreur",
+        steps: [
+          "Ouvrez le menu Session › « PV de recouvrement ».",
+          "Repérez le bordereau du recouvreur (numéro, date, montant), puis « Imprimer le PV ».",
+          "Vérifiez les montants avec le recouvreur, signez tous les deux, puis remettez le PV pour la signature du comptable.",
+        ],
+        note: "La caisse n’affiche que les recouvrements du jour et les seules caisses de votre boutique. Pour un PV d’un autre jour, adressez-vous à l’administration ou à la comptabilité (Finance › Recouvrements).",
+      },
+    ],
+    keywords: ["recouvrement", "pv", "procès-verbal", "recouvreur", "remise", "bordereau", "signature"],
+  },
+  {
     id: "pos-transfers",
     space: "pos",
     group: "Stock et confirmations",

@@ -273,6 +273,69 @@ export class CashVaultService {
     };
   }
 
+  /**
+   * Caisse POS : recouvrements du jour (créés ou collectés aujourd'hui, jour civil du serveur) qui contiennent
+   * au moins une caisse de la boutique, avec les seuls montants de cette boutique
+   * (la caissière ne voit ni le reste de la tournée ni les jours précédents).
+   */
+  async listStoreRemittances(storeId: string, now: Date = new Date()) {
+    const { start, end } = serverDayBounds(now);
+    const rows = await this.prisma.cashRemittance.findMany({
+      where: {
+        status: { not: CashRemittanceStatus.CANCELLED },
+        lines: { some: { storeId } },
+        OR: [{ createdAt: { gte: start, lte: end } }, { collectedAt: { gte: start, lte: end } }],
+      },
+      orderBy: { createdAt: "desc" },
+      take: 30,
+      include: {
+        agent: { select: { firstName: true, lastName: true } },
+        lines: { where: { storeId }, select: { amountUsd: true, amountCdf: true } },
+      },
+    });
+    return {
+      items: rows.map((row) => ({
+        id: row.id,
+        number: row.number,
+        status: row.status,
+        collectedAt: row.collectedAt?.toISOString() ?? null,
+        createdAt: row.createdAt.toISOString(),
+        agentName: personName(row.agent),
+        sessionsCount: row.lines.length,
+        amountUsd: round2(row.lines.reduce((sum, line) => sum + Number(line.amountUsd), 0)),
+        amountCdf: round0(row.lines.reduce((sum, line) => sum + Number(line.amountCdf), 0)),
+      })),
+    };
+  }
+
+  /** Caisse POS : bordereau du jour réduit aux caisses de la boutique, pour imprimer son PV de recouvrement. */
+  async getStoreRemittance(id: string, storeId: string, now: Date = new Date()) {
+    const detail = await this.getRemittance(id);
+    const lines = detail.lines.filter((line) => line.store.id === storeId);
+    const { start, end } = serverDayBounds(now);
+    const inDay = (iso: string | null) => iso !== null && new Date(iso) >= start && new Date(iso) <= end;
+    const isToday = inDay(detail.createdAt) || inDay(detail.collectedAt);
+    if (detail.status === CashRemittanceStatus.CANCELLED || lines.length === 0 || !isToday) {
+      throw new ApiException(VAULT_ERROR.REMITTANCE_NOT_FOUND, "Bordereau de recouvrement introuvable pour cette boutique.", HttpStatus.NOT_FOUND,
+      );
+    }
+    const collectedUsd = round2(lines.reduce((sum, line) => sum + line.amountUsd, 0));
+    const collectedCdf = round0(lines.reduce((sum, line) => sum + line.amountCdf, 0));
+    return {
+      ...detail,
+      agent: { ...detail.agent, email: "" },
+      collectedUsd,
+      collectedCdf,
+      expensesBeforeUsd: 0,
+      expensesBeforeCdf: 0,
+      depositedUsd: 0,
+      depositedCdf: 0,
+      depositedBy: null,
+      lines,
+      expenses: [],
+    };
+  }
+
   async listRemittances(query: ListRemittancesQueryDto) {
     const where: Prisma.CashRemittanceWhereInput = {};
     if (query.status) where.status = query.status;
@@ -1093,4 +1156,13 @@ function nullableNumber(value: Prisma.Decimal | null): number | null {
 
 function personName(person: { firstName: string; lastName: string } | null): string {
   return person ? `${person.firstName} ${person.lastName}`.trim() : "";
+}
+
+/** Jour civil du serveur (même règle que le rapport du jour de la caisse). */
+function serverDayBounds(reference: Date): { start: Date; end: Date } {
+  const start = new Date(reference);
+  start.setHours(0, 0, 0, 0);
+  const end = new Date(reference);
+  end.setHours(23, 59, 59, 999);
+  return { start, end };
 }

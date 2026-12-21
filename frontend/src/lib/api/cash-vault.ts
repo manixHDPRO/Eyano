@@ -356,3 +356,25 @@ export function fetchBiweeklyVaultReport(params: {
   const suffix = query.toString();
   return apiRequest(`/cash-vault/reports/biweekly${suffix ? `?${suffix}` : ""}`);
 }
+
+/** Caisse POS : bordereau de recouvrement vu depuis une boutique (montants de cette boutique seulement). */
+export type PosRemittanceItem = {
+  id: string;
+  number: string;
+  status: CashRemittanceStatus;
+  collectedAt: string | null;
+  createdAt: string;
+  agentName: string;
+  sessionsCount: number;
+  amountUsd: number;
+  amountCdf: number;
+};
+
+export function fetchPosRemittances(storeId: string): Promise<{ items: PosRemittanceItem[] }> {
+  return apiRequest(`/pos/remittances?storeId=${encodeURIComponent(storeId)}`);
+}
+
+/** Bordereau réduit aux caisses de la boutique, pour imprimer son PV de recouvrement. */
+export function fetchPosRemittance(id: string, storeId: string): Promise<RemittanceDetail> {
+  return apiRequest(`/pos/remittances/${encodeURIComponent(id)}?storeId=${encodeURIComponent(storeId)}`);
+}
