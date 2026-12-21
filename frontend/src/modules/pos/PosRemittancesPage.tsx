@@ -61,7 +61,9 @@ export function PosRemittancesPage() {
               le recouvreur ; le comptable le signe ensuite.
             </InfoTip>
           </div>
-          <p className="mt-1 text-sm text-fg-muted">Remises d’espèces de la boutique au recouvreur, les plus récentes en premier.</p>
+          <p className="mt-1 text-sm text-fg-muted">
+            Recouvrements d’aujourd’hui, {new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}.
+          </p>
         </div>
         <Link to="/pos" className="rounded-control border border-line-strong px-3 py-2 text-xs font-medium text-fg hover:bg-wash">
           ← Retour caisse
@@ -92,7 +94,8 @@ export function PosRemittancesPage() {
             ) : items.length === 0 ? (
               <tr>
                 <td colSpan={6} className="px-4 py-8 text-center text-fg-muted">
-                  Aucun recouvrement pour cette boutique. Le PV apparaît ici dès que le recouvreur a créé son bordereau.
+                  Aucun recouvrement aujourd’hui pour cette boutique. Le PV apparaît ici dès que le recouvreur a créé son
+                  bordereau.
                 </td>
               </tr>
             ) : (

@@ -1122,7 +1122,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
           "Repérez le bordereau du recouvreur (numéro, date, montant), puis « Imprimer le PV ».",
           "Vérifiez les montants avec le recouvreur, signez tous les deux, puis remettez le PV pour la signature du comptable.",
         ],
-        note: "Le PV ne montre que les caisses de votre boutique. Il apparaît dès que le recouvreur a créé son bordereau.",
+        note: "La caisse n’affiche que les recouvrements du jour et les seules caisses de votre boutique. Pour un PV d’un autre jour, adressez-vous à l’administration ou à la comptabilité (Finance › Recouvrements).",
       },
     ],
     keywords: ["recouvrement", "pv", "procès-verbal", "recouvreur", "remise", "bordereau", "signature"],

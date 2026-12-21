@@ -274,12 +274,18 @@ export class CashVaultService {
   }
 
   /**
-   * Caisse POS : bordereaux non annulés qui contiennent au moins une caisse de la boutique,
-   * avec les seuls montants de cette boutique (la caissière ne voit pas le reste de la tournée).
+   * Caisse POS : recouvrements du jour (créés ou collectés aujourd'hui, jour civil du serveur) qui contiennent
+   * au moins une caisse de la boutique, avec les seuls montants de cette boutique
+   * (la caissière ne voit ni le reste de la tournée ni les jours précédents).
    */
-  async listStoreRemittances(storeId: string) {
+  async listStoreRemittances(storeId: string, now: Date = new Date()) {
+    const { start, end } = serverDayBounds(now);
     const rows = await this.prisma.cashRemittance.findMany({
-      where: { status: { not: CashRemittanceStatus.CANCELLED }, lines: { some: { storeId } } },
+      where: {
+        status: { not: CashRemittanceStatus.CANCELLED },
+        lines: { some: { storeId } },
+        OR: [{ createdAt: { gte: start, lte: end } }, { collectedAt: { gte: start, lte: end } }],
+      },
       orderBy: { createdAt: "desc" },
       take: 30,
       include: {
@@ -302,11 +308,14 @@ export class CashVaultService {
     };
   }
 
-  /** Caisse POS : bordereau réduit aux caisses de la boutique, pour imprimer son PV de recouvrement. */
-  async getStoreRemittance(id: string, storeId: string) {
+  /** Caisse POS : bordereau du jour réduit aux caisses de la boutique, pour imprimer son PV de recouvrement. */
+  async getStoreRemittance(id: string, storeId: string, now: Date = new Date()) {
     const detail = await this.getRemittance(id);
     const lines = detail.lines.filter((line) => line.store.id === storeId);
-    if (detail.status === CashRemittanceStatus.CANCELLED || lines.length === 0) {
+    const { start, end } = serverDayBounds(now);
+    const inDay = (iso: string | null) => iso !== null && new Date(iso) >= start && new Date(iso) <= end;
+    const isToday = inDay(detail.createdAt) || inDay(detail.collectedAt);
+    if (detail.status === CashRemittanceStatus.CANCELLED || lines.length === 0 || !isToday) {
       throw new ApiException(VAULT_ERROR.REMITTANCE_NOT_FOUND, "Bordereau de recouvrement introuvable pour cette boutique.", HttpStatus.NOT_FOUND,
       );
     }
@@ -1147,4 +1156,13 @@ function nullableNumber(value: Prisma.Decimal | null): number | null {
 
 function personName(person: { firstName: string; lastName: string } | null): string {
   return person ? `${person.firstName} ${person.lastName}`.trim() : "";
+}
+
+/** Jour civil du serveur (même règle que le rapport du jour de la caisse). */
+function serverDayBounds(reference: Date): { start: Date; end: Date } {
+  const start = new Date(reference);
+  start.setHours(0, 0, 0, 0);
+  const end = new Date(reference);
+  end.setHours(23, 59, 59, 999);
+  return { start, end };
 }

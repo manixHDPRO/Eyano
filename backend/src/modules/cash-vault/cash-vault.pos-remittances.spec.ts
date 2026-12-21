@@ -2,6 +2,10 @@ import { CashRemittanceStatus, Prisma } from "@prisma/client";
 import { CashVaultService } from "./cash-vault.service";
 
 const d = (value: number) => new Prisma.Decimal(value);
+// Dates locales : le « jour » est le jour civil du serveur.
+const TODAY_NOON = new Date(2026, 11, 19, 12, 0, 0);
+const TODAY_EVENING = new Date(2026, 11, 19, 19, 30, 0);
+const YESTERDAY = new Date(2026, 11, 18, 17, 0, 0);
 const person = (firstName: string, lastName: string) => ({ firstName, lastName });
 
 function line(id: string, storeId: string, code: string, amountUsd: number, amountCdf: number) {
@@ -32,13 +36,13 @@ function line(id: string, storeId: string, code: string, amountUsd: number, amou
   };
 }
 
-function remittanceRow(status: CashRemittanceStatus) {
+function remittanceRow(status: CashRemittanceStatus, createdAt: Date = TODAY_EVENING) {
   return {
     id: "rv-1",
     number: "RV000009",
     status,
     note: null,
-    collectedAt: new Date("2026-12-19T19:30:00Z"),
+    collectedAt: createdAt,
     depositedAt: null,
     collectedUsd: d(1100),
     collectedCdf: d(500000),
@@ -46,7 +50,7 @@ function remittanceRow(status: CashRemittanceStatus) {
     expensesBeforeCdf: d(0),
     depositedUsd: d(0),
     depositedCdf: d(0),
-    createdAt: new Date("2026-12-19T19:00:00Z"),
+    createdAt,
     agent: { id: "u-agent", firstName: "Patrick", lastName: "Ilunga", email: "agent@eyano.test" },
     depositedBy: null,
     lines: [line("l1", "s1", "BTQ-CHN", 300, 100000), line("l2", "s2", "BTQ-20", 800, 400000)],
@@ -93,17 +97,23 @@ function buildService(row: ReturnType<typeof remittanceRow> | null) {
 describe("CashVaultService : PV de recouvrement côté caisse POS", () => {
   it("liste les bordereaux de la boutique avec ses seuls montants", async () => {
     const { service, prisma } = buildService(null);
-    const result = await service.listStoreRemittances("s1");
+    const result = await service.listStoreRemittances("s1", TODAY_NOON);
 
     const args = prisma.cashRemittance.findMany.mock.calls[0][0];
-    expect(args.where).toEqual({ status: { not: CashRemittanceStatus.CANCELLED }, lines: { some: { storeId: "s1" } } });
+    const start = new Date(2026, 11, 19, 0, 0, 0, 0);
+    const end = new Date(2026, 11, 19, 23, 59, 59, 999);
+    expect(args.where).toEqual({
+      status: { not: CashRemittanceStatus.CANCELLED },
+      lines: { some: { storeId: "s1" } },
+      OR: [{ createdAt: { gte: start, lte: end } }, { collectedAt: { gte: start, lte: end } }],
+    });
     expect(args.include.lines.where).toEqual({ storeId: "s1" });
     expect(result.items[0]).toMatchObject({ number: "RV000009", agentName: "Patrick Ilunga", sessionsCount: 2, amountUsd: 300, amountCdf: 100000 });
   });
 
   it("réduit le bordereau aux caisses de la boutique, sans les dépenses de l'agent", async () => {
     const { service } = buildService(remittanceRow(CashRemittanceStatus.IN_TRANSIT));
-    const detail = await service.getStoreRemittance("rv-1", "s1");
+    const detail = await service.getStoreRemittance("rv-1", "s1", TODAY_NOON);
 
     expect(detail.lines).toHaveLength(1);
     expect(detail.lines[0].store.code).toBe("BTQ-CHN");
@@ -117,11 +127,16 @@ describe("CashVaultService : PV de recouvrement côté caisse POS", () => {
 
   it("refuse un bordereau qui ne contient aucune caisse de la boutique", async () => {
     const { service } = buildService(remittanceRow(CashRemittanceStatus.IN_TRANSIT));
-    await expect(service.getStoreRemittance("rv-1", "s3")).rejects.toMatchObject({ status: 404 });
+    await expect(service.getStoreRemittance("rv-1", "s3", TODAY_NOON)).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("refuse le PV d’un recouvrement d’un autre jour", async () => {
+    const { service } = buildService(remittanceRow(CashRemittanceStatus.DEPOSITED, YESTERDAY));
+    await expect(service.getStoreRemittance("rv-1", "s1", TODAY_NOON)).rejects.toMatchObject({ status: 404 });
   });
 
   it("refuse un bordereau annulé", async () => {
     const { service } = buildService(remittanceRow(CashRemittanceStatus.CANCELLED));
-    await expect(service.getStoreRemittance("rv-1", "s1")).rejects.toMatchObject({ status: 404 });
+    await expect(service.getStoreRemittance("rv-1", "s1", TODAY_NOON)).rejects.toMatchObject({ status: 404 });
   });
 });
