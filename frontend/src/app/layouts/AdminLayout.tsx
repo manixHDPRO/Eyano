@@ -4,7 +4,6 @@ import { AdminAtelierNav, AdminRailNav, AdminTopNav } from "../../components/adm
 import { AdminShellHeader } from "../../components/admin/AdminShellHeader";
 import { AdminSidebarNav } from "../../components/admin/AdminSidebarNav";
 import { DeveloperSignature } from "../../components/admin/DeveloperSignature";
-import { NoStoreScopeNotice } from "../../components/admin/NoStoreScopeNotice";
 import { EyanoLogo } from "../../components/EyanoLogo";
 import { useAdminNav } from "../../lib/navigation/useAdminNav";
 import { useAuth } from "../../modules/auth/AuthProvider";
@@ -73,7 +72,6 @@ export function AdminLayout() {
           </div>
         ) : null}
         <main id="contenu" className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          <NoStoreScopeNotice />
           <Outlet />
         </main>
       </div>
