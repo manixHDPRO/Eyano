@@ -307,6 +307,16 @@ async function seedSuperAdmin(roleIds: Map<string, string>): Promise<string> {
 
   const email = process.env.SEED_SUPERADMIN_EMAIL ?? "admin@eyano.local";
   const password = process.env.SEED_SUPERADMIN_PASSWORD ?? "ChangeMe_Eyano_Local1";
+  // En production, le seed remettrait le mot de passe du super administrateur à une valeur connue :
+  // on exige un mot de passe fourni, robuste, et différent des valeurs d'exemple.
+  if (process.env.NODE_ENV === "production") {
+    const weak = !process.env.SEED_SUPERADMIN_PASSWORD || password.length < 12 || /changeme/i.test(password);
+    if (weak) {
+      throw new Error(
+        "Seed refusé en production : définissez SEED_SUPERADMIN_PASSWORD (12 caractères minimum, pas la valeur d'exemple).",
+      );
+    }
+  }
   const passwordHash = await hashPassword(password);
 
   const existing = await prisma.user.findUnique({ where: { email } });
