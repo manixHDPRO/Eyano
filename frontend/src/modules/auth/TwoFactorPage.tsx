@@ -21,6 +21,7 @@ import { canAccessAdmin } from "../../lib/navigation/admin-access";
 import type { TwoFactorSetup } from "../../lib/api/types";
 import { useBranding } from "../branding/BrandingProvider";
 import { useAuth } from "./AuthProvider";
+import { TwoFactorRecoveryCodesPrint, type RecoveryCodesPrintPayload } from "./TwoFactorRecoveryCodesPrint";
 
 const STATUS_KEY = ["two-factor-status"];
 
@@ -231,7 +232,17 @@ function RecoveryCodesStep({ codes, onDone }: { codes: string[]; onDone: () => v
   const { user } = useAuth();
   const { pushToast } = useToast();
   const [saved, setSaved] = useState(false);
+  const [printPayload, setPrintPayload] = useState<RecoveryCodesPrintPayload | null>(null);
   const text = codes.join("\n");
+
+  function print() {
+    setPrintPayload({
+      codes,
+      holderName: user ? `${user.firstName} ${user.lastName}`.trim() : "",
+      holderEmail: user?.email ?? "",
+      generatedAt: new Date().toISOString(),
+    });
+  }
 
   function download() {
     const header = [
@@ -261,6 +272,7 @@ function RecoveryCodesStep({ codes, onDone }: { codes: string[]; onDone: () => v
 
   return (
     <div className="space-y-5">
+      {printPayload ? <TwoFactorRecoveryCodesPrint payload={printPayload} onPrinted={() => setPrintPayload(null)} /> : null}
       <Steps current={3} />
       <Alert tone="success">La double authentification est activée.</Alert>
       <div>
@@ -285,7 +297,7 @@ function RecoveryCodesStep({ codes, onDone }: { codes: string[]; onDone: () => v
         <Button variant="secondary" onClick={() => void copy()}>
           Copier
         </Button>
-        <Button variant="quiet" onClick={() => window.print()}>
+        <Button variant="quiet" onClick={print}>
           Imprimer
         </Button>
       </div>

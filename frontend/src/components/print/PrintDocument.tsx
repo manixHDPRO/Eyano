@@ -36,13 +36,15 @@ export function PrintDocumentPortal({
   usePosThermalPrint(onPrinted, `${documentName}-${generatedAt}`, PRINT_DOC_ID);
   const { branding } = useBranding();
   const pageName = orientation === "landscape" ? "eyano-doc-wide" : "eyano-doc";
+  // Raison sociale toujours définie : un paramétrage incomplet ne doit jamais bloquer une impression.
+  const legalName = branding.legalName?.trim() || "Eyano";
   const runningRight = reference ? `${documentName} · ${reference}` : documentName;
-  const runningFoot = `${branding.legalName} · document interne · imprimé le ${formatPrintedAt(generatedAt)}`;
+  const runningFoot = `${legalName} · document interne · imprimé le ${formatPrintedAt(generatedAt)}`;
 
   // Textes des marges : seul le contenu varie, la mise en forme est dans index.css.
   // La règle « :first » vient après : la première page porte l'en-tête de lettre, pas l'en-tête courant.
   const pageStyle = `@page ${pageName} {
-  @top-left { content: ${cssString(branding.legalName)}; }
+  @top-left { content: ${cssString(legalName)}; }
   @top-right { content: ${cssString(runningRight)}; }
   @bottom-left { content: ${cssString(runningFoot)}; }
 }

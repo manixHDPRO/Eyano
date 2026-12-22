@@ -1,12 +1,10 @@
 import { PrintBrandMark } from "../../components/PrintBrandMark";
-import { useBranding } from "../branding/BrandingProvider";
 import type { SaleDetail } from "../../lib/api/types";
 import { PAYMENT_METHOD_LABELS } from "./pos-payments";
 import { printCdf, printUsd } from "./pos-ticket-print-format";
 
 /** Contenu réservé à l'impression thermique : ne pas réutiliser dans l'aperçu modal. */
 export function PosTicketPrintSheet({ sale }: { sale: SaleDetail }) {
-  const { documentImageSrc } = useBranding();
   const header = sale.store.receiptHeader?.trim() || sale.store.name;
   const footer = sale.store.receiptFooter?.trim() || "Merci de votre visite";
   const completed = new Date(sale.completedAt);
@@ -18,9 +16,8 @@ export function PosTicketPrintSheet({ sale }: { sale: SaleDetail }) {
   return (
     <article className="pos-print-sheet">
       <header className="pos-print-sheet__center">
-        {documentImageSrc ? (
-          <PrintBrandMark className="pos-print-sheet__doc-image" alt={header} />
-        ) : null}
+        {/* Toujours une marque : image « documents » si configurée, sinon logo de l'entreprise (repli dans PrintBrandMark). */}
+        <PrintBrandMark className="pos-print-sheet__doc-image" alt={header} />
         <p className="pos-print-sheet__brand">{header}</p>
         {sale.store.city ? <p className="pos-print-sheet__sub">{sale.store.city}</p> : null}
       </header>

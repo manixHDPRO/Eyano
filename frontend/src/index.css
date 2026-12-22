@@ -1590,6 +1590,20 @@ html:is([data-theme="marine"], [data-theme="ardoise"], [data-theme="sable"]) sel
     padding-right: 1.5mm;
   }
 
+  /* Codes de secours 2FA : grands caractères espacés, lisibles et recopiables sans erreur. */
+  #eyano-print-doc .doc-codes td {
+    padding-top: 2.6mm;
+    padding-bottom: 2.6mm;
+    vertical-align: middle;
+  }
+
+  #eyano-print-doc .doc-codes .doc-codes__value {
+    font-size: 12pt;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--doc-ink);
+  }
+
   /* Plusieurs pièces dans une même impression : chacune commence sur une nouvelle page. */
   #eyano-print-doc .doc-break {
     break-before: page;
