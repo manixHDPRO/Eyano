@@ -4,10 +4,12 @@ type HelpLinkProps = {
   space: "admin" | "pos";
   /** « light » : en-tête Admin clair ; « nav » : barre foncée de la caisse. */
   tone?: "light" | "nav";
+  /** Libellé « Aide » affiché seulement sur grand écran (barre de caisse chargée). */
+  compact?: boolean;
 };
 
 /** Bouton « Aide » de l'en-tête : ouvre l'aide de la page en cours. */
-export function HelpLink({ space, tone = "light" }: HelpLinkProps) {
+export function HelpLink({ space, tone = "light", compact = false }: HelpLinkProps) {
   const location = useLocation();
   const helpPath = space === "admin" ? "/admin/aide" : "/pos/aide";
   const onHelp = location.pathname === helpPath;
@@ -35,7 +37,7 @@ export function HelpLink({ space, tone = "light" }: HelpLinkProps) {
         />
         <circle cx="12" cy="16.6" r="1" fill="currentColor" />
       </svg>
-      <span className="hidden sm:inline">Aide</span>
+      <span className={compact ? "hidden xl:inline" : "hidden sm:inline"}>Aide</span>
     </Link>
   );
 }

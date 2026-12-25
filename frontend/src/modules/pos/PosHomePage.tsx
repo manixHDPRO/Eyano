@@ -618,9 +618,14 @@ export function PosHomePage() {
         actions={
           <>
             {hasPermission(user, "cash.session") ? (
-              <Link to="/pos/confirm-expenses" className={`${posBarButtonClassName("warn")} hidden md:inline-flex`}>
+              <Link
+                to="/pos/confirm-expenses"
+                className={`${posBarButtonClassName("warn")} hidden md:inline-flex`}
+                aria-label="Dépenses tiroir"
+                title="Dépenses tiroir"
+              >
                 <WalletIcon />
-                Dépenses tiroir
+                <span className="hidden xl:inline">Dépenses tiroir</span>
                 {expensePendingCount > 0 ? (
                   <span className="absolute -top-2 -right-2 grid h-5 min-w-5 place-items-center rounded-full bg-[#f59e0b] px-1 text-[0.6875rem] font-extrabold text-[#0b1b4d] tabular-nums ring-2 ring-nav">
                     {expensePendingCount > 9 ? "9+" : expensePendingCount}
@@ -640,9 +645,11 @@ export function PosHomePage() {
                   setShowCloseSession(true);
                 }}
                 className={`${posBarButtonClassName("danger")} hidden md:inline-flex`}
+                aria-label="Clôturer la caisse"
+                title="Clôturer la caisse"
               >
                 <LockIcon />
-                <span className="hidden sm:inline">Clôturer</span>
+                <span className="hidden xl:inline">Clôturer</span>
               </button>
             ) : null}
           </>

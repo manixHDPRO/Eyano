@@ -407,6 +407,90 @@ html {
   padding-right: 1.25rem;
 }
 
+/*
+ * Téléphone : chaque ligne de tableau devient une fiche, le titre de colonne à gauche
+ * et la valeur à droite (titres posés par <ResponsiveTables />). Plus rien ne déborde
+ * à droite de l'écran. `.ey-table--scroll` garde le défilement horizontal si besoin.
+ */
+@media screen and (max-width: 639.98px) {
+  .ey-table:not(.ey-table--scroll) {
+    display: block;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .ey-table:not(.ey-table--scroll) > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ey-table:not(.ey-table--scroll) > :is(tbody, tfoot) {
+    display: block;
+  }
+
+  .ey-table:not(.ey-table--scroll) > :is(tbody, tfoot) > tr {
+    display: block;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--ey-line);
+  }
+
+  .ey-table:not(.ey-table--scroll) > tbody > tr:last-child {
+    border-bottom: 0;
+  }
+
+  .ey-table:not(.ey-table--scroll) > tfoot > tr {
+    background: var(--ey-sunken);
+    border-top: 1px solid var(--ey-line);
+    border-bottom: 0;
+  }
+
+  .ey-table:not(.ey-table--scroll) > :is(tbody, tfoot) > tr > :is(td, th) {
+    display: block;
+    max-width: none;
+    padding: 0.3125rem 0;
+    border: 0;
+    background: transparent;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+
+  .ey-table:not(.ey-table--scroll) > :is(tbody, tfoot) > tr > :is(td, th)[data-label] {
+    position: relative;
+    min-height: 1.875rem;
+    padding-left: calc(40% + 0.75rem);
+    text-align: right;
+  }
+
+  .ey-table:not(.ey-table--scroll) > :is(tbody, tfoot) > tr > :is(td, th)[data-label]::before {
+    content: attr(data-label);
+    position: absolute;
+    top: 0.375rem;
+    left: 0;
+    width: 40%;
+    text-align: left;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: normal;
+    line-height: 1.25rem;
+    color: var(--ey-fg-muted);
+    white-space: normal;
+  }
+
+  /* Textes raccourcis par des points de suspension : sur une fiche, ils passent à la ligne. */
+  .ey-table:not(.ey-table--scroll) :is(td, th) .truncate,
+  .ey-table:not(.ey-table--scroll) :is(td, th).truncate {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    max-width: none;
+  }
+}
+
 /* Squelette de chargement : un seul balayage discret. */
 .ey-skeleton {
   border-radius: var(--radius-control);
