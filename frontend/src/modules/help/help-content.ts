@@ -613,8 +613,22 @@ export const HELP_ARTICLES: HelpArticle[] = [
           "La caissière confirme alors la sortie depuis la caisse : le solde théorique de sa session diminue.",
         ],
       },
+      {
+        title: "Corriger ou supprimer une dépense",
+        steps: [
+          "Dans le journal, cliquez sur le crayon (modifier) ou la corbeille (supprimer) au bout de la ligne.",
+          "Vous pouvez corriger la catégorie, le montant, la devise et la description. Le site et la caisse ne se modifient pas : supprimez la dépense puis saisissez-la à nouveau.",
+        ],
+        note: "Possible uniquement le jour de l’enregistrement, jusqu’à minuit, et tant que la session de caisse liée est ouverte. Chaque correction et chaque suppression est tracée dans le journal d’audit.",
+      },
     ],
-    keywords: ["dépense", "charge", "justificatif", "tiroir"],
+    faq: [
+      {
+        q: "Pourquoi une dépense affiche un cadenas ?",
+        a: "Elle a été enregistrée un jour précédent, ou la session de caisse qui l’a payée est clôturée. Elle ne peut plus être modifiée ni supprimée.",
+      },
+    ],
+    keywords: ["dépense", "charge", "justificatif", "tiroir", "modifier", "supprimer", "corriger"],
   },
   {
     id: "exchange-rates",

@@ -95,6 +95,7 @@ export function queryKeysForMutationPath(path: string): LiveSyncQueryRoot[] | nu
         "expenses",
         "expenses-summary",
         "expenses-pending-cashier",
+        "pos-session-expenses",
         "expense-locations",
         "cash-session",
         ...NOTIFY_KEYS,

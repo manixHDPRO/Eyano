@@ -26,6 +26,7 @@ import { AuditLogsService } from "../audit-logs/audit-logs.service";
 import type { CreateExpenseDto } from "./dto/create-expense.dto";
 import type { CreatePosExpenseDto } from "./dto/create-pos-expense.dto";
 import type { ListExpensesQueryDto } from "./dto/list-expenses.query.dto";
+import type { UpdateExpenseDto } from "./dto/update-expense.dto";
 import { ExpenseNotificationsService } from "./expense-notifications.service";
 import { ExpenseReceiptsService, expenseReceiptDownloadPath } from "./expense-receipts.service";
 import {
@@ -70,12 +71,41 @@ export type ExpenseListItem = {
   cashierConfirmedAt: string | null;
   cashierConfirmedByName: string | null;
   cashSessionId: string | null;
+  createdAt: string;
+  /** Vrai le jour de l'enregistrement tant que la session de caisse liée reste ouverte. */
+  editable: boolean;
 };
 
 export type ExpenseDetail = ExpenseListItem & {
-  createdAt: string;
   updatedAt: string;
 };
+
+/** Raison pour laquelle une dépense ne peut plus être modifiée ni supprimée. */
+export type ExpenseModificationBlock = "STATUS" | "WINDOW" | "SESSION";
+
+/**
+ * Une dépense se corrige ou se supprime uniquement le jour de son enregistrement
+ * (jour calendaire du serveur), et jamais une fois la session de caisse liée clôturée.
+ */
+export function expenseModificationBlock(
+  input: { status: ExpenseStatus; createdAt: Date; cashSessionStatus: CashSessionStatus | null },
+  now: Date = new Date(),
+): ExpenseModificationBlock | null {
+  if (input.status === ExpenseStatus.CANCELLED) {
+    return "STATUS";
+  }
+  const dayStart = new Date(now);
+  dayStart.setHours(0, 0, 0, 0);
+  const dayEnd = new Date(dayStart);
+  dayEnd.setDate(dayEnd.getDate() + 1);
+  if (input.createdAt < dayStart || input.createdAt >= dayEnd) {
+    return "WINDOW";
+  }
+  if (input.cashSessionStatus !== null && input.cashSessionStatus !== CashSessionStatus.OPEN) {
+    return "SESSION";
+  }
+  return null;
+}
 
 export type ExpensesSummary = {
   todayCount: number;
@@ -113,6 +143,7 @@ const expenseInclude = {
   cashRegister: { select: registerSelect },
   createdBy: { select: personSelect },
   cashierConfirmedBy: { select: personSelect },
+  cashSession: { select: { status: true } },
 } satisfies Prisma.ExpenseInclude;
 
 @Injectable()
@@ -404,7 +435,6 @@ export class ExpensesService {
     await this.assertCanAccess(actor, row.storeId, row.warehouseId);
     return {
       ...toListItem(row, decRate),
-      createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
     };
   }
@@ -687,6 +717,112 @@ export class ExpensesService {
     return this.findOne(actor, createdId);
   }
 
+  /** Correction le jour même : catégorie, montant, devise et description. */
+  async update(actor: AuthUser, id: string, dto: UpdateExpenseDto, meta: RequestMeta): Promise<ExpenseDetail> {
+    this.assertCanModify(actor);
+    if (!EXPENSE_CATEGORIES.includes(dto.category)) {
+      throw categoryInvalid();
+    }
+    if (!Number.isFinite(dto.amount) || dto.amount <= 0) {
+      throw amountInvalid();
+    }
+    const amountFormatted = moneyString(dto.amount, dto.currency === CurrencyCode.CDF ? 0 : 2);
+    const description = trimNullable(dto.description);
+
+    await this.prisma.$transaction(async (tx) => {
+      const { row, session } = await this.loadForModification(tx, actor, id);
+
+      // Dépense déjà sortie du tiroir : le nouveau montant doit rester couvert par les espèces de la session.
+      if (row.status === ExpenseStatus.CONFIRMED && session) {
+        const ledger = await computeCashSessionLedger(
+          tx as unknown as Parameters<typeof computeCashSessionLedger>[0],
+          session.id,
+          Number(session.openingFloatUsd),
+          Number(session.openingFloatCdf),
+        );
+        const balance = dto.currency === CurrencyCode.CDF ? ledger.theoreticalBalanceCdf : ledger.theoreticalBalanceUsd;
+        const available = balance + (row.currency === dto.currency ? Number(row.amount) : 0);
+        if (Number(amountFormatted) > available + 1e-9) {
+          throw drawerInsufficient(dto.currency);
+        }
+      }
+
+      await tx.expense.update({
+        where: { id },
+        data: { category: dto.category, amount: amountFormatted, currency: dto.currency, description },
+      });
+
+      // Alerte caisse encore en attente : elle doit annoncer le bon montant.
+      if (row.status === ExpenseStatus.PENDING_CASHIER_CONFIRMATION && row.storeId && row.cashRegister) {
+        await tx.notification.deleteMany({ where: { entityType: "Expense", entityId: id, readAt: null } });
+        await this.notifications.notifyDrawerPending(tx, {
+          expenseId: id,
+          reference: row.reference,
+          storeId: row.storeId,
+          registerLabel: `${row.cashRegister.code} · ${row.cashRegister.name}`,
+          amountLabel: `${amountFormatted} ${dto.currency}`,
+          createdByName: `${row.createdBy.firstName} ${row.createdBy.lastName}`.trim(),
+        });
+      }
+
+      await this.audit.write(
+        {
+          actorId: actor.id,
+          action: EXPENSE_AUDIT.UPDATED,
+          entityType: EXPENSE_AUDIT_ENTITY,
+          entityId: id,
+          storeId: row.storeId,
+          oldValue: modificationSnapshot(row),
+          newValue: {
+            reference: row.reference,
+            category: dto.category,
+            amount: amountFormatted,
+            currency: dto.currency,
+            description,
+          },
+          ip: meta.ip,
+          userAgent: meta.userAgent,
+        },
+        tx,
+      );
+    });
+
+    return this.findOne(actor, id);
+  }
+
+  /** Suppression le jour même. La trace complète reste dans le journal d'audit. */
+  async remove(actor: AuthUser, id: string, meta: RequestMeta): Promise<{ id: string; reference: string }> {
+    this.assertCanModify(actor);
+
+    const removed = await this.prisma.$transaction(async (tx) => {
+      const { row } = await this.loadForModification(tx, actor, id);
+      await tx.notification.deleteMany({ where: { entityType: "Expense", entityId: id } });
+      await tx.expense.delete({ where: { id } });
+      await this.audit.write(
+        {
+          actorId: actor.id,
+          action: EXPENSE_AUDIT.DELETED,
+          entityType: EXPENSE_AUDIT_ENTITY,
+          entityId: id,
+          storeId: row.storeId,
+          oldValue: {
+            ...modificationSnapshot(row),
+            status: row.status,
+            cashSessionId: row.cashSessionId,
+            hadReceipt: Boolean(row.receiptPath),
+          },
+          ip: meta.ip,
+          userAgent: meta.userAgent,
+        },
+        tx,
+      );
+      return { reference: row.reference, receiptPath: row.receiptPath };
+    });
+
+    await this.receipts.remove(removed.receiptPath);
+    return { id, reference: removed.reference };
+  }
+
   async loadReceiptFile(
     actor: AuthUser,
     id: string,
@@ -743,6 +879,66 @@ export class ExpensesService {
     });
 
     return this.findOne(actor, id);
+  }
+
+  private assertCanModify(actor: AuthUser): void {
+    if (actor.role.code === "CASHIER") {
+      throw new ApiException(
+        EXPENSE_ERROR.EDIT_FORBIDDEN,
+        "La modification des dépenses est réservée à l’administration ou à la comptabilité.",
+        HttpStatus.FORBIDDEN,
+      );
+    }
+  }
+
+  /** Verrouille la dépense (et sa session de caisse), puis vérifie qu'elle est encore modifiable. */
+  private async loadForModification(tx: Prisma.TransactionClient, actor: AuthUser, id: string) {
+    await tx.$queryRaw`SELECT id FROM expenses WHERE id = ${id}::uuid FOR UPDATE`;
+    const row = await tx.expense.findUnique({
+      where: { id },
+      include: {
+        cashRegister: { select: registerSelect },
+        createdBy: { select: personSelect },
+      },
+    });
+    if (!row) {
+      throw notFound();
+    }
+    await this.assertCanAccess(actor, row.storeId, row.warehouseId);
+
+    let session: { id: string; status: CashSessionStatus; openingFloatUsd: Prisma.Decimal; openingFloatCdf: Prisma.Decimal } | null =
+      null;
+    if (row.cashSessionId) {
+      await tx.$queryRaw`SELECT id FROM cash_sessions WHERE id = ${row.cashSessionId}::uuid FOR UPDATE`;
+      session = await tx.cashSession.findUnique({
+        where: { id: row.cashSessionId },
+        select: { id: true, status: true, openingFloatUsd: true, openingFloatCdf: true },
+      });
+    }
+
+    const block = expenseModificationBlock({
+      status: row.status,
+      createdAt: row.createdAt,
+      cashSessionStatus: session?.status ?? null,
+    });
+    if (block === "STATUS") {
+      throw invalidStatus("Cette dépense est annulée : elle ne peut plus être modifiée.");
+    }
+    if (block === "WINDOW") {
+      throw new ApiException(
+        EXPENSE_ERROR.EDIT_WINDOW_CLOSED,
+        "Une dépense ne peut être modifiée ou supprimée que le jour de son enregistrement.",
+        HttpStatus.CONFLICT,
+      );
+    }
+    if (block === "SESSION") {
+      throw new ApiException(
+        EXPENSE_ERROR.EDIT_SESSION_CLOSED,
+        "La session de caisse de cette dépense est clôturée : elle ne peut plus être modifiée.",
+        HttpStatus.CONFLICT,
+      );
+    }
+    return { row, session: session?.status === CashSessionStatus.OPEN ? session : null };
   }
 
   private assertStoreScope(actor: AuthUser, storeId: string): void {
@@ -954,6 +1150,13 @@ function toListItem(
       ? `${row.cashierConfirmedBy.firstName} ${row.cashierConfirmedBy.lastName}`.trim()
       : null,
     cashSessionId: row.cashSessionId,
+    createdAt: row.createdAt.toISOString(),
+    editable:
+      expenseModificationBlock({
+        status: row.status,
+        createdAt: row.createdAt,
+        cashSessionStatus: row.cashSession?.status ?? null,
+      }) === null,
   };
 }
 
@@ -982,6 +1185,22 @@ function startOfMonth(): Date {
   date.setDate(1);
   date.setHours(0, 0, 0, 0);
   return date;
+}
+
+function modificationSnapshot(row: {
+  reference: string;
+  category: string;
+  amount: Prisma.Decimal;
+  currency: CurrencyCode;
+  description: string | null;
+}) {
+  return {
+    reference: row.reference,
+    category: row.category,
+    amount: row.amount.toString(),
+    currency: row.currency,
+    description: row.description,
+  };
 }
 
 function drawerInsufficient(currency: CurrencyCode): ApiException {

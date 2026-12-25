@@ -1,10 +1,12 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   Query,
   StreamableFile,
@@ -22,6 +24,7 @@ import type { AuthUser } from "../../common/types/auth-user";
 import { CreateExpenseDto } from "./dto/create-expense.dto";
 import { ListExpensesQueryDto } from "./dto/list-expenses.query.dto";
 import { PendingCashierExpensesQueryDto } from "./dto/pending-cashier-expenses.query.dto";
+import { UpdateExpenseDto } from "./dto/update-expense.dto";
 import { EXPENSE_READ_PERMISSIONS, EXPENSE_RECEIPT_MAX_BYTES } from "./expenses.constants";
 import { ExpensesService } from "./expenses.service";
 
@@ -104,6 +107,29 @@ export class ExpensesController {
     @Body() dto: CreateExpenseDto,
   ) {
     return this.expenses.create(actor, dto, meta);
+  }
+
+  /** Correction possible uniquement le jour de l'enregistrement. */
+  @Patch(":id")
+  @RequirePermission("expenses.manage")
+  update(
+    @CurrentUser() actor: AuthUser,
+    @CurrentRequestMeta() meta: RequestMeta,
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body() dto: UpdateExpenseDto,
+  ) {
+    return this.expenses.update(actor, id, dto, meta);
+  }
+
+  /** Suppression possible uniquement le jour de l'enregistrement. */
+  @Delete(":id")
+  @RequirePermission("expenses.manage")
+  remove(
+    @CurrentUser() actor: AuthUser,
+    @CurrentRequestMeta() meta: RequestMeta,
+    @Param("id", ParseUUIDPipe) id: string,
+  ) {
+    return this.expenses.remove(actor, id, meta);
   }
 
   @Post(":id/receipt")

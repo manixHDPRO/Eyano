@@ -1234,10 +1234,12 @@ export type ExpenseListItem = {
   cashierConfirmedAt: string | null;
   cashierConfirmedByName: string | null;
   cashSessionId: string | null;
+  createdAt: string;
+  /** Modifiable et supprimable le jour de l'enregistrement, tant que la session de caisse liée est ouverte. */
+  editable: boolean;
 };
 
 export type ExpenseDetail = ExpenseListItem & {
-  createdAt: string;
   updatedAt: string;
 };
 
