@@ -504,6 +504,7 @@ export function PosHomePage() {
 
   const cartCount = cart.reduce((sum, line) => sum + line.quantity, 0);
   const isWideBar = useMediaQuery("(min-width: 768px)");
+  const isPhone = useMediaQuery("(max-width: 639.98px)");
   const qtyInCart = (productId: string) => cart.find((line) => line.productId === productId)?.quantity ?? 0;
   const session = sessionQuery.data;
   const fallbackAlertStoreId = workspaceQuery.data?.primaryStoreId ?? user?.stores[0]?.id ?? null;
@@ -711,7 +712,7 @@ export function PosHomePage() {
                     type="text"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
-                    placeholder="Scanner un code-barres ou rechercher un article…"
+                    placeholder={isPhone ? "Rechercher…" : "Scanner un code-barres ou rechercher un article…"}
                     className="h-full w-full bg-transparent text-base text-fg-strong outline-none placeholder:text-fg-subtle"
                     autoComplete="off"
                     spellCheck={false}
@@ -861,14 +862,14 @@ export function PosHomePage() {
               ) : (
                 <ul className="divide-y divide-line">
                   {cart.map((line) => (
-                    <li key={line.productId} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 py-2.5 short:py-1.5">
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-fg-strong">{line.name}</p>
-                        <p className="truncate text-xs text-fg-muted tabular-nums">
-                          {formatUsd(line.finalUnitPrice)} l’unité
-                          {line.discountPercent > 0 ? <span className="text-success">, remise {line.discountPercent} %</span> : null}
-                        </p>
-                      </div>
+                    <li
+                      key={line.productId}
+                      // Deux lignes : le nom entier (jamais coupé), puis quantité, prix à l'unité et montant.
+                      className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 py-2.5 short:gap-y-1 short:py-1.5"
+                    >
+                      <p className="col-span-3 min-w-0 text-sm leading-snug font-semibold break-words text-fg-strong">
+                        {line.name}
+                      </p>
                       <div className="flex items-center overflow-hidden rounded-control border border-line-strong">
                         <QtyButton label={`Retirer un ${line.name}`} onClick={() => updateCartQty(line.productId, -1)}>
                           −
@@ -880,7 +881,13 @@ export function PosHomePage() {
                           +
                         </QtyButton>
                       </div>
-                      <div className="flex items-center gap-1">
+                      <p className="min-w-0 text-xs leading-4 text-fg-muted tabular-nums">
+                        {formatUsd(line.finalUnitPrice)} l’unité
+                        {line.discountPercent > 0 ? (
+                          <span className="block text-success">remise {line.discountPercent} %</span>
+                        ) : null}
+                      </p>
+                      <div className="flex items-center justify-end gap-1">
                         <span className="min-w-[4.5rem] text-right text-sm font-bold text-fg-strong tabular-nums">
                           {formatUsd(line.finalUnitPrice * line.quantity)}
                         </span>
