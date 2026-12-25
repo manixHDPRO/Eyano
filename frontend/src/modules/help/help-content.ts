@@ -1100,13 +1100,17 @@ export const HELP_ARTICLES: HelpArticle[] = [
         steps: [
           "Videz le ticket en cours (la clôture est impossible avec un panier).",
           "Menu « Session » › « Clôturer la caisse ».",
+          "Imprimez le rapport du jour depuis la fenêtre de clôture (« Imprimer le rapport du jour »).",
           "Comptez l’argent et saisissez « Compté USD » et « Compté CDF » ; ajoutez une note en cas d’écart.",
-          "Confirmez : l’écart avec le solde théorique est enregistré.",
+          "Confirmez : l’écart avec le solde théorique est enregistré, puis la caisse vous déconnecte.",
         ],
       },
       {
         title: "Imprimer le rapport du jour",
-        steps: ["Cliquez sur « Rapport jour » (ou menu Session › Rapport du jour)."],
+        steps: [
+          "Ouvrez « Clôturer la caisse », puis cliquez sur « Imprimer le rapport du jour ».",
+          "Imprimez-le avant de confirmer la clôture : elle vous déconnecte de la caisse.",
+        ],
       },
     ],
     keywords: ["clôture", "fermer", "fin de journée", "rapport", "comptage", "écart"],

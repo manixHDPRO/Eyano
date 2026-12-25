@@ -10,9 +10,19 @@ type PosCloseSessionModalProps = {
   onConfirm: (payload: { countedUsd: number; countedCdf: number; note?: string }) => void;
   onClose: () => void;
   busy: boolean;
+  /** Impression du rapport journalier A4, à faire avant de confirmer (la clôture déconnecte). */
+  onPrintDailyReport?: () => void;
+  dailyReportBusy?: boolean;
 };
 
-export function PosCloseSessionModal({ session, onConfirm, onClose, busy }: PosCloseSessionModalProps) {
+export function PosCloseSessionModal({
+  session,
+  onConfirm,
+  onClose,
+  busy,
+  onPrintDailyReport,
+  dailyReportBusy = false,
+}: PosCloseSessionModalProps) {
   const [countedUsd, setCountedUsd] = useState(() => String(session.theoreticalBalanceUsd));
   const [countedCdf, setCountedCdf] = useState(() => String(Math.round(session.theoreticalBalanceCdf)));
   const [note, setNote] = useState("");
@@ -84,6 +94,37 @@ export function PosCloseSessionModal({ session, onConfirm, onClose, busy }: PosC
 
         <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-4 [&>*]:shrink-0">
           <CashSessionLedgerSummary session={session} variant="pos" title="Situation avant clôture" />
+
+          {onPrintDailyReport ? (
+            <div className="flex flex-col gap-3 rounded-panel border border-line bg-sunken px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-fg-strong">Rapport journalier des ventes</p>
+                <p className="mt-0.5 text-xs text-fg-muted">
+                  Imprimez-le avant de confirmer : la clôture vous déconnecte de la caisse.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                loading={dailyReportBusy}
+                disabled={busy}
+                onClick={onPrintDailyReport}
+                icon={
+                  <svg className="size-4" viewBox="0 0 16 16" fill="none" aria-hidden>
+                    <path
+                      d="M4.5 6V2.5h7V6M4.5 11.5h-2v-5h11v5h-2M4.5 9.5h7v4h-7z"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                }
+              >
+                {dailyReportBusy ? "Préparation…" : "Imprimer le rapport du jour"}
+              </Button>
+            </div>
+          ) : null}
 
           <div className="grid grid-cols-2 gap-3">
             <label className="block text-xs font-medium text-fg">

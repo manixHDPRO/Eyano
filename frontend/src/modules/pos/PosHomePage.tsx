@@ -515,9 +515,6 @@ export function PosHomePage() {
           {
             title: "Caisse",
             items: [
-              ...(storeId && registerId
-                ? [{ label: "Rapport du jour", hint: "A4", busy: dailyReportBusy, onSelect: () => void printDailySalesReport() }]
-                : []),
               ...(hasPermission(user, "cash.session")
                 ? [
                     {
@@ -601,6 +598,8 @@ export function PosHomePage() {
           onConfirm={(payload) => {
             void closeSessionMutation.mutateAsync(payload);
           }}
+          onPrintDailyReport={storeId && registerId ? () => void printDailySalesReport() : undefined}
+          dailyReportBusy={dailyReportBusy}
         />
       ) : null}
 
@@ -618,25 +617,6 @@ export function PosHomePage() {
         sessionOpenedAt={session?.openedAt ?? null}
         actions={
           <>
-            {storeId && registerId ? (
-              <button
-                type="button"
-                disabled={dailyReportBusy}
-                onClick={() => void printDailySalesReport()}
-                className={`${posBarButtonClassName()} hidden md:inline-flex`}
-                title="Imprimer le rapport A4 des ventes du jour (cette caisse)"
-              >
-                <DailyReportIcon />
-                <span className="text-left leading-tight">
-                  {dailyReportBusy ? "Rapport…" : "Rapport jour"}
-                  {session ? (
-                    <span className="hidden text-[0.6875rem] font-medium text-nav-muted tabular-nums 2xl:block">
-                      {session.salesCount} vente{session.salesCount > 1 ? "s" : ""} dans la session
-                    </span>
-                  ) : null}
-                </span>
-              </button>
-            ) : null}
             {hasPermission(user, "cash.session") ? (
               <Link to="/pos/confirm-expenses" className={`${posBarButtonClassName("warn")} hidden md:inline-flex`}>
                 <WalletIcon />
@@ -1224,14 +1204,6 @@ function LockIcon() {
     <svg className="size-3.5" viewBox="0 0 24 24" fill="none" aria-hidden>
       <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" strokeWidth="1.5" />
       <path d="M8 11V8a4 4 0 018 0v3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function DailyReportIcon() {
-  return (
-    <svg viewBox="0 0 20 20" className="size-4" aria-hidden fill="currentColor">
-      <path d="M6 2a1 1 0 0 0-1 1v1H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1V3a1 1 0 1 0-2 0v1H7V3a1 1 0 0 0-1-1Zm8 5H6v8h8V7Z" />
     </svg>
   );
 }
