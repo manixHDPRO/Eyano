@@ -14,7 +14,7 @@ import { InfoTip } from "../../components/ui/InfoTip";
 import { useToast } from "../../components/ui/Toast";
 import { formatApiErrorMessage } from "../../lib/api/errors";
 import { fetchProducts } from "../../lib/api/products";
-import { fetchStockLevels, fetchStockMovements, fetchStockSummary, postManualStockAdjustment, reconcileStock } from "../../lib/api/stock";
+import { fetchStockLevels, fetchStockMovements, fetchStockSummary, postManualStockAdjustment } from "../../lib/api/stock";
 import { useScopeStores } from "../../lib/stores/useScopeStores";
 import { fetchWarehouses } from "../../lib/api/warehouses";
 import { hasPermission } from "../../lib/auth/permissions";
@@ -26,7 +26,6 @@ type WorkspaceTab = "levels" | "movements";
 export function StockPage() {
   const { user } = useAuth();
   const canAdjust = hasPermission(user, "stock.adjust");
-  const isSuperAdmin = user?.role.code === "SUPER_ADMIN";
   const queryClient = useQueryClient();
   const { pushToast } = useToast();
 
@@ -113,22 +112,6 @@ export function StockPage() {
     },
   });
 
-  const reconcileMutation = useMutation({
-    mutationFn: () => reconcileStock(),
-    onSuccess: (data) => {
-      pushToast({
-        tone: data.discrepancyCount === 0 ? "success" : "info",
-        message:
-          data.discrepancyCount === 0
-            ? `Réconciliation réussie : ${data.checked} lignes vérifiées.`
-            : `${data.discrepancyCount} écart(s) journalisé(s) sur ${data.checked} lignes.`,
-      });
-    },
-    onError: (error) => {
-      pushToast({ tone: "error", message: formatApiErrorMessage(error, "Réconciliation impossible.") });
-    },
-  });
-
   const summary = summaryQuery.data;
   const kpiCards = useMemo(
     () => [
@@ -150,16 +133,6 @@ export function StockPage() {
             {canAdjust ? (
               <Button type="button" variant={adjustOpen ? "secondary" : "primary"} onClick={() => setAdjustOpen((open) => !open)}>
                 {adjustOpen ? "Fermer l’ajustement" : "Ajustement manuel"}
-              </Button>
-            ) : null}
-            {isSuperAdmin ? (
-              <Button
-                type="button"
-                variant="ghost"
-                disabled={reconcileMutation.isPending}
-                onClick={() => reconcileMutation.mutate()}
-              >
-                Réconciliation
               </Button>
             ) : null}
             <Link to="/admin/central-warehouse" className={ghostLinkClassName}>
