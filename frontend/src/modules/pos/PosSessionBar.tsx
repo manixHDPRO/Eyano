@@ -40,8 +40,14 @@ export function PosSessionBar(props: PosSessionBarProps) {
 
   return createPortal(
     <>
-      <div className="min-w-0 max-w-[14rem] shrink leading-tight md:shrink-0">
-        <p className="truncate font-wide text-base font-[650] text-nav-strong">{props.storeLabel?.name ?? "Caisse"}</p>
+      {/* Le nom complet de la boutique prime : il ne se raccourcit que si la barre manque vraiment de place. */}
+      <div className="min-w-[9rem] max-w-[30rem] shrink leading-tight">
+        <p
+          className="line-clamp-2 font-wide text-sm leading-tight font-[650] break-words text-nav-strong min-[1500px]:text-base"
+          title={props.storeLabel?.name ?? undefined}
+        >
+          {props.storeLabel?.name ?? "Caisse"}
+        </p>
         {props.storeLocked || props.registers.length <= 1 ? (
           <p className="truncate text-xs text-nav-muted">
             {active ? active.name : props.storeLabel?.city ?? "Point de vente"}

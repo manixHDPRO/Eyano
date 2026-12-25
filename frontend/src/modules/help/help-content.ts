@@ -613,8 +613,22 @@ export const HELP_ARTICLES: HelpArticle[] = [
           "La caissière confirme alors la sortie depuis la caisse : le solde théorique de sa session diminue.",
         ],
       },
+      {
+        title: "Corriger ou supprimer une dépense",
+        steps: [
+          "Dans le journal, cliquez sur le crayon (modifier) ou la corbeille (supprimer) au bout de la ligne.",
+          "Vous pouvez corriger la catégorie, le montant, la devise et la description. Le site et la caisse ne se modifient pas : supprimez la dépense puis saisissez-la à nouveau.",
+        ],
+        note: "Possible uniquement le jour de l’enregistrement, jusqu’à minuit, et tant que la session de caisse liée est ouverte. Chaque correction et chaque suppression est tracée dans le journal d’audit.",
+      },
     ],
-    keywords: ["dépense", "charge", "justificatif", "tiroir"],
+    faq: [
+      {
+        q: "Pourquoi une dépense affiche un cadenas ?",
+        a: "Elle a été enregistrée un jour précédent, ou la session de caisse qui l’a payée est clôturée. Elle ne peut plus être modifiée ni supprimée.",
+      },
+    ],
+    keywords: ["dépense", "charge", "justificatif", "tiroir", "modifier", "supprimer", "corriger"],
   },
   {
     id: "exchange-rates",
@@ -1019,8 +1033,21 @@ export const HELP_ARTICLES: HelpArticle[] = [
           "Validez le ticket.",
         ],
       },
+      {
+        title: "Noter le client (facultatif)",
+        steps: [
+          "Sous le ticket, touchez « Ajouter le client ».",
+          "Tapez son numéro : s’il est déjà venu, choisissez son nom dans la liste.",
+          "Nouveau client : saisissez aussi son nom, puis « OK ».",
+          "Son nom est imprimé sur le ticket. Le numéro reste dans Eyano pour le retrouver la prochaine fois.",
+        ],
+      },
     ],
     faq: [
+      {
+        q: "« Nouveau client : saisissez aussi son nom. »",
+        a: "Ce numéro n’est pas encore connu : ajoutez le nom du client, ou retirez le numéro pour vendre sans client.",
+      },
       {
         q: "« Saisissez le montant reçu ou touchez Exact. »",
         a: "Le montant reçu est vide : tapez-le au pavé ou touchez « Exact ».",
@@ -1030,7 +1057,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
         a: "Pour le mobile money, recopiez la référence du message de confirmation reçu par le client (3 caractères minimum).",
       },
     ],
-    keywords: ["payer", "paiement", "espèces", "monnaie", "rendu", "mpesa", "orange", "airtel", "cdf"],
+    keywords: ["payer", "paiement", "espèces", "monnaie", "rendu", "mpesa", "orange", "airtel", "cdf", "client", "téléphone"],
   },
   {
     id: "pos-tickets",
@@ -1073,13 +1100,17 @@ export const HELP_ARTICLES: HelpArticle[] = [
         steps: [
           "Videz le ticket en cours (la clôture est impossible avec un panier).",
           "Menu « Session » › « Clôturer la caisse ».",
+          "Imprimez le rapport du jour depuis la fenêtre de clôture (« Imprimer le rapport du jour »).",
           "Comptez l’argent et saisissez « Compté USD » et « Compté CDF » ; ajoutez une note en cas d’écart.",
-          "Confirmez : l’écart avec le solde théorique est enregistré.",
+          "Confirmez : l’écart avec le solde théorique est enregistré, puis la caisse vous déconnecte.",
         ],
       },
       {
         title: "Imprimer le rapport du jour",
-        steps: ["Cliquez sur « Rapport jour » (ou menu Session › Rapport du jour)."],
+        steps: [
+          "Ouvrez « Clôturer la caisse », puis cliquez sur « Imprimer le rapport du jour ».",
+          "Imprimez-le avant de confirmer la clôture : elle vous déconnecte de la caisse.",
+        ],
       },
     ],
     keywords: ["clôture", "fermer", "fin de journée", "rapport", "comptage", "écart"],
@@ -1088,21 +1119,41 @@ export const HELP_ARTICLES: HelpArticle[] = [
     id: "pos-expenses",
     space: "pos",
     group: "Stock et confirmations",
-    title: "Dépenses tiroir à confirmer",
-    summary: "Quand une dépense est payée avec l’argent du tiroir, la caissière confirme la sortie pour que le solde de caisse reste juste.",
+    title: "Dépenses tiroir",
+    summary:
+      "Toute dépense payée avec l’argent du tiroir est enregistrée pour que le solde de caisse reste juste. Selon la boutique, la caissière la saisit elle-même ou confirme celle saisie par l’administration.",
     route: "/pos/confirm-expenses",
     matches: ["/pos/confirm-expenses"],
     permissions: ["cash.session"],
     tasks: [
       {
-        title: "Confirmer une dépense",
+        title: "Enregistrer une dépense (boutiques autorisées)",
         steps: [
-          "Ouvrez « Dépenses tiroir » (bandeau d’alerte ou menu Session).",
+          "Ouvrez « Dépenses tiroir », onglet « Dépenses de la session » : la session de caisse doit être ouverte.",
+          "Choisissez le type : transport des agents, achat de sachets, vidange poubelle ou autre dépense.",
+          "Saisissez le montant et la devise. Pour une autre dépense, le motif est obligatoire.",
+          "« Enregistrer la dépense » : le montant est retiré du solde théorique du tiroir.",
+        ],
+      },
+      {
+        title: "Confirmer une dépense de l’administration",
+        steps: [
+          "Ouvrez « Dépenses tiroir », onglet « À confirmer » (le bandeau d’alerte y mène directement).",
           "Vérifiez le montant remis, puis « Confirmer la sortie ».",
         ],
       },
     ],
-    keywords: ["dépense", "tiroir", "confirmer", "sortie d'argent"],
+    faq: [
+      {
+        q: "Je ne vois pas « Enregistrer une dépense ».",
+        a: "Dans votre boutique, les dépenses sont saisies par l’administration. Elle peut l’autoriser dans Admin › Boutiques, rubrique « Dépenses de caisse ».",
+      },
+      {
+        q: "« Le tiroir ne contient pas assez d’espèces. »",
+        a: "Le montant dépasse l’argent prévu dans le tiroir pour cette devise. Vérifiez la devise choisie ou le montant.",
+      },
+    ],
+    keywords: ["dépense", "tiroir", "confirmer", "sortie d'argent", "transport", "sachet", "poubelle"],
   },
   {
     id: "pos-remittances",

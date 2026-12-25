@@ -6,10 +6,35 @@ export const EXPENSE_CATEGORIES = [
   "HANDLING",
   "ELECTRICITY",
   "MAINTENANCE",
+  "AGENT_TRANSPORT",
+  "PACKAGING_BAGS",
+  "WASTE_REMOVAL",
   "OTHER",
 ] as const;
 
 export type ExpenseCategoryCode = (typeof EXPENSE_CATEGORIES)[number];
+
+export const EXPENSE_CATEGORY_LABELS: Record<ExpenseCategoryCode, string> = {
+  TRANSPORT: "Transport",
+  DELIVERY: "Livraison",
+  HANDLING: "Manutention",
+  ELECTRICITY: "Électricité",
+  MAINTENANCE: "Entretien",
+  AGENT_TRANSPORT: "Transport des agents",
+  PACKAGING_BAGS: "Achat de sachets",
+  WASTE_REMOVAL: "Vidange poubelle",
+  OTHER: "Autres charges",
+};
+
+/** Dépenses courantes que la caissière peut saisir elle-même (boutiques autorisées seulement). */
+export const POS_CASHIER_EXPENSE_CATEGORIES = [
+  "AGENT_TRANSPORT",
+  "PACKAGING_BAGS",
+  "WASTE_REMOVAL",
+  "OTHER",
+] as const satisfies readonly ExpenseCategoryCode[];
+
+export type PosCashierExpenseCategory = (typeof POS_CASHIER_EXPENSE_CATEGORIES)[number];
 
 export const EXPENSE_RECEIPT_MAX_BYTES = 5 * 1024 * 1024;
 
@@ -42,12 +67,20 @@ export const EXPENSE_ERROR = {
   RECEIPT_TOO_LARGE: "EXPENSE_RECEIPT_TOO_LARGE",
   RECEIPT_REQUIRED: "EXPENSE_RECEIPT_REQUIRED",
   CREATE_FORBIDDEN: "EXPENSE_CREATE_FORBIDDEN",
+  CASHIER_EXPENSES_DISABLED: "EXPENSE_CASHIER_EXPENSES_DISABLED",
+  DESCRIPTION_REQUIRED: "EXPENSE_DESCRIPTION_REQUIRED",
+  DRAWER_INSUFFICIENT: "EXPENSE_DRAWER_INSUFFICIENT",
+  EDIT_WINDOW_CLOSED: "EXPENSE_EDIT_WINDOW_CLOSED",
+  EDIT_SESSION_CLOSED: "EXPENSE_EDIT_SESSION_CLOSED",
+  EDIT_FORBIDDEN: "EXPENSE_EDIT_FORBIDDEN",
 } as const;
 
 export const EXPENSE_AUDIT = {
   CREATED: "EXPENSE_CREATED",
   RECEIPT_UPDATED: "EXPENSE_RECEIPT_UPDATED",
   CASHIER_CONFIRMED: "EXPENSE_CASHIER_CONFIRMED",
+  UPDATED: "EXPENSE_UPDATED",
+  DELETED: "EXPENSE_DELETED",
 } as const;
 
 export const EXPENSE_AUDIT_ENTITY = "Expense";

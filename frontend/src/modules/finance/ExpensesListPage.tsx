@@ -18,6 +18,7 @@ import { hasPermission } from "../../lib/auth/permissions";
 import { useAuth } from "../auth/AuthProvider";
 import { formatCdf, formatUsd } from "../catalog/money";
 import { ExpenseCreateModal } from "./ExpenseCreateModal";
+import { ExpenseDeleteModal, ExpenseEditModal } from "./ExpenseModifyModals";
 import { EXPENSE_CATEGORY_OPTIONS, expenseCategoryLabel } from "./expense-labels";
 import { expenseStatusLabel, expenseStatusTone } from "./expense-status";
 
@@ -26,6 +27,9 @@ type PeriodPreset = "today" | "7d" | "30d" | "all";
 export function ExpensesListPage() {
   const { user } = useAuth();
   const canManage = hasPermission(user, "expenses.manage");
+  const canModify = canManage && user?.role.code !== "CASHIER";
+  const [editing, setEditing] = useState<ExpenseListItem | null>(null);
+  const [deleting, setDeleting] = useState<ExpenseListItem | null>(null);
   const [page, setPage] = useState(1);
   const [storeId, setStoreId] = useState("");
   const [scopeType, setScopeType] = useState<ExpenseScopeType | "">("");
@@ -259,7 +263,7 @@ export function ExpensesListPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="ey-table min-w-[880px]">
+          <table className={`ey-table ${canModify ? "min-w-[960px]" : "min-w-[880px]"}`}>
             <thead>
               <tr className="border-b border-line bg-surface text-fg-muted">
                 <th className="px-4 py-3 font-medium">Référence</th>
@@ -272,23 +276,34 @@ export function ExpensesListPage() {
                 <th className="px-4 py-3 font-medium">Tiroir</th>
                 <th className="px-4 py-3 font-medium">Saisi par</th>
                 <th className="px-4 py-3 font-medium">Justificatif</th>
+                {canModify ? (
+                  <th className="px-4 py-3 text-right font-medium">
+                    <span className="sr-only">Actions</span>
+                  </th>
+                ) : null}
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {listQuery.isLoading ? (
                 <tr>
-                  <td colSpan={10} className="px-4 py-10 text-center text-fg-muted">
+                  <td colSpan={canModify ? 11 : 10} className="px-4 py-10 text-center text-fg-muted">
                     Chargement du journal…
                   </td>
                 </tr>
               ) : items.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="px-4 py-10 text-center text-fg-muted">
+                  <td colSpan={canModify ? 11 : 10} className="px-4 py-10 text-center text-fg-muted">
                     Aucune dépense pour ces filtres.
                   </td>
                 </tr>
               ) : (
-                items.map((row) => <ExpenseRow key={row.id} row={row} />)
+                items.map((row) => (
+                  <ExpenseRow
+                    key={row.id}
+                    row={row}
+                    actions={canModify ? { onEdit: () => setEditing(row), onDelete: () => setDeleting(row) } : null}
+                  />
+                ))
               )}
             </tbody>
           </table>
@@ -308,15 +323,19 @@ export function ExpensesListPage() {
       </section>
 
       {canManage ? <ExpenseCreateModal open={showCreate} onClose={() => setShowCreate(false)} /> : null}
+      {editing ? <ExpenseEditModal expense={editing} onClose={() => setEditing(null)} /> : null}
+      {deleting ? <ExpenseDeleteModal expense={deleting} onClose={() => setDeleting(null)} /> : null}
     </div>
   );
 }
 
-function ExpenseRow({ row }: { row: ExpenseListItem }) {
+type ExpenseRowActions = { onEdit: () => void; onDelete: () => void };
+
+function ExpenseRow({ row, actions }: { row: ExpenseListItem; actions: ExpenseRowActions | null }) {
   return (
     <tr className="hover:bg-wash">
       <td className="px-4 py-3 font-mono font-semibold text-fg-strong">{row.reference}</td>
-      <td className="px-4 py-3 text-fg-muted">
+      <td className="px-4 py-3 whitespace-nowrap text-fg-muted">
         {new Date(row.spentAt).toLocaleString("fr-FR", {
           day: "2-digit",
           month: "short",
@@ -348,10 +367,62 @@ function ExpenseRow({ row }: { row: ExpenseListItem }) {
           <StatusBadge label="Hors caisse" tone="neutral" compact />
         )}
       </td>
-      <td className="px-4 py-3 text-fg-muted">{row.createdByName}</td>
+      <td className="px-4 py-3 whitespace-nowrap text-fg-muted">{row.createdByName}</td>
       <td className="px-4 py-3">
         {row.receiptUrl ? <ExpenseReceiptViewButton expenseId={row.id} /> : <span className="text-fg-subtle">-</span>}
       </td>
+      {actions ? (
+        <td className="px-4 py-2 text-right whitespace-nowrap">
+          {row.editable ? (
+            <span className="inline-flex gap-0.5">
+              <button
+                type="button"
+                onClick={actions.onEdit}
+                title="Modifier"
+                aria-label={`Modifier la dépense ${row.reference}`}
+                className="ey-press grid size-8 place-items-center rounded-control text-fg-muted hover:bg-wash hover:text-fg-strong"
+              >
+                <svg className="size-4" viewBox="0 0 16 16" fill="none" aria-hidden>
+                  <path
+                    d="M10.5 3.5l2 2M3 13l.6-2.6L10.8 3.2a1.4 1.4 0 0 1 2 2L5.6 12.4 3 13z"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+              <button
+                type="button"
+                onClick={actions.onDelete}
+                title="Supprimer"
+                aria-label={`Supprimer la dépense ${row.reference}`}
+                className="ey-press grid size-8 place-items-center rounded-control text-danger hover:bg-danger-soft"
+              >
+                <svg className="size-4" viewBox="0 0 16 16" fill="none" aria-hidden>
+                  <path
+                    d="M2.5 4.5h11M6.5 4.5V3h3v1.5M4 4.5l.6 8.4a1 1 0 0 0 1 .9h4.8a1 1 0 0 0 1-.9l.6-8.4M6.8 7v4.2M9.2 7v4.2"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+            </span>
+          ) : (
+            <span
+              className="inline-grid size-8 place-items-center text-fg-subtle"
+              aria-label="Verrouillée : modification impossible"
+              title="Une dépense ne se modifie et ne se supprime que le jour de son enregistrement, tant que la session de caisse est ouverte."
+            >
+              <svg className="size-3.5" viewBox="0 0 16 16" fill="none" aria-hidden>
+                <rect x="3.5" y="7" width="9" height="6.5" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
+                <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" strokeWidth="1.4" />
+              </svg>
+            </span>
+          )}
+        </td>
+      ) : null}
     </tr>
   );
 }

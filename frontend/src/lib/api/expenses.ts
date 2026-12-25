@@ -83,6 +83,17 @@ export function createExpense(payload: {
   return apiRequest("/expenses", { method: "POST", body: JSON.stringify(payload) });
 }
 
+export function updateExpense(
+  id: string,
+  payload: { category: ExpenseCategoryCode; amount: number; currency: "USD" | "CDF"; description?: string },
+): Promise<ExpenseDetail> {
+  return apiRequest(`/expenses/${id}`, { method: "PATCH", body: JSON.stringify(payload) });
+}
+
+export function deleteExpense(id: string): Promise<{ id: string; reference: string }> {
+  return apiRequest(`/expenses/${id}`, { method: "DELETE" });
+}
+
 export function fetchPendingCashierExpenses(payload: {
   storeId: string;
   cashRegisterId?: string;

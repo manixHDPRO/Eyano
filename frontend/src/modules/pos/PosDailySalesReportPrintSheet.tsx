@@ -207,17 +207,19 @@ export function PosDailySalesReportPrintSheet({ report }: PosDailySalesReportPri
         ) : (
           <table className="doc-table">
             <colgroup>
+              <col style={{ width: "17%" }} />
+              <col style={{ width: "10%" }} />
               <col style={{ width: "22%" }} />
-              <col style={{ width: "13%" }} />
               <col />
-              <col style={{ width: "14%" }} />
-              <col style={{ width: "18%" }} />
+              <col style={{ width: "13%" }} />
+              <col style={{ width: "15%" }} />
             </colgroup>
             <thead>
               <tr>
                 <th scope="col">N° de ticket</th>
                 <th scope="col">Heure</th>
                 <th scope="col">Caissier</th>
+                <th scope="col">Client</th>
                 <th scope="col">Statut</th>
                 <th scope="col" className="doc-num">
                   Total USD
@@ -234,6 +236,7 @@ export function PosDailySalesReportPrintSheet({ report }: PosDailySalesReportPri
                       {new Date(ticket.completedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
                     </td>
                     <td>{ticket.cashierName}</td>
+                    <td>{ticket.customerName ?? "-"}</td>
                     <td>
                       <span className={voided ? "doc-tag doc-tag--negative" : "doc-tag doc-tag--positive"}>
                         {voided ? "Annulé" : "Validé"}
@@ -246,7 +249,7 @@ export function PosDailySalesReportPrintSheet({ report }: PosDailySalesReportPri
             </tbody>
             <tfoot>
               <tr>
-                <td colSpan={4} className="doc-total-label">
+                <td colSpan={5} className="doc-total-label">
                   Total des ventes validées
                 </td>
                 <td className="doc-num">{formatUsd(report.totals.grossUsd)}</td>

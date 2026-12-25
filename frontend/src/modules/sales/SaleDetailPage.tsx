@@ -57,6 +57,12 @@ export function SaleDetailPage() {
             {sale ? (
               <p className="mt-1 text-xs text-fg-muted">
                 {sale.cashier.firstName} {sale.cashier.lastName} · {new Date(sale.completedAt).toLocaleString("fr-FR")}
+                {sale.customer ? (
+                  <span className="block">
+                    Client : {sale.customer.name ?? "sans nom"}
+                    {sale.customer.phone ? `, ${sale.customer.phone}` : ""}
+                  </span>
+                ) : null}
               </p>
             ) : (
               <p className="mt-1 text-xs text-fg-muted">Chargement…</p>

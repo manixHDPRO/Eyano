@@ -32,6 +32,8 @@ import { PosCloseSessionModal } from "./PosCloseSessionModal";
 import { PosOpenSessionPanel } from "./PosOpenSessionPanel";
 import { PosSessionBar } from "./PosSessionBar";
 import { PosInlinePayment } from "./PosInlinePayment";
+import { PosCustomerFields } from "./PosCustomerFields";
+import { EMPTY_POS_CUSTOMER, type PosCustomerDraft } from "./pos-customer";
 import { PosCategoryRail, PosProductListRow, PosProductTile } from "./PosCatalogParts";
 import { ALL_FAMILIES, PROMO_FAMILY, buildFamilies, buildLeaves, matchesFamily } from "./pos-catalog-filters";
 import { posBarButtonClassName } from "./pos-shell-styles";
@@ -88,6 +90,7 @@ export function PosHomePage() {
   const [showSessionSummary, setShowSessionSummary] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [cart, setCart] = useState<PosCartLine[]>([]);
+  const [customer, setCustomer] = useState<PosCustomerDraft>(EMPTY_POS_CUSTOMER);
   const [lastSale, setLastSale] = useState<SaleDetail | null>(null);
   const [receiptSale, setReceiptSale] = useState<SaleDetail | null>(null);
   const [showCloseSession, setShowCloseSession] = useState(false);
@@ -282,9 +285,11 @@ export function PosHomePage() {
       }
       // Nouvelle clé d'idempotence dès que le panier ou les paiements diffèrent de la dernière tentative ;
       // une relance identique (après une coupure réseau) réutilise la même clé et ne crée pas de doublon.
+      const customerName = customer.name.trim();
+      const customerPhone = customer.phone.trim();
       const attemptSignature = `${cartSignature}#${payments
         .map((row) => `${row.method}:${row.currency}:${row.amount}:${row.providerReference ?? ""}`)
-        .join("|")}`;
+        .join("|")}#${customerPhone}:${customerName}`;
       if (!checkoutKeyRef.current || checkoutSignatureRef.current !== attemptSignature) {
         checkoutKeyRef.current = crypto.randomUUID();
         checkoutSignatureRef.current = attemptSignature;
@@ -298,11 +303,14 @@ export function PosHomePage() {
           amount: row.amount,
           providerReference: row.providerReference,
         })),
+        customerName: customerName || undefined,
+        customerPhone: customerPhone || undefined,
       });
     },
     onSuccess: async (sale) => {
       checkoutKeyRef.current = null;
       setCart([]);
+      setCustomer(EMPTY_POS_CUSTOMER);
       setPaymentDrafts([]);
       setLastSale(sale);
       setReceiptSale(sale);
@@ -507,9 +515,6 @@ export function PosHomePage() {
           {
             title: "Caisse",
             items: [
-              ...(storeId && registerId
-                ? [{ label: "Rapport du jour", hint: "A4", busy: dailyReportBusy, onSelect: () => void printDailySalesReport() }]
-                : []),
               ...(hasPermission(user, "cash.session")
                 ? [
                     {
@@ -593,6 +598,8 @@ export function PosHomePage() {
           onConfirm={(payload) => {
             void closeSessionMutation.mutateAsync(payload);
           }}
+          onPrintDailyReport={storeId && registerId ? () => void printDailySalesReport() : undefined}
+          dailyReportBusy={dailyReportBusy}
         />
       ) : null}
 
@@ -604,34 +611,21 @@ export function PosHomePage() {
         onRegisterChange={(id) => {
           setRegisterId(id);
           setCart([]);
+          setCustomer(EMPTY_POS_CUSTOMER);
         }}
         sessionOpen={Boolean(session)}
         sessionOpenedAt={session?.openedAt ?? null}
         actions={
           <>
-            {storeId && registerId ? (
-              <button
-                type="button"
-                disabled={dailyReportBusy}
-                onClick={() => void printDailySalesReport()}
-                className={`${posBarButtonClassName()} hidden md:inline-flex`}
-                title="Imprimer le rapport A4 des ventes du jour (cette caisse)"
-              >
-                <DailyReportIcon />
-                <span className="text-left leading-tight">
-                  {dailyReportBusy ? "Rapport…" : "Rapport jour"}
-                  {session ? (
-                    <span className="hidden text-[0.6875rem] font-medium text-nav-muted tabular-nums 2xl:block">
-                      {session.salesCount} vente{session.salesCount > 1 ? "s" : ""} dans la session
-                    </span>
-                  ) : null}
-                </span>
-              </button>
-            ) : null}
             {hasPermission(user, "cash.session") ? (
-              <Link to="/pos/confirm-expenses" className={`${posBarButtonClassName("warn")} hidden md:inline-flex`}>
+              <Link
+                to="/pos/confirm-expenses"
+                className={`${posBarButtonClassName("warn")} hidden md:inline-flex`}
+                aria-label="Dépenses tiroir"
+                title="Dépenses tiroir"
+              >
                 <WalletIcon />
-                Dépenses tiroir
+                <span className="hidden xl:inline">Dépenses tiroir</span>
                 {expensePendingCount > 0 ? (
                   <span className="absolute -top-2 -right-2 grid h-5 min-w-5 place-items-center rounded-full bg-[#f59e0b] px-1 text-[0.6875rem] font-extrabold text-[#0b1b4d] tabular-nums ring-2 ring-nav">
                     {expensePendingCount > 9 ? "9+" : expensePendingCount}
@@ -651,9 +645,11 @@ export function PosHomePage() {
                   setShowCloseSession(true);
                 }}
                 className={`${posBarButtonClassName("danger")} hidden md:inline-flex`}
+                aria-label="Clôturer la caisse"
+                title="Clôturer la caisse"
               >
                 <LockIcon />
-                <span className="hidden sm:inline">Clôturer</span>
+                <span className="hidden xl:inline">Clôturer</span>
               </button>
             ) : null}
           </>
@@ -915,6 +911,14 @@ export function PosHomePage() {
                 </span>
               </div>
             </div>
+
+            <PosCustomerFields
+              // Après chaque vente, le bloc client se referme.
+              key={lastSale?.id ?? "first"}
+              value={customer}
+              onChange={setCustomer}
+              disabled={!canSell || saleMutation.isPending}
+            />
 
             <div className="ey-nav-ink ey-ink-scope shrink-0 bg-nav px-5 pt-4 pb-5 text-nav-fg short:pt-3 short:pb-3">
               <div className="mb-3 flex items-end justify-between gap-3 short:mb-2">
@@ -1207,14 +1211,6 @@ function LockIcon() {
     <svg className="size-3.5" viewBox="0 0 24 24" fill="none" aria-hidden>
       <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" strokeWidth="1.5" />
       <path d="M8 11V8a4 4 0 018 0v3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function DailyReportIcon() {
-  return (
-    <svg viewBox="0 0 20 20" className="size-4" aria-hidden fill="currentColor">
-      <path d="M6 2a1 1 0 0 0-1 1v1H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1V3a1 1 0 1 0-2 0v1H7V3a1 1 0 0 0-1-1Zm8 5H6v8h8V7Z" />
     </svg>
   );
 }

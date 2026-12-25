@@ -79,6 +79,8 @@ const ACTION_LABELS: Record<string, string> = {
   EXPENSE_CREATED: "Dépense enregistrée",
   EXPENSE_RECEIPT_UPDATED: "Justificatif dépense",
   EXPENSE_CASHIER_CONFIRMED: "Dépense confirmée",
+  EXPENSE_UPDATED: "Dépense modifiée",
+  EXPENSE_DELETED: "Dépense supprimée",
   EXCHANGE_RATE_UPDATED: "Taux de change",
   REMITTANCE_CREATED: "Recouvrement créé",
   REMITTANCE_UPDATED: "Recouvrement modifié",

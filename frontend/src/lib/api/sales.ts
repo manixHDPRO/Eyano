@@ -12,6 +12,9 @@ export type CreateSalePayload = {
   cashSessionId: string;
   items: { productId: string; quantity: number }[];
   payments: CreateSalePaymentPayload[];
+  /** Client facultatif : nom imprimé sur le ticket, numéro pour retrouver sa fiche. */
+  customerName?: string;
+  customerPhone?: string;
 };
 
 export function createSale(idempotencyKey: string, payload: CreateSalePayload): Promise<SaleDetail> {

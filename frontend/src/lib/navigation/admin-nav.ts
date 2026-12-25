@@ -206,7 +206,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         implemented: true,
         palier: "12",
         description:
-          "Soldes par lieu, historique des mouvements (grand livre), alertes seuil / rupture et réconciliation super admin.",
+          "Soldes par lieu, historique des mouvements (grand livre), alertes seuil / rupture.",
       },
       {
         id: "transfers",

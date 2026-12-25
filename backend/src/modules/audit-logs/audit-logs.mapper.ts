@@ -208,6 +208,10 @@ export function summarizeAudit(
       return "Justificatif de dépense mis à jour.";
     case AUDIT_ACTION.EXPENSE_CASHIER_CONFIRMED:
       return `Dépense tiroir confirmée${suffix(reference)}.`;
+    case AUDIT_ACTION.EXPENSE_UPDATED:
+      return `Dépense modifiée${suffix(reference)}.`;
+    case AUDIT_ACTION.EXPENSE_DELETED:
+      return `Dépense supprimée${suffix(reference)}.`;
     case AUDIT_ACTION.EXCHANGE_RATE_UPDATED:
       return "Taux de change mis à jour.";
     case AUDIT_ACTION.SETTING_UPDATED:

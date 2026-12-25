@@ -95,6 +95,7 @@ export function queryKeysForMutationPath(path: string): LiveSyncQueryRoot[] | nu
         "expenses",
         "expenses-summary",
         "expenses-pending-cashier",
+        "pos-session-expenses",
         "expense-locations",
         "cash-session",
         ...NOTIFY_KEYS,
@@ -124,6 +125,16 @@ export function queryKeysForMutationPath(path: string): LiveSyncQueryRoot[] | nu
     case "dashboard":
       return uniq(["admin-dashboard"]);
     case "pos":
+      if (segments[1] === "expenses") {
+        return uniq([
+          "pos-session-expenses",
+          "cash-session",
+          "expenses",
+          "expenses-summary",
+          "admin-dashboard",
+          "reports-overview",
+        ]);
+      }
       return uniq(["pos-workspace", "pos-catalog", "pos-recent-sales", "pos-store-history"]);
     default:
       return uniq(["admin-dashboard"]);

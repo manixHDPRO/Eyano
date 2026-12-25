@@ -29,23 +29,24 @@ export function PosAlertBanner({
   return (
     <section
       role="status"
-      className="eyano-dialog-panel flex items-center gap-3 rounded-panel border border-warn/25 bg-warn-soft py-2.5 pr-2 pl-3"
+      className="eyano-dialog-panel flex flex-wrap items-start gap-x-3 gap-y-2 rounded-panel border border-warn/25 bg-warn-soft py-2.5 pr-2 pl-3 sm:flex-nowrap sm:items-center"
     >
       <span className="grid size-9 shrink-0 place-items-center rounded-control bg-surface text-warn" aria-hidden>
         {icon}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm text-fg">
+        {/* Sur téléphone, le texte passe à la ligne au lieu d'être coupé. */}
+        <p className="text-sm text-fg sm:truncate">
           <span className="font-semibold text-warn">{title}</span>
         </p>
-        <p className="truncate text-[0.8125rem] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted sm:truncate">
           {first.title} : {first.body}
           {items.length > 1 ? ` (et ${items.length - 1} autre${items.length > 2 ? "s" : ""})` : ""}
         </p>
       </div>
       <Link
         to={actionTo}
-        className="ey-press inline-flex h-10 shrink-0 items-center gap-1.5 rounded-control bg-ink px-4 text-[0.8125rem] font-semibold text-on-ink hover:bg-ink-hover"
+        className="ey-press order-last inline-flex h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-control bg-ink px-4 text-[0.8125rem] font-semibold text-on-ink hover:bg-ink-hover sm:order-none sm:w-auto"
       >
         {actionLabel}
         <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden>

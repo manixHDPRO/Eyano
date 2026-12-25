@@ -123,15 +123,15 @@ export function CashVaultPage() {
         aria-label="Solde du coffre-fort"
         className="ey-nav-ink relative grid overflow-hidden rounded-panel bg-nav text-nav-fg sm:grid-cols-2"
       >
-        <div className="px-6 py-6 sm:px-8">
+        <div className="min-w-0 px-6 py-6 sm:px-8">
           <p className="text-[0.8125rem] font-medium text-nav-muted">Solde en dollars</p>
-          <p className="mt-2 font-wide text-[2.5rem] leading-none font-[640] text-nav-strong tabular-nums sm:text-[3rem]">
+          <p className="mt-2 font-wide text-[clamp(1.75rem,9vw,2.5rem)] leading-none font-[640] break-words text-nav-strong tabular-nums sm:text-[clamp(2rem,4.2vw,3rem)]">
             {vaultQuery.data ? formatUsd(vaultQuery.data.balanceUsd) : "-"}
           </p>
         </div>
-        <div className="border-t border-nav-line px-6 py-6 sm:border-t-0 sm:border-l sm:px-8">
+        <div className="min-w-0 border-t border-nav-line px-6 py-6 sm:border-t-0 sm:border-l sm:px-8">
           <p className="text-[0.8125rem] font-medium text-nav-muted">Solde en francs congolais</p>
-          <p className="mt-2 font-wide text-[2.5rem] leading-none font-[640] text-nav-strong tabular-nums sm:text-[3rem]">
+          <p className="mt-2 font-wide text-[clamp(1.75rem,9vw,2.5rem)] leading-none font-[640] break-words text-nav-strong tabular-nums sm:text-[clamp(2rem,4.2vw,3rem)]">
             {vaultQuery.data ? formatCdf(vaultQuery.data.balanceCdf) : "-"}
           </p>
         </div>

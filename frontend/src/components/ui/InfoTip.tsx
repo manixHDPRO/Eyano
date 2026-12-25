@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import type { ReactNode } from "react";
 
 /**
@@ -7,8 +7,18 @@ import type { ReactNode } from "react";
  */
 export function InfoTip({ label = "Plus d’informations", children }: { label?: string; children: ReactNode }) {
   const tipId = useId();
+  // Près du bord droit de l'écran (téléphone), la bulle s'ouvre vers la gauche pour rester visible.
+  const [alignEnd, setAlignEnd] = useState(false);
+  const place = (element: HTMLElement) => {
+    const rect = element.getBoundingClientRect();
+    setAlignEnd(rect.left > window.innerWidth / 2);
+  };
   return (
-    <span className="group relative inline-flex align-middle">
+    <span
+      className="group relative inline-flex align-middle"
+      onPointerEnter={(event) => place(event.currentTarget)}
+      onFocus={(event) => place(event.currentTarget)}
+    >
       <button
         type="button"
         aria-label={label}
@@ -24,7 +34,9 @@ export function InfoTip({ label = "Plus d’informations", children }: { label?:
       <span
         id={tipId}
         role="tooltip"
-        className="pointer-events-none invisible absolute top-full -left-2 z-30 mt-2 w-max max-w-[min(24rem,80vw)] rounded-control bg-ink px-3 py-2 text-[0.8125rem] leading-relaxed font-normal text-on-ink opacity-0 shadow-float transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 motion-reduce:transition-none"
+        className={`pointer-events-none absolute top-full z-30 mt-2 hidden w-max max-w-[min(24rem,calc(100vw-2rem))] rounded-control bg-ink px-3 py-2 text-[0.8125rem] leading-relaxed font-normal text-on-ink shadow-float group-hover:block group-focus-within:block ${
+          alignEnd ? "-right-2" : "-left-2"
+        }`}
       >
         {children}
       </span>

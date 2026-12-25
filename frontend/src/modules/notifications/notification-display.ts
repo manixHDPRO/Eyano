@@ -66,7 +66,7 @@ export function notificationActionHref(item: AppNotificationItem): string | null
     case "INTERNAL_ISSUE_PENDING":
       return "/pos/confirm-internal-issues";
     case "EXPENSE_DRAWER_PENDING":
-      return "/pos/confirm-expenses";
+      return "/pos/confirm-expenses?onglet=a-confirmer";
     case "PRICE_CHANGED":
     case "DISCOUNT_CHANGED":
       return "/admin/pricing";

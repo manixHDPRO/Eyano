@@ -35,6 +35,7 @@ export type StorePayload = {
   status?: string;
   receiptHeader?: string | null;
   receiptFooter?: string | null;
+  cashierExpensesEnabled?: boolean;
 };
 
 export function createStore(payload: StorePayload): Promise<StoreDetail> {

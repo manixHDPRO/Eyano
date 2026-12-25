@@ -25,6 +25,12 @@ export function LoginPage() {
   const [pending, setPending] = useState(false);
   const [switchingUser, setSwitchingUser] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  /**
+   * Champs en lecture seule tant que la personne n'a pas cliqué dedans : le navigateur
+   * ne peut pas y remettre les identifiants enregistrés du dernier caissier (poste partagé).
+   */
+  const [fieldsUnlocked, setFieldsUnlocked] = useState(false);
+  const unlockFields = () => setFieldsUnlocked(true);
   /** Mot de passe accepté, code de vérification attendu. */
   const [challengeToken, setChallengeToken] = useState<string | null>(null);
 
@@ -224,12 +230,16 @@ export function LoginPage() {
                 {switchingUser ? <Alert tone="warning">Session précédente fermée. Connectez le nouvel utilisateur.</Alert> : null}
                 {error ? <Alert tone="error">{error}</Alert> : null}
 
-                <form className="flex flex-col gap-4" onSubmit={onSubmit}>
+                <form className="flex flex-col gap-4" onSubmit={onSubmit} autoComplete="off">
                   <FormField label="Adresse e-mail" htmlFor="login-email">
                     <input
                       id="login-email"
                       type="email"
-                      autoComplete="username"
+                      name="eyano-login-id"
+                      autoComplete="off"
+                      readOnly={!fieldsUnlocked}
+                      onFocus={unlockFields}
+                      onPointerDown={unlockFields}
                       required
                       placeholder="nom@entreprise.com"
                       value={email}
@@ -242,7 +252,11 @@ export function LoginPage() {
                       <input
                         id="login-password"
                         type={showPassword ? "text" : "password"}
-                        autoComplete="current-password"
+                        name="eyano-login-secret"
+                        autoComplete="new-password"
+                        readOnly={!fieldsUnlocked}
+                        onFocus={unlockFields}
+                        onPointerDown={unlockFields}
                         required
                         placeholder="Votre mot de passe"
                         value={password}

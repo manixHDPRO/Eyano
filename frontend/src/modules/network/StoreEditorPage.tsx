@@ -50,6 +50,7 @@ export function StoreEditorPage() {
   const [status, setStatus] = useState<ReferentialStatus>("ACTIVE");
   const [receiptHeader, setReceiptHeader] = useState("");
   const [receiptFooter, setReceiptFooter] = useState("");
+  const [cashierExpensesEnabled, setCashierExpensesEnabled] = useState(false);
   const [registerCode, setRegisterCode] = useState("");
   const [registerName, setRegisterName] = useState("");
   const [registerDefault, setRegisterDefault] = useState(false);
@@ -67,6 +68,7 @@ export function StoreEditorPage() {
     setStatus(store.status);
     setReceiptHeader(store.receiptHeader ?? "");
     setReceiptFooter(store.receiptFooter ?? "");
+    setCashierExpensesEnabled(store.cashierExpensesEnabled);
   }, [storeQuery.data]);
 
   const saveMutation = useMutation({
@@ -79,6 +81,7 @@ export function StoreEditorPage() {
         phone: phone.trim() || null,
         receiptHeader: receiptHeader.trim() || null,
         receiptFooter: receiptFooter.trim() || null,
+        cashierExpensesEnabled,
         status,
       };
       return updateStore(id!, payload);
@@ -312,6 +315,27 @@ export function StoreEditorPage() {
                   />
                 </FormField>
               </div>
+            </FormSection>
+
+            <FormSection
+              title="Dépenses de caisse"
+              description="Qui enregistre les dépenses payées avec l’argent du tiroir de cette boutique."
+            >
+              <label className="flex cursor-pointer items-start gap-3 rounded-control border border-line bg-sunken px-4 py-3">
+                <input
+                  type="checkbox"
+                  checked={cashierExpensesEnabled}
+                  onChange={(event) => setCashierExpensesEnabled(event.target.checked)}
+                  className="mt-0.5 size-4 shrink-0"
+                />
+                <span className="text-sm">
+                  <span className="font-semibold text-fg-strong">La caissière saisit les dépenses courantes</span>
+                  <span className="mt-0.5 block text-fg-muted">
+                    Transport des agents, achat de sachets, vidange poubelle et autres dépenses, depuis la caisse.
+                    Sinon, l’administration saisit la dépense et la caissière la confirme.
+                  </span>
+                </span>
+              </label>
             </FormSection>
           </div>
 

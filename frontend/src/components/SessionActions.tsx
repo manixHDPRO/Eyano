@@ -7,9 +7,11 @@ type SessionActionsProps = {
   /** Conservé pour compatibilité : l'apparence suit désormais le thème actif. */
   onLight?: boolean;
   variant?: "inline" | "cluster";
+  /** Nom et rôle affichés seulement sur grand écran (barre de caisse chargée). */
+  compact?: boolean;
 };
 
-export function SessionActions({ variant = "inline" }: SessionActionsProps) {
+export function SessionActions({ variant = "inline", compact = false }: SessionActionsProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [pending, setPending] = useState(false);
@@ -74,7 +76,7 @@ export function SessionActions({ variant = "inline" }: SessionActionsProps) {
           className="ey-press flex h-10 items-center gap-2 rounded-control pr-2 pl-1 hover:bg-wash"
         >
           {avatar}
-          <span className="hidden min-w-0 text-left md:block">
+          <span className={`hidden min-w-0 text-left ${compact ? "xl:block" : "md:block"}`}>
             <span className="block max-w-[10rem] truncate text-[0.8125rem] leading-tight font-semibold text-fg-strong">
               {fullName}
             </span>

@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { ResponsiveTables } from "../components/ui/ResponsiveTables";
 import { ToastProvider } from "../components/ui/Toast";
 import { LiveSyncProvider } from "../lib/live-sync/LiveSyncProvider";
 import { LIVE_SYNC_STALE_TIME_MS, resolveLiveRefetchInterval } from "../lib/query/live-sync";
@@ -32,6 +33,7 @@ export function AppProviders({ children }: AppProvidersProps) {
       <ThemeProvider>
         <PresentationProvider>
           <ToastProvider>
+            <ResponsiveTables />
             <BrandingProvider>
               <AuthProvider>
                 <IdleLockProvider>
