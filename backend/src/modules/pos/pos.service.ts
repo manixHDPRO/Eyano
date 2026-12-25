@@ -46,7 +46,7 @@ export type PosWorkspaceRegister = {
   code: string;
   name: string;
   isDefault: boolean;
-  store: { id: string; code: string; name: string; city: string | null };
+  store: { id: string; code: string; name: string; city: string | null; cashierExpensesEnabled: boolean };
   openSession: {
     id: string;
     openedAt: string;
@@ -55,6 +55,8 @@ export type PosWorkspaceRegister = {
     openedByName: string;
   } | null;
 };
+
+export type PosCustomerOption = { id: string; name: string; phone: string };
 
 export type PosWorkspace = {
   primaryStoreId: string | null;
@@ -78,6 +80,7 @@ export type PosDailySalesReportTicketRow = {
   number: string;
   completedAt: string;
   cashierName: string;
+  customerName: string | null;
   totalUsd: number;
   status: SaleStatus;
 };
@@ -314,10 +317,28 @@ export class PosService {
         number: sale.number,
         completedAt: sale.completedAt.toISOString(),
         cashierName: `${sale.cashier.firstName} ${sale.cashier.lastName}`.trim(),
+        customerName: sale.customerName,
         totalUsd: Number(sale.total),
         status: sale.status,
       })),
     };
+  }
+
+  /** Clients connus, retrouvés par le début du numéro ou une partie du nom. */
+  async searchCustomers(search: string): Promise<{ items: PosCustomerOption[] }> {
+    const term = search.trim();
+    const digits = term.replace(/\D/g, "");
+    const filters: Prisma.CustomerWhereInput[] = [{ name: { contains: term, mode: "insensitive" } }];
+    if (digits.length >= 2) {
+      filters.push({ phone: { startsWith: digits } }, { phone: { startsWith: `+${digits}` } });
+    }
+    const rows = await this.prisma.customer.findMany({
+      where: { OR: filters },
+      orderBy: [{ updatedAt: "desc" }],
+      take: 8,
+      select: { id: true, name: true, phone: true },
+    });
+    return { items: rows };
   }
 
   async workspace(actor: AuthUser): Promise<PosWorkspace> {
@@ -334,7 +355,7 @@ export class PosService {
       },
       orderBy: [{ store: { name: "asc" } }, { isDefault: "desc" }, { code: "asc" }],
       include: {
-        store: { select: { id: true, code: true, name: true, city: true } },
+        store: { select: { id: true, code: true, name: true, city: true, cashierExpensesEnabled: true } },
       },
     });
 

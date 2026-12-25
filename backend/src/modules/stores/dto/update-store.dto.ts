@@ -1,6 +1,6 @@
 import { ReferentialStatus } from "@prisma/client";
 import { Transform } from "class-transformer";
-import { IsEnum, IsOptional, IsString, Matches, MaxLength, MinLength } from "class-validator";
+import { IsBoolean, IsEnum, IsOptional, IsString, Matches, MaxLength, MinLength } from "class-validator";
 
 export class UpdateStoreDto {
   @IsOptional()
@@ -45,4 +45,9 @@ export class UpdateStoreDto {
   @IsString()
   @MaxLength(500)
   receiptFooter?: string | null;
+
+  /** La caissière peut saisir elle-même les dépenses courantes payées par le tiroir. */
+  @IsOptional()
+  @IsBoolean()
+  cashierExpensesEnabled?: boolean;
 }

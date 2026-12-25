@@ -40,7 +40,7 @@ export function PosExpensePendingAlert({
       icon={<svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="6" width="18" height="14" rx="2" /><path d="M3 10h18M16 15h2" /></svg>}
       title={items.length === 1 ? "1 dépense tiroir attend votre confirmation" : `${items.length} dépenses tiroir attendent votre confirmation`}
       items={items}
-      actionTo="/pos/confirm-expenses"
+      actionTo="/pos/confirm-expenses?onglet=a-confirmer"
       actionLabel="Confirmer"
     />
   );

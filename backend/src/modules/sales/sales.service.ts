@@ -30,6 +30,7 @@ import { StockMovementsService } from "../stock-movements/stock-movements.servic
 import type { CreateSaleDto } from "./dto/create-sale.dto";
 import type { ListSalesQueryDto } from "./dto/list-sales.query.dto";
 import type { VoidSaleDto } from "./dto/void-sale.dto";
+import { resolveSaleCustomer } from "./sale-customer";
 import { assertIdempotencyKeyFormat, hashIdempotencyKey } from "./sales-idempotency";
 import { SALES_AUDIT, SALES_ERROR } from "./sales.constants";
 
@@ -63,6 +64,7 @@ export type SaleDetail = {
   voidedAt: string | null;
   voidReason: string | null;
   cashier: { id: string; firstName: string; lastName: string };
+  customer: { id: string | null; name: string | null; phone: string | null } | null;
   store: { id: string; code: string; name: string; city: string | null; receiptHeader: string | null; receiptFooter: string | null };
   items: SaleLineDetail[];
   idempotentReplay: boolean;
@@ -78,6 +80,7 @@ export type SaleListItem = {
   completedAt: string;
   store: { id: string; code: string; name: string };
   cashierName: string;
+  customerName: string | null;
   lineCount: number;
   paymentMethods: PaymentMethod[];
 };
@@ -173,6 +176,8 @@ export class SalesService {
         const paymentLines = this.payments.resolvePaymentLines(dto.payments, encaissement);
         this.payments.assertBalanced(saleTotal, paymentLines);
 
+        const customer = await resolveSaleCustomer(tx, dto);
+
         const saleNumber = await this.sequences.nextReference(DocumentSequenceCode.SALE, tx);
         const created = await tx.sale.create({
           data: {
@@ -185,6 +190,9 @@ export class SalesService {
             subtotal: moneyString(subtotal),
             discountTotal: moneyString(discountTotal),
             total: saleTotal,
+            customerId: customer.customerId,
+            customerName: customer.customerName,
+            customerPhone: customer.customerPhone,
           },
         });
 
@@ -245,6 +253,8 @@ export class SalesService {
               total: saleTotal,
               itemCount: preparedLines.length,
               paymentCount: paymentLines.length,
+              customerId: customer.customerId,
+              customerName: customer.customerName,
             },
             ip: meta.ip,
             userAgent: meta.userAgent,
@@ -379,7 +389,12 @@ export class SalesService {
     }
     const search = query.search?.trim();
     if (search) {
-      where.number = { contains: search, mode: "insensitive" };
+      const phoneDigits = search.replace(/\D/g, "");
+      where.OR = [
+        { number: { contains: search, mode: "insensitive" } },
+        { customerName: { contains: search, mode: "insensitive" } },
+        ...(phoneDigits.length >= 3 ? [{ customerPhone: { contains: phoneDigits } }] : []),
+      ];
     }
 
     const completedFrom = query.completedFrom ? new Date(query.completedFrom) : null;
@@ -421,6 +436,7 @@ export class SalesService {
         completedAt: row.completedAt.toISOString(),
         store: row.store,
         cashierName: `${row.cashier.firstName} ${row.cashier.lastName}`.trim(),
+        customerName: row.customerName,
         lineCount: row.items.length,
         paymentMethods: [...new Set(row.payments.map((payment) => payment.method))],
         primaryPayment: row.payments[0]
@@ -593,6 +609,10 @@ function toDetail(row: Prisma.SaleGetPayload<{ include: typeof saleInclude }>): 
     voidedAt: row.voidedAt?.toISOString() ?? null,
     voidReason: row.voidReason,
     cashier: row.cashier,
+    customer:
+      row.customerName || row.customerPhone
+        ? { id: row.customerId, name: row.customerName, phone: row.customerPhone }
+        : null,
     store: row.store,
     items: row.items.map((item) => ({
       id: item.id,

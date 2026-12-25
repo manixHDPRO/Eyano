@@ -7,10 +7,11 @@ import { ExpenseNotificationsService } from "./expense-notifications.service";
 import { ExpenseReceiptsService } from "./expense-receipts.service";
 import { ExpensesController } from "./expenses.controller";
 import { ExpensesService } from "./expenses.service";
+import { PosExpensesController } from "./pos-expenses.controller";
 
 @Module({
   imports: [PrismaModule, AccessModule, SequencesModule, AuditLogsModule],
-  controllers: [ExpensesController],
+  controllers: [ExpensesController, PosExpensesController],
   providers: [ExpensesService, ExpenseReceiptsService, ExpenseNotificationsService],
   exports: [ExpensesService],
 })

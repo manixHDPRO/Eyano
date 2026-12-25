@@ -64,6 +64,7 @@ export function PosReceiptModal({ sale, onClose }: PosReceiptModalProps) {
                   <ReceiptRow label="Ticket N°" value={sale.number} />
                   <ReceiptRow label="Date" value={completed.toLocaleString("fr-FR")} />
                   <ReceiptRow label="Caissier" value={cashier} />
+                  {sale.customer?.name ? <ReceiptRow label="Client" value={sale.customer.name} /> : null}
                 </div>
 
                 <div className="space-y-2 border-b border-dashed border-line-strong pb-3">

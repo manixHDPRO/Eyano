@@ -124,6 +124,8 @@ export type StoreListItem = {
   city: string | null;
   phone: string | null;
   status: ReferentialStatus;
+  /** La caissière peut saisir elle-même les dépenses courantes payées par le tiroir. */
+  cashierExpensesEnabled: boolean;
   defaultCashRegister: { id: string; code: string; name: string } | null;
   cashRegisterCount: number;
   staffCount: number;
@@ -421,7 +423,7 @@ export type PosWorkspaceRegister = {
   code: string;
   name: string;
   isDefault: boolean;
-  store: { id: string; code: string; name: string; city: string | null };
+  store: { id: string; code: string; name: string; city: string | null; cashierExpensesEnabled: boolean };
   openSession: {
     id: string;
     openedAt: string;
@@ -479,6 +481,7 @@ export type PosDailySalesReportTicketRow = {
   number: string;
   completedAt: string;
   cashierName: string;
+  customerName: string | null;
   totalUsd: number;
   status: "COMPLETED" | "VOIDED";
 };
@@ -613,6 +616,7 @@ export type SaleListItem = {
   completedAt: string;
   store: { id: string; code: string; name: string };
   cashierName: string;
+  customerName: string | null;
   lineCount: number;
   paymentMethods: PaymentMethod[];
   primaryPayment: {
@@ -708,6 +712,8 @@ export type SaleDetail = {
   voidedAt: string | null;
   voidReason: string | null;
   cashier: { id: string; firstName: string; lastName: string };
+  /** Client saisi à la caisse (facultatif) : son nom est imprimé sur le ticket. */
+  customer: { id: string | null; name: string | null; phone: string | null } | null;
   store: {
     id: string;
     code: string;
@@ -1183,7 +1189,15 @@ export type ExpenseCategoryCode =
   | "HANDLING"
   | "ELECTRICITY"
   | "MAINTENANCE"
+  | "AGENT_TRANSPORT"
+  | "PACKAGING_BAGS"
+  | "WASTE_REMOVAL"
   | "OTHER";
+
+/** Dépenses courantes que la caissière peut saisir elle-même. */
+export type PosCashierExpenseCategory = "AGENT_TRANSPORT" | "PACKAGING_BAGS" | "WASTE_REMOVAL" | "OTHER";
+
+export type PosCustomerOption = { id: string; name: string; phone: string };
 
 export type ExpenseScopeType = "STORE" | "WAREHOUSE";
 
@@ -1225,6 +1239,15 @@ export type ExpenseListItem = {
 export type ExpenseDetail = ExpenseListItem & {
   createdAt: string;
   updatedAt: string;
+};
+
+/** Dépenses du tiroir d'une session, vues depuis la caisse. */
+export type PosSessionExpenses = {
+  cashierExpensesEnabled: boolean;
+  sessionOpen: boolean;
+  drawer: { expensesUsd: number; expensesCdf: number; availableUsd: number; availableCdf: number };
+  categories: Array<{ code: PosCashierExpenseCategory; label: string }>;
+  items: ExpenseListItem[];
 };
 
 export type ExpensesSummary = {

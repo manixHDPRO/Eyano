@@ -31,6 +31,7 @@ export function PosTicketPrintSheet({ sale }: { sale: SaleDetail }) {
           value={`${completed.toLocaleDateString("fr-FR")} ${completed.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`}
         />
         <Line label="Caissier" value={cashier} />
+        {sale.customer?.name ? <Line label="Client" value={sale.customer.name} /> : null}
       </div>
 
       <div className="pos-print-sheet__rule" />

@@ -32,6 +32,8 @@ import { PosCloseSessionModal } from "./PosCloseSessionModal";
 import { PosOpenSessionPanel } from "./PosOpenSessionPanel";
 import { PosSessionBar } from "./PosSessionBar";
 import { PosInlinePayment } from "./PosInlinePayment";
+import { PosCustomerFields } from "./PosCustomerFields";
+import { EMPTY_POS_CUSTOMER, type PosCustomerDraft } from "./pos-customer";
 import { PosCategoryRail, PosProductListRow, PosProductTile } from "./PosCatalogParts";
 import { ALL_FAMILIES, PROMO_FAMILY, buildFamilies, buildLeaves, matchesFamily } from "./pos-catalog-filters";
 import { posBarButtonClassName } from "./pos-shell-styles";
@@ -88,6 +90,7 @@ export function PosHomePage() {
   const [showSessionSummary, setShowSessionSummary] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [cart, setCart] = useState<PosCartLine[]>([]);
+  const [customer, setCustomer] = useState<PosCustomerDraft>(EMPTY_POS_CUSTOMER);
   const [lastSale, setLastSale] = useState<SaleDetail | null>(null);
   const [receiptSale, setReceiptSale] = useState<SaleDetail | null>(null);
   const [showCloseSession, setShowCloseSession] = useState(false);
@@ -282,9 +285,11 @@ export function PosHomePage() {
       }
       // Nouvelle clé d'idempotence dès que le panier ou les paiements diffèrent de la dernière tentative ;
       // une relance identique (après une coupure réseau) réutilise la même clé et ne crée pas de doublon.
+      const customerName = customer.name.trim();
+      const customerPhone = customer.phone.trim();
       const attemptSignature = `${cartSignature}#${payments
         .map((row) => `${row.method}:${row.currency}:${row.amount}:${row.providerReference ?? ""}`)
-        .join("|")}`;
+        .join("|")}#${customerPhone}:${customerName}`;
       if (!checkoutKeyRef.current || checkoutSignatureRef.current !== attemptSignature) {
         checkoutKeyRef.current = crypto.randomUUID();
         checkoutSignatureRef.current = attemptSignature;
@@ -298,11 +303,14 @@ export function PosHomePage() {
           amount: row.amount,
           providerReference: row.providerReference,
         })),
+        customerName: customerName || undefined,
+        customerPhone: customerPhone || undefined,
       });
     },
     onSuccess: async (sale) => {
       checkoutKeyRef.current = null;
       setCart([]);
+      setCustomer(EMPTY_POS_CUSTOMER);
       setPaymentDrafts([]);
       setLastSale(sale);
       setReceiptSale(sale);
@@ -604,6 +612,7 @@ export function PosHomePage() {
         onRegisterChange={(id) => {
           setRegisterId(id);
           setCart([]);
+          setCustomer(EMPTY_POS_CUSTOMER);
         }}
         sessionOpen={Boolean(session)}
         sessionOpenedAt={session?.openedAt ?? null}
@@ -915,6 +924,14 @@ export function PosHomePage() {
                 </span>
               </div>
             </div>
+
+            <PosCustomerFields
+              // Après chaque vente, le bloc client se referme.
+              key={lastSale?.id ?? "first"}
+              value={customer}
+              onChange={setCustomer}
+              disabled={!canSell || saleMutation.isPending}
+            />
 
             <div className="ey-nav-ink ey-ink-scope shrink-0 bg-nav px-5 pt-4 pb-5 text-nav-fg short:pt-3 short:pb-3">
               <div className="mb-3 flex items-end justify-between gap-3 short:mb-2">

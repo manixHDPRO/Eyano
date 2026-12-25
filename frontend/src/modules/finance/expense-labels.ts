@@ -6,6 +6,9 @@ const CATEGORY_LABELS: Record<ExpenseCategoryCode, string> = {
   HANDLING: "Manutention",
   ELECTRICITY: "Électricité",
   MAINTENANCE: "Entretien",
+  AGENT_TRANSPORT: "Transport des agents",
+  PACKAGING_BAGS: "Achat de sachets",
+  WASTE_REMOVAL: "Vidange poubelle",
   OTHER: "Autres charges",
 };
 

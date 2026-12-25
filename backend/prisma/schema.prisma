@@ -435,6 +435,8 @@ model Store {
   status        ReferentialStatus  @default(ACTIVE)
   receiptHeader String?            @map("receipt_header")
   receiptFooter String?            @map("receipt_footer")
+  /// La caissière peut saisir elle-même les dépenses courantes payées par le tiroir.
+  cashierExpensesEnabled Boolean   @default(false) @map("cashier_expenses_enabled")
   createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz
   updatedAt     DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
@@ -939,11 +941,16 @@ model Sale {
   voidedAt      DateTime?    @map("voided_at") @db.Timestamptz
   voidedById    String?      @map("voided_by") @db.Uuid
   voidReason    String?      @map("void_reason")
+  customerId    String?      @map("customer_id") @db.Uuid
+  /// Nom et numéro du client tels que saisis à la vente (instantané imprimé sur le ticket).
+  customerName  String?      @map("customer_name")
+  customerPhone String?      @map("customer_phone")
 
   store       Store       @relation(fields: [storeId], references: [id])
   cashSession CashSession @relation(fields: [cashSessionId], references: [id])
   cashier     User        @relation("SaleCashier", fields: [cashierId], references: [id])
   voidedBy    User?       @relation("SaleVoidedBy", fields: [voidedById], references: [id])
+  customer    Customer?   @relation(fields: [customerId], references: [id])
   items       SaleItem[]
   payments    Payment[]
   idempotencyKey SaleIdempotencyKey?
@@ -951,7 +958,21 @@ model Sale {
   @@index([storeId, completedAt])
   @@index([cashSessionId])
   @@index([cashierId])
+  @@index([customerId])
   @@map("sales")
+}
+
+/// Client identifié par son numéro de téléphone (normalisé, unique).
+model Customer {
+  id        String   @id @default(dbgenerated("eyano_uuid_v7()")) @db.Uuid
+  name      String
+  phone     String   @unique
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  sales Sale[]
+
+  @@map("customers")
 }
 
 model SaleItem {

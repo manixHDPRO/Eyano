@@ -79,7 +79,7 @@ export function PosLayout() {
     transferAlertCount > 0
       ? "/pos/receive-transfers?status=SHIPPED"
       : expenseAlertCount > 0
-        ? "/pos/confirm-expenses"
+        ? "/pos/confirm-expenses?onglet=a-confirmer"
         : internalIssueAlertCount > 0
           ? "/pos/confirm-internal-issues"
           : canReceiveTransfers

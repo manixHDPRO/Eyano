@@ -125,7 +125,7 @@ export function SalesListPage() {
         </div>
         <div className="grid gap-3 border-b border-line px-5 py-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(2,minmax(0,0.8fr))_minmax(0,1fr)_minmax(0,0.8fr)]">
           <label className="min-w-0 sm:col-span-2 lg:col-span-1">
-            <span className={filterLabelClassName}>N° de vente</span>
+            <span className={filterLabelClassName}>N° de vente ou client</span>
             <input
               type="search"
               value={search}
@@ -133,7 +133,7 @@ export function SalesListPage() {
                 setSearch(event.target.value);
                 setPage(1);
               }}
-              placeholder="VE000123…"
+              placeholder="VE000123, nom ou téléphone…"
               className={`${fieldClassName} mt-1.5 w-full`}
             />
           </label>
@@ -315,7 +315,12 @@ function SaleJournalRow({
           </span>
           <span className="text-fg">{sale.store.name}</span>
         </td>
-        <td className="text-fg">{sale.cashierName}</td>
+        <td className="text-fg">
+          {sale.cashierName}
+          {sale.customerName ? (
+            <span className="block text-[0.6875rem] text-fg-muted">Client : {sale.customerName}</span>
+          ) : null}
+        </td>
         <td className="text-fg-muted">
           {formatSalePaymentLabel(sale)}
           {sale.primaryPayment?.providerReference ? (

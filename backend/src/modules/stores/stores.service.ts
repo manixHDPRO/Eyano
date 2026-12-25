@@ -52,6 +52,7 @@ export type StoreListItem = {
   city: string | null;
   phone: string | null;
   status: ReferentialStatus;
+  cashierExpensesEnabled: boolean;
   defaultCashRegister: { id: string; code: string; name: string } | null;
   cashRegisterCount: number;
   staffCount: number;
@@ -247,6 +248,7 @@ export class StoresService {
       ...(dto.status !== undefined ? { status: dto.status } : {}),
       ...(dto.receiptHeader !== undefined ? { receiptHeader: emptyToNull(dto.receiptHeader) } : {}),
       ...(dto.receiptFooter !== undefined ? { receiptFooter: emptyToNull(dto.receiptFooter) } : {}),
+      ...(dto.cashierExpensesEnabled !== undefined ? { cashierExpensesEnabled: dto.cashierExpensesEnabled } : {}),
     };
 
     try {
@@ -415,6 +417,7 @@ function storeSnapshot(store: Store) {
     status: store.status,
     receiptHeader: store.receiptHeader,
     receiptFooter: store.receiptFooter,
+    cashierExpensesEnabled: store.cashierExpensesEnabled,
   };
 }
 
@@ -444,6 +447,7 @@ function toListItem(store: StoreWithRegisters): StoreListItem {
     city: store.city,
     phone: store.phone,
     status: store.status,
+    cashierExpensesEnabled: store.cashierExpensesEnabled,
     defaultCashRegister: defaultRegister
       ? { id: defaultRegister.id, code: defaultRegister.code, name: defaultRegister.name }
       : null,
